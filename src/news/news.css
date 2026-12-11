@@ -1,5 +1,5 @@
 /* ───────────── news: cards (home teaser + /news) ───────────── */
-.post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; }
+.post-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
 .post-card {
   display: flex; flex-direction: column; color: inherit; text-decoration: none;
   border-radius: 20px; overflow: hidden; background: var(--bg);
@@ -16,14 +16,17 @@
 .post-card__excerpt { color: var(--muted); font-size: 15px; line-height: 1.5; }
 
 /* home teaser */
-.news-teaser { padding: clamp(80px, 12vw, 160px) var(--gutter) clamp(60px, 8vw, 110px); }
+.news-teaser { padding: clamp(80px, 12vw, 160px) var(--edge) clamp(60px, 8vw, 110px); }
 .news-teaser__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
 .news-teaser__head .display { margin: 0; }
 
 /* ───────────── news pages ───────────── */
 .news-page { scroll-behavior: smooth; }
+/* Footer sits at the bottom even when a page has little content. */
+.news-page #root { min-height: 100svh; display: flex; flex-direction: column; }
+.news-page .news { flex: 1 0 auto; }
 .news-head {
-  position: sticky; top: 16px; z-index: 50; margin: 16px var(--gutter) 0;
+  position: sticky; top: 16px; z-index: 50; margin: 16px var(--edge) 0;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 10px 14px 10px 20px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(16px) saturate(1.4);
@@ -37,7 +40,7 @@
 .news-head .nav__signin { color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
 @media (max-width: 640px) { .news-head nav { display: none; } }
 
-.news { padding: clamp(60px, 9vw, 120px) var(--gutter) clamp(80px, 10vw, 140px); min-height: 70vh; }
+.news { padding: clamp(60px, 9vw, 120px) var(--edge) clamp(80px, 10vw, 140px); min-height: 70vh; }
 .news__intro { max-width: 760px; margin-bottom: clamp(40px, 6vw, 72px); }
 .news__intro .display { margin: 8px 0 18px; }
 .news__dot { color: var(--blue); }
@@ -59,5 +62,5 @@
 .article__tags { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .article__tags li { font-size: 13px; padding: 6px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
 
-.news__more { max-width: 1200px; margin: clamp(80px, 10vw, 120px) auto 0; }
+.news__more { margin-top: clamp(80px, 10vw, 120px); }
 .news__more h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 28px; }

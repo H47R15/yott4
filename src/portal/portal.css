@@ -1,7 +1,7 @@
 /* ───────────── portal: login ───────────── */
 .pt-login {
   position: relative; min-height: 100svh; overflow: hidden; isolation: isolate;
-  display: grid; grid-template-rows: auto 1fr auto; padding: 24px var(--gutter);
+  display: grid; grid-template-rows: auto 1fr auto; padding: 24px var(--edge);
 }
 .pt-login__bg { position: absolute; inset: 0; z-index: -2; transform: scale(1.15); opacity: 0; transition: opacity 2.4s ease 0.2s; }
 .pt-login__bg .horizonx-shader { min-height: 100%; }
@@ -17,7 +17,7 @@
 .pt-login__top-right { display: flex; align-items: center; gap: 16px; }
 .pt-login__main {
   display: grid; grid-template-columns: 1.1fr minmax(340px, 440px); align-items: center;
-  gap: clamp(32px, 6vw, 96px); max-width: 1240px; width: 100%; margin: 0 auto; padding: 48px 0;
+  gap: clamp(32px, 6vw, 96px); width: 100%; padding: 48px 0;
 }
 .pt-login__title { font-size: clamp(56px, 8vw, 128px); margin-bottom: 28px; }
 .pt-login__title b { color: var(--blue-text); }

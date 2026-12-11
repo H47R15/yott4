@@ -40,7 +40,7 @@ export function startScroll() {
       if (el.dataset.hscroll !== undefined) {
         const track = el.querySelector('[data-track]');
         if (track) {
-          const dist = track.scrollWidth - window.innerWidth;
+          const dist = track.scrollWidth - (track.parentElement?.clientWidth || document.documentElement.clientWidth);
           track.style.transform = `translate3d(${(-dist * p).toFixed(1)}px,0,0)`;
         }
       }
