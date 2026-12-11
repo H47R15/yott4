@@ -234,7 +234,7 @@ export default function FilamentFlow() {
       };
     }
 
-    const scene = mountFilamentFlow(__q('canvas'), {"colorA":"#b9dcff","colorB":"#04060a","speed":0.5,"scale":1,"turbulence":1,"density":1.20001,"thickness":1,"contrast":1,"intensity":1.10001,"backgroundOpacity":1,"seed":42,"phase":0,"animate":true}, message => { __q('[role=status]').textContent = message; });
+    const scene = mountFilamentFlow(__q('canvas'), {"colorA":"#018dff","colorB":"#ffffff","speed":0.5,"scale":1,"turbulence":1,"density":1.20001,"thickness":1,"contrast":1,"intensity":1.10001,"backgroundOpacity":1,"seed":42,"phase":0,"animate":true}, message => { __q('[role=status]').textContent = message; });
     const dispose = () => { scene.destroy(); window.removeEventListener('pagehide', dispose); };
     window.addEventListener('pagehide', dispose, { once: true });
     return dispose;
