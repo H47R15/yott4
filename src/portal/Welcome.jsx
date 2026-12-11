@@ -26,6 +26,17 @@ const EU = [['AT', 'Austria'], ['BE', 'Belgium'], ['BG', 'Bulgaria'], ['HR', 'Cr
   ['DK', 'Denmark'], ['EE', 'Estonia'], ['FI', 'Finland'], ['FR', 'France'], ['DE', 'Germany'], ['EL', 'Greece'], ['HU', 'Hungary'],
   ['IE', 'Ireland'], ['LV', 'Latvia'], ['LT', 'Lithuania'], ['LU', 'Luxembourg'], ['MT', 'Malta'], ['NL', 'Netherlands'],
   ['PL', 'Poland'], ['PT', 'Portugal'], ['RO', 'Romania'], ['SK', 'Slovakia'], ['SI', 'Slovenia'], ['ES', 'Spain'], ['SE', 'Sweden']];
+// Countries outside the EU for the "outside the EU" form, named by the browser in English (the name is what we store).
+const REGIONS = ('AD AE AF AG AI AL AM AO AR AS AU AW AZ BA BB BD BF BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW '
+  + 'DJ DM DO DZ EC EG ER ET FJ FO GA GB GD GE GG GH GI GL GM GN GQ GT GU GW GY HK HN HT ID IL IM IN IQ IR IS JE JM JO JP '
+  + 'KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LY MA MC MD ME MG MH MK ML MM MN MO MR MU MV MW MX MY MZ NA NC NE NG NI NO NP NR NZ '
+  + 'OM PA PE PF PG PH PK PR PS PW PY QA RS RU RW SA SB SC SD SG SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ '
+  + 'UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE ZA ZM ZW').split(' ');
+const OVERSEAS = (() => {
+  let name = (c) => c;
+  try { const n = new Intl.DisplayNames(['en-GB'], { type: 'region' }); name = (c) => n.of(c); } catch { /* old browser: codes */ }
+  return [...new Set(REGIONS.map(name))].sort((a, b) => a.localeCompare(b, 'en-GB'));
+})();
 const ccFor = (country) => (country === 'Italy' ? 'IT' : (EU.find(([, n]) => n === country) || [''])[0]);
 // 'IT 012 345 678 90' -> 'IT01234567890'. A bare number gets the country's prefix.
 const cleanVat = (v, cc) => { const n = v.toUpperCase().replace(/[^0-9A-Z]/g, ''); return /^[A-Z]{2}/.test(n) ? n.replace(/^GR/, 'EL') : (n ? cc + n : ''); };
@@ -167,7 +178,8 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
   const number = cleanVat(form.vat_number || '', cc);
   const numberOk = !!cc && vatLooksOk(number, cc);
   // Everything below the VAT number stays locked until VIES confirms it (or VIES is down and they fill it in by hand).
-  const locked = viaVat && lookup && !regState.manual && !reg;
+  const overseas = form.business_form === 'overseas';
+  const locked = (viaVat && lookup && !regState.manual && !reg) || (overseas && !OVERSEAS.includes(form.country));
 
   async function findCompany() {
     if (!numberOk || regState.busy) return;
@@ -215,9 +227,11 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
     } else set('vat_number', v);
     if (regState.error || regState.manual) setRegState({ busy: false, error: '', manual: false });
   };
+  // A VAT number typed for one country doesn't belong to another: clear it with the details it found.
   const setCountry = (v) => {
-    if (reg) { setForm((f) => ({ ...clearFromReg(f, reg), country: v })); setError(''); setReg(null); }
-    else set('country', v);
+    if (v === form.country) return;
+    setForm((f) => ({ ...clearFromReg(f, reg), country: v, vat_number: '' }));
+    if (reg) { setError(''); setReg(null); }
     if (regState.error || regState.manual) setRegState({ busy: false, error: '', manual: false });
   };
   const pickForm = (key) => {
@@ -229,6 +243,7 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       if (f.country === 'IT') next.country = 'Italy';
       else if (prev.country === 'Italy') next.country = '';
       if (!sameGroup) {
+        if (f.country !== 'IT') next.country = '';
         // A number and details found for one kind of business don't belong to another.
         next = { ...clearFromReg(next, reg), vat_number: '' };
       }
@@ -334,6 +349,19 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
         </fieldset>
       )}
 
+      {overseas && (
+        <fieldset>
+          <legend>Where is your business registered?</legend>
+          <label className="pt-field pt-field--wide">
+            <span>Country of registration<i aria-hidden="true"> *</i></span>
+            <select required value={OVERSEAS.includes(form.country) ? form.country : ''} onChange={(e) => setCountry(e.target.value)}>
+              <option value="" disabled>Choose a country</option>
+              {OVERSEAS.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+        </fieldset>
+      )}
+
       <fieldset className="pt-gate" disabled={locked} aria-hidden={locked || undefined}>
       <fieldset>
         <legend>Your company</legend>
@@ -341,7 +369,6 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
           disabled={fromRegister('name')} readOnly={!!reg?.name}
           title={reg?.name ? 'From the EU VIES register' : undefined} />
         <Select label="Business type" name="business_type" form={form} set={set} options={BUSINESS_TYPES} required placeholder="Choose one" />
-        {form.business_form === 'overseas' && <Field label="Country of registration" name="country" form={form} set={set} required autoComplete="country-name" minLength={2} />}
         {fdef?.number_label && <Field label={fdef.number_label} name="company_number" form={form} set={set} required maxLength={20}
           autoCapitalize="characters" autoCorrect="off" spellCheck={false} />}
         {!viaVat && <Field label="VAT or tax number" name="vat_number" form={form} set={set} placeholder="If registered" maxLength={20}
