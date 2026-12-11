@@ -12,6 +12,8 @@ import { PostCard } from './news/News.jsx';
 import { POSTS } from './news/posts.js';
 
 const loadLogin = () => import('./portal/Login.jsx');
+// Warm-up on hover/focus: a failed preload is harmless, the click handles it.
+const preloadLogin = () => { loadLogin().catch(() => {}); };
 const Login = lazy(loadLogin);
 import LogisticsScene from './LogisticsScene.jsx';
 import { MAP_W, MAP_H, IT_PATH, NEIGHBOUR_PATH, IT_DOTS, HUB_POS, SEA_LABELS, COUNTRY_LABELS, KM_100 } from './italyMap.js';
@@ -154,7 +156,8 @@ function openLogin(e) {
   if (window.scrollY > window.innerHeight * 0.6) return; // scrolled away: normal page load
   e.preventDefault();
   if (window.scrollY > 2) scrollTo('#top');
-  loadLogin().then(() => navigate('/login', { from: 'home' }));
+  // If the login code can't load (a deploy replaced it, or the dev server stopped), fall back to a normal page load.
+  loadLogin().then(() => navigate('/login', { from: 'home' }), () => { window.location.assign('/login'); });
 }
 
 function Nav() {
@@ -172,7 +175,7 @@ function Nav() {
       </nav>
       <div className="nav__actions">
         <LangSwitch />
-        <a className="nav__signin" href="/login" onMouseEnter={loadLogin} onFocus={loadLogin} onClick={openLogin}>{t('nav.signIn')}</a>
+        <a className="nav__signin" href="/login" onMouseEnter={preloadLogin} onFocus={preloadLogin} onClick={openLogin}>{t('nav.signIn')}</a>
         <a className="btn btn--small" href="#contact" onClick={go('#contact')}><span className="nav__long">{t('nav.quote')}</span><span className="nav__short">{t('nav.quoteShort')}</span></a>
       </div>
     </header>
