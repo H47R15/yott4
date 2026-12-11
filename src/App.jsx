@@ -470,6 +470,7 @@ function Contact() {
           <p className="muted">Tell us what you ship and where. A specialist replies within one business day.</p>
           <div className="contact__direct">
             <a href="tel:+447456622547"><span>Call us</span>+44 7456 622547</a>
+            <a href="mailto:wholesale@greenlinksltd.co.uk"><span>Wholesale</span>wholesale@greenlinksltd.co.uk</a>
           </div>
         </div>
         <form className="form" data-reveal onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
@@ -496,7 +497,7 @@ function Contact() {
           <span>© {new Date().getFullYear()} Green Links Logistics LTD. All rights reserved.</span>
           <span>Registered in England &amp; Wales, company no. 16856885 · Registered office: 8 Sturrock Close, Thurnby, Leicestershire, LE7 9QP</span>
         </address>
-        <div className="footer__links"><a href="tel:+447456622547">+44 7456 622547</a><a href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }}>Back to top ↑</a></div>
+        <div className="footer__links"><a href="tel:+447456622547">+44 7456 622547</a><a href="mailto:wholesale@greenlinksltd.co.uk">wholesale@greenlinksltd.co.uk</a><a href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }}>Back to top ↑</a></div>
       </footer>
     </section>
   );
