@@ -15,7 +15,6 @@ const loadLogin = () => import('./portal/Login.jsx');
 // Warm-up on hover/focus: a failed preload is harmless, the click handles it.
 const preloadLogin = () => { loadLogin().catch(() => {}); };
 const Login = lazy(loadLogin);
-import LogisticsScene from './LogisticsScene.jsx';
 import { MAP_W, MAP_H, IT_PATH, NEIGHBOUR_PATH, IT_DOTS, HUB_POS, SEA_LABELS, COUNTRY_LABELS, KM_100 } from './italyMap.js';
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -292,28 +291,90 @@ function Manifesto() {
   );
 }
 
-function ShipArt() {
+// Video games, physical and digital: a boxed game whose disc slides out, and a download code that types in and installs.
+function GamesArt() {
   return (
-    <div className="art art--merch" aria-hidden="true">
-      {['EXPRESS / 24H', 'NEXT DAY / IT', 'PALLET / EU', 'DROPSHIP / B2C'].map((t, i) => (
-        <div key={t} className="tag" style={{ '--i': i }}>
-          <span className="tag__hole" />
-          <span className="tag__sku">YT-{(4821 + i * 137).toString()}</span>
-          <span className="tag__name">{t}</span>
-          <span className="tag__bar">{'|||| || ||| | |||| ||'}</span>
+    <div className="art art--games" aria-hidden="true">
+      <div className="art__stage">
+        <div className="disc"><span /></div>
+        <div className="case">
+          <span className="case__band">Y4&nbsp;EDITION</span>
+          <span className="case__title">DAY<br />ONE</span>
         </div>
-      ))}
+        <div className="gm-code">
+          <span className="art__label">Digital code</span>
+          <span className="gm-code__key">{'Y4K7-9QX2-M3PD'.split('').map((c, i) => <b key={i} style={{ '--i': i }}>{c}</b>)}</span>
+          <span className="gm-code__bar"><i /></span>
+          <span className="gm-code__state"><em>Downloading</em><em>Ready to play</em></span>
+        </div>
+      </div>
     </div>
   );
 }
 
-function GameArt() {
+// Consoles, accessories and toys: a console, a controller with live sticks and buttons, a headset and a toy robot.
+function GearArt() {
   return (
-    <div className="art art--game" aria-hidden="true">
-      <div className="disc"><span /></div>
-      <div className="case">
-        <span className="case__band">Y4&nbsp;EDITION</span>
-        <span className="case__title">DAY<br />ONE</span>
+    <div className="art art--gear" aria-hidden="true">
+      <div className="art__stage">
+        <svg viewBox="0 0 440 420">
+          <defs>
+            <linearGradient id="gr-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#123158" /><stop offset="1" stopColor="#08162a" /></linearGradient>
+            <linearGradient id="gr-slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0e2442" /><stop offset="1" stopColor="#060f1d" /></linearGradient>
+          </defs>
+          <g className="gr-console">
+            <rect x="96" y="58" width="248" height="74" rx="14" fill="url(#gr-slab)" stroke="rgba(1,141,255,0.35)" />
+            {[0, 1, 2, 3, 4, 5].map((k) => <line key={k} x1={262 + k * 11} y1="74" x2={262 + k * 11} y2="104" className="gr-vent" />)}
+            <text x="118" y="86" className="gr-brand">Y4</text>
+            <rect x="118" y="116" width="204" height="3" rx="1.5" className="gr-strip" />
+          </g>
+          <g className="gr-headset">
+            <path d="M16 198 v-14 a34 34 0 0 1 68 0 v14" className="gr-stroke" />
+            <rect x="8" y="190" width="18" height="30" rx="7" className="gr-cup" />
+            <rect x="74" y="190" width="18" height="30" rx="7" className="gr-cup" />
+          </g>
+          <g className="gr-robot">
+            <line x1="384" y1="150" x2="384" y2="164" className="gr-stroke" />
+            <circle cx="384" cy="146" r="5" className="gr-ball" />
+            <rect x="362" y="164" width="44" height="34" rx="10" className="gr-toy" />
+            <circle cx="375" cy="181" r="4" className="gr-eye" />
+            <circle cx="393" cy="181" r="4" className="gr-eye" />
+            <rect x="368" y="202" width="32" height="30" rx="8" className="gr-toy" />
+            <rect x="378" y="212" width="12" height="10" rx="3" className="gr-heart" />
+          </g>
+          <g className="gr-pad">
+            <path d="M150 200 h140 c34 0 52 18 60 52 l14 60 c6 28 -14 44 -34 30 l-36 -30 h-148 l-36 30 c-20 14 -40 -2 -34 -30 l14 -60 c8 -34 26 -52 60 -52 z"
+              fill="url(#gr-body)" stroke="rgba(1,141,255,0.5)" strokeWidth="1.5" />
+            <rect x="206" y="218" width="28" height="4" rx="2" className="gr-light" />
+            <g className="gr-dpad">
+              <rect x="143" y="232" width="14" height="40" rx="3" /><rect x="130" y="245" width="40" height="14" rx="3" />
+            </g>
+            {[[290, 232], [304, 246], [290, 260], [276, 246]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="7" className="gr-btn" style={{ '--i': k }} />)}
+            <circle cx="186" cy="292" r="17" className="gr-well" /><circle cx="254" cy="292" r="17" className="gr-well" />
+            <circle cx="186" cy="292" r="10" className="gr-stick" /><circle cx="254" cy="292" r="10" className="gr-stick gr-stick--r" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// Gift cards: a stack of cards that keeps shuffling, a light sweep across each, and a code being revealed.
+function CardsArt() {
+  return (
+    <div className="art art--cards" aria-hidden="true">
+      <div className="art__stage">
+        {[['Gift card', '€25'], ['Top-up', '€50'], ['Membership', '€100']].map(([label, value], i) => (
+          <div key={label} className="gc" style={{ '--i': i }}>
+            <span className="gc__top"><span className="art__label">{label}</span><b>Y4</b></span>
+            <span className="gc__chip" />
+            <span className="gc__foot"><strong>{value}</strong><span>•••• {['7Q2M', 'K9P4', 'X3LD'][i]}</span></span>
+          </div>
+        ))}
+        <div className="gc-code">
+          <span className="art__label">Code</span>
+          <span className="gm-code__key">{'GC50-7Q2M-K9P4'.split('').map((c, i) => <b key={i} style={{ '--i': i }}>{c}</b>)}</span>
+        </div>
       </div>
     </div>
   );
@@ -321,19 +382,19 @@ function GameArt() {
 
 const DIVISIONS = [
   {
-    no: '02', name: 'Wholesale', art: <GameArt />,
-    copy: 'New releases and back catalogue for PlayStation, Xbox, Nintendo and PC at trade prices, for game shops, chains and online sellers.',
-    points: ['New releases & pre-orders', 'Back catalogue', 'Collector & special editions', 'Bulk trade pricing'],
+    no: '02', name: 'Video games', art: <GamesArt />,
+    copy: 'Physical and digital games for PlayStation, Xbox, Nintendo and PC at trade prices, from new releases to the back catalogue, for game shops, chains and online sellers.',
+    points: ['New releases & pre-orders', 'Back catalogue', 'Digital download codes', 'Collector & special editions'],
   },
   {
-    no: '03', name: 'Storage', art: <LogisticsScene />,
-    copy: 'Secure warehousing in Napoli. Stock is counted, tracked and ready to leave the moment an order comes in.',
-    points: ['Secure, insured storage', 'Live stock levels', 'Street-date lock', 'Returns handling'],
+    no: '03', name: 'Consoles & toys', art: <GearArt />,
+    copy: 'Consoles, controllers, headsets and the accessories players buy with them, plus gaming toys and collectibles, so your shelves carry more than the games.',
+    points: ['Consoles & bundles', 'Controllers & headsets', 'Gaming accessories', 'Toys & collectibles'],
   },
   {
-    no: '04', name: 'Fast shipping', art: <ShipArt />,
-    copy: 'Shipping on demand, from a single copy to full pallets: to your shop, your warehouse or straight to your customer’s door.',
-    points: ['Same-day dispatch', 'Next-day delivery in Italy', 'Parcels and pallets', 'Dropshipping for e-commerce'],
+    no: '04', name: 'Gift cards', art: <CardsArt />,
+    copy: 'Gift, top-up and membership cards for the gaming stores your customers use, in the values they ask for. Physical cards for the till, digital codes for online orders.',
+    points: ['Gift cards', 'Wallet top-ups', 'Membership cards', 'Physical and digital codes'],
   },
 ];
 
@@ -344,9 +405,9 @@ function Divisions() {
         <div className="divisions__progress"><span /></div>
         <div className="divisions__track" data-track>
           <div className="panel panel--intro">
-            <p className="eyebrow">What we do</p>
-            <h2 className="display">One partner.<br /><em>Three</em> services.</h2>
-            <p className="muted">Scroll to move through what we do →</p>
+            <p className="eyebrow">What we sell</p>
+            <h2 className="display">One partner.<br /><em>Three</em> ranges.</h2>
+            <p className="muted">Scroll to move through what we stock →</p>
           </div>
           {DIVISIONS.map((d) => (
             <article className="panel panel--division" key={d.name}>

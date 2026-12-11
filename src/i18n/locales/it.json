@@ -6,7 +6,7 @@
     "routing": "Instradamento spedizioni"
   },
   "nav": {
-    "divisions": "Servizi",
+    "divisions": "Prodotti",
     "network": "Rete",
     "games": "Videogiochi",
     "process": "Processo",
@@ -26,7 +26,7 @@
     "line3": "ami",
     "lede": "Yotta fornisce videogiochi all'ingrosso a negozi e rivenditori online. Teniamo noi lo stock, tu ordini ciò che ti serve e noi lo spediamo in fretta, su richiesta.",
     "ctaPrimary": "Inizia a ordinare",
-    "ctaSecondary": "I nostri servizi",
+    "ctaSecondary": "I nostri prodotti",
     "scroll": "Scorri"
   },
   "notFound": {

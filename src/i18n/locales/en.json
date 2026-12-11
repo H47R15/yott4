@@ -6,7 +6,7 @@
     "routing": "Routing shipments"
   },
   "nav": {
-    "divisions": "Services",
+    "divisions": "Products",
     "network": "Network",
     "games": "Games",
     "process": "Process",
@@ -26,7 +26,7 @@
     "line3": "love",
     "lede": "Yotta supplies video games wholesale to shops and online retailers. We hold the stock, you order what you need, and we ship it fast, on demand.",
     "ctaPrimary": "Start ordering",
-    "ctaSecondary": "Our services",
+    "ctaSecondary": "Our products",
     "scroll": "Scroll"
   },
   "notFound": {
