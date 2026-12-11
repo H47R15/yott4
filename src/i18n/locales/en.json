@@ -12,7 +12,8 @@
     "process": "Process",
     "signIn": "Sign in",
     "quote": "Get prices",
-    "quoteShort": "Prices"
+    "quoteShort": "Prices",
+    "news": "News"
   },
   "hero": {
     "eyebrow": "Wholesale · Storage · Fast shipping",
@@ -66,5 +67,16 @@
   "footer": {
     "x": "Yott4 on X",
     "facebook": "Yott4 on Facebook"
+  },
+  "news": {
+    "home": "Home",
+    "eyebrow": "Yott4 news",
+    "lede": "Updates, new stock and what is happening in the games industry.",
+    "back": "All news",
+    "more": "More news",
+    "notFound": "Article not found",
+    "all": "All news",
+    "teaserTitle": "Latest from",
+    "teaserEm": "Yott4."
   }
 }

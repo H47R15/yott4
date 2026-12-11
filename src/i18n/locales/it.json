@@ -12,7 +12,8 @@
     "process": "Processo",
     "signIn": "Accedi",
     "quote": "Richiedi il listino",
-    "quoteShort": "Listino"
+    "quoteShort": "Listino",
+    "news": "News"
   },
   "hero": {
     "eyebrow": "Ingrosso · Stoccaggio · Spedizioni rapide",
@@ -66,5 +67,16 @@
   "footer": {
     "x": "Yott4 su X",
     "facebook": "Yott4 su Facebook"
+  },
+  "news": {
+    "home": "Home",
+    "eyebrow": "Novità Yott4",
+    "lede": "Aggiornamenti, nuovi arrivi e cosa succede nel mondo dei videogiochi.",
+    "back": "Tutte le news",
+    "more": "Altre news",
+    "notFound": "Articolo non trovato",
+    "all": "Tutte le news",
+    "teaserTitle": "Le ultime da",
+    "teaserEm": "Yott4."
   }
 }

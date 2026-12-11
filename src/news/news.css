@@ -1,0 +1,63 @@
+/* ───────────── news: cards (home teaser + /news) ───────────── */
+.post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; }
+.post-card {
+  display: flex; flex-direction: column; color: inherit; text-decoration: none;
+  border-radius: 20px; overflow: hidden; background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.5s var(--ease), box-shadow 0.3s ease;
+}
+.post-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--blue), 0 18px 40px -24px rgba(1, 141, 255, 0.45); }
+.post-card__img { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--bg-2); }
+.post-card__img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s var(--ease); }
+.post-card:hover .post-card__img img { transform: scale(1.04); }
+.post-card__body { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 24px; }
+.post-card time { font: 500 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.post-card strong { font-size: 21px; line-height: 1.25; font-weight: 600; color: var(--blue-text); letter-spacing: -0.01em; }
+.post-card__excerpt { color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+/* home teaser */
+.news-teaser { padding: clamp(80px, 12vw, 160px) var(--gutter) clamp(60px, 8vw, 110px); }
+.news-teaser__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+.news-teaser__head .display { margin: 0; }
+
+/* ───────────── news pages ───────────── */
+.news-page { scroll-behavior: smooth; }
+.news-head {
+  position: sticky; top: 16px; z-index: 50; margin: 16px var(--gutter) 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 10px 14px 10px 20px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.news-head nav { display: flex; gap: 28px; font-size: 14px; }
+.news-head nav a { color: var(--muted); text-decoration: none; }
+.news-head nav a:hover, .news-head nav a[aria-current='page'] { color: var(--ink); }
+.news-head .nav__actions { display: flex; align-items: center; gap: 14px; }
+.news-head .nav__signin { color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
+@media (max-width: 640px) { .news-head nav { display: none; } }
+
+.news { padding: clamp(60px, 9vw, 120px) var(--gutter) clamp(80px, 10vw, 140px); min-height: 70vh; }
+.news__intro { max-width: 760px; margin-bottom: clamp(40px, 6vw, 72px); }
+.news__intro .display { margin: 8px 0 18px; }
+.news__dot { color: var(--blue); }
+
+.article { max-width: 760px; margin: 0 auto; }
+.article__back { display: inline-block; margin-bottom: 36px; color: var(--muted); text-decoration: none; font-size: 14px; }
+.article__back:hover { color: var(--blue-text); }
+.article time { display: block; font: 500 12px/1 var(--mono, ui-monospace, monospace); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.article__title { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; margin: 14px 0 32px; }
+.article__cover { width: 100%; border-radius: 20px; display: block; margin-bottom: 40px; background: var(--bg-2); }
+.article__body { font-size: 18px; line-height: 1.7; }
+.article__body p { margin: 0 0 1.1em; }
+.article__body ul { margin: 0 0 1.2em; padding-left: 1.2em; }
+.article__body li { margin-bottom: 0.5em; }
+.article__body li::marker { color: var(--blue); }
+.article__cta { padding: 20px 24px; border-radius: 16px; background: var(--blue-deep); font-weight: 500; }
+.article__cta a { color: var(--blue-text); }
+.article__small { font-size: 14px; color: var(--muted); }
+.article__tags { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.article__tags li { font-size: 13px; padding: 6px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+
+.news__more { max-width: 1200px; margin: clamp(80px, 10vw, 120px) auto 0; }
+.news__more h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 28px; }

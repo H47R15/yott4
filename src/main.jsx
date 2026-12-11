@@ -4,11 +4,18 @@ import './index.css'
 import './i18n/index.js'
 import App from './App.jsx'
 import { usePath } from './router.js'
+import { legacyRedirect } from './news/posts.js'
 
 // The portal loads as its own chunk, so the marketing site stays light.
 const Login = lazy(() => import('./portal/Login.jsx'))
 const Dashboard = lazy(() => import('./portal/Dashboard.jsx'))
 const Welcome = lazy(() => import('./portal/Welcome.jsx'))
+const NewsList = lazy(() => import('./news/News.jsx').then((m) => ({ default: m.NewsList })))
+const NewsPost = lazy(() => import('./news/News.jsx').then((m) => ({ default: m.NewsPost })))
+
+// Old Wix blog links (shared on socials) land on the matching /news page.
+const moved = legacyRedirect(location.pathname)
+if (moved) history.replaceState(null, '', moved)
 
 function Root() {
   const path = usePath()
@@ -19,6 +26,8 @@ function Root() {
   if (path === '/welcome') return <Welcome />
   if (path === '/admin') return <Dashboard role="admin" />
   if (path === '/account') return <Dashboard role="customer" />
+  if (path === '/news') return <NewsList />
+  if (path.startsWith('/news/')) return <NewsPost slug={decodeURIComponent(path.slice(6))} />
   return <App />
 }
 
