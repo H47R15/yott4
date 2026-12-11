@@ -13,7 +13,10 @@
     "signIn": "Sign in",
     "quote": "Get prices",
     "quoteShort": "Prices",
-    "news": "News"
+    "news": "News",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "signInPortal": "Sign in to the client portal"
   },
   "hero": {
     "eyebrow": "Wholesale · Storage · Fast shipping",

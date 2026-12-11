@@ -13,7 +13,10 @@
     "signIn": "Accedi",
     "quote": "Richiedi il listino",
     "quoteShort": "Listino",
-    "news": "News"
+    "news": "News",
+    "menuOpen": "Apri il menu",
+    "menuClose": "Chiudi il menu",
+    "signInPortal": "Accedi al portale clienti"
   },
   "hero": {
     "eyebrow": "Ingrosso · Stoccaggio · Spedizioni rapide",

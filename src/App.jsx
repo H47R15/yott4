@@ -160,25 +160,87 @@ function openLogin(e) {
   loadLogin().then(() => navigate('/login', { from: 'home' }), () => { window.location.assign('/login'); });
 }
 
+const NAV_LINKS = [['#divisions', 'nav.divisions'], ['#network', 'nav.network'], ['#games', 'nav.games'], ['#process', 'nav.process']];
+
 function Nav() {
   const { t } = useTranslation();
-  const go = (id) => (e) => { e.preventDefault(); scrollTo(id); };
+  // Under 820px the links don't fit: a menu button opens them in a panel, the same one the portal uses on phones.
+  const [menu, setMenu] = useState(false);
+  const panel = useRef(null);
+  const swipe = useRef(null);
+  // Unfreeze scrolling first: the menu holds the page still while it's open, and a stopped Lenis won't scroll.
+  const go = (id) => (e) => { e.preventDefault(); if (menu) { setMenu(false); lockScroll(false); } scrollTo(id); };
+  useEffect(() => {
+    if (!menu) return undefined;
+    const esc = (e) => { if (e.key === 'Escape') setMenu(false); };
+    const wide = matchMedia('(min-width: 821px)');
+    const grow = () => { if (wide.matches) setMenu(false); };
+    addEventListener('keydown', esc);
+    wide.addEventListener('change', grow);
+    lockScroll(true);
+    return () => { removeEventListener('keydown', esc); wide.removeEventListener('change', grow); lockScroll(false); };
+  }, [menu]);
+  // Swipe the panel (or the shaded area beside it) to the left to close it. The panel follows the finger.
+  const swipeHandlers = {
+    onTouchStart: (e) => { if (menu) swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), drag: false }; },
+    onTouchMove: (e) => {
+      const st = swipe.current, el = panel.current;
+      if (!st || !el) return;
+      const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+      if (!st.drag) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        st.drag = true;
+        el.style.transition = 'none';
+      }
+      el.style.transform = `translateX(${Math.min(0, dx)}px)`;
+    },
+    onTouchEnd: (e) => {
+      const st = swipe.current, el = panel.current; swipe.current = null;
+      if (!st) return;
+      if (el) { el.style.transition = ''; el.style.transform = ''; }
+      const dx = e.changedTouches[0].clientX - st.x, dy = e.changedTouches[0].clientY - st.y;
+      const fast = dx / Math.max(1, Date.now() - st.t) < -0.4;
+      if (st.drag && (dx < -60 || (fast && dx < -20)) && Math.abs(dx) > Math.abs(dy)) setMenu(false);
+    },
+  };
+  swipeHandlers.onTouchCancel = swipeHandlers.onTouchEnd;
   return (
-    <header className="nav">
-      <Logo />
-      <nav>
-        <a href="#divisions" onClick={go('#divisions')}>{t('nav.divisions')}</a>
-        <a href="#network" onClick={go('#network')}>{t('nav.network')}</a>
-        <a href="#games" onClick={go('#games')}>{t('nav.games')}</a>
-        <a href="#process" onClick={go('#process')}>{t('nav.process')}</a>
-        <a href="/news">{t('nav.news')}</a>
-      </nav>
-      <div className="nav__actions">
-        <LangSwitch />
-        <a className="nav__signin" href="/login" onMouseEnter={preloadLogin} onFocus={preloadLogin} onClick={openLogin}>{t('nav.signIn')}</a>
-        <a className="btn btn--small" href="#contact" onClick={go('#contact')}><span className="nav__long">{t('nav.quote')}</span><span className="nav__short">{t('nav.quoteShort')}</span></a>
+    <>
+      <header className="nav">
+        <button className="nav__burger" type="button" onClick={() => setMenu(true)} aria-label={t('nav.menuOpen')} aria-expanded={menu} aria-controls="site-menu"><i /><i /></button>
+        <Logo />
+        <nav>
+          {NAV_LINKS.map(([id, key]) => <a key={id} href={id} onClick={go(id)}>{t(key)}</a>)}
+          <a href="/news">{t('nav.news')}</a>
+        </nav>
+        <div className="nav__actions">
+          <LangSwitch />
+          <a className="nav__signin" href="/login" onMouseEnter={preloadLogin} onFocus={preloadLogin} onClick={openLogin}>{t('nav.signIn')}</a>
+          <a className="btn btn--small" href="#contact" onClick={go('#contact')}><span className="nav__long">{t('nav.quote')}</span><span className="nav__short">{t('nav.quoteShort')}</span></a>
+        </div>
+      </header>
+      {/* Outside the header: its backdrop blur would otherwise pin this fixed panel inside the bar. */}
+      <div className={`site-menu ${menu ? 'is-open' : ''}`}>
+        <button className="site-menu__scrim" type="button" tabIndex={menu ? 0 : -1} aria-label={t('nav.menuClose')} onClick={() => setMenu(false)} {...swipeHandlers} />
+        <aside className="site-menu__panel" id="site-menu" ref={panel} aria-hidden={!menu} inert={!menu} data-lenis-prevent {...swipeHandlers}>
+          <div className="site-menu__head" onClickCapture={() => setMenu(false)}>
+            <Logo />
+            <button className="site-menu__close" type="button" onClick={() => setMenu(false)} aria-label={t('nav.menuClose')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <nav className="site-menu__links">
+            {NAV_LINKS.map(([id, key]) => <a key={id} href={id} onClick={go(id)}>{t(key)}</a>)}
+            <a href="/news" onClick={() => setMenu(false)}>{t('nav.news')}</a>
+          </nav>
+          <div className="site-menu__actions">
+            <div className="site-menu__lang"><LangSwitch /></div>
+            <a className="btn" href="#contact" onClick={go('#contact')}>{t('nav.quote')} <span className="btn__arrow">→</span></a>
+            <a className="site-menu__signin" href="/login" onMouseEnter={preloadLogin} onClick={(e) => { setMenu(false); lockScroll(false); openLogin(e); }}>{t('nav.signInPortal')}</a>
+          </div>
+        </aside>
       </div>
-    </header>
+    </>
   );
 }
 
