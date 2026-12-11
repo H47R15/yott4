@@ -117,6 +117,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .cursor.is-hover span { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 @media (pointer: coarse) { .cursor { display: none; } }
 
+.nav__actions { display: flex; align-items: center; gap: 18px; }
+.nav__signin { font-size: 14px; color: var(--muted); transition: color 0.3s; }
+.nav__signin:hover { color: var(--ink); }
+
 /* ───────────── hero ───────────── */
 .hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; }
 .hero__bg {

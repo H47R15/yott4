@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# local API database and venv
+backend/data/
+backend/.venv/
+__pycache__/

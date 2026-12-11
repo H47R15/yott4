@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "greenlinks", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5173"], "port": 5173 }
+    { "name": "greenlinks", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5173"], "port": 5173 },
+    { "name": "greenlinks-api", "runtimeExecutable": "env", "runtimeArgs": ["ENV_FILE=backend/.env.development", "backend/.venv/bin/uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8787", "--reload", "--reload-dir", "backend/app"], "port": 8787 }
   ]
 }

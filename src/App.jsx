@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import LogoMark from './LogoMark.jsx';
 import FilamentFlow from './horizonx/FilamentFlow.jsx';
 import PixelBeams from './horizonx/PixelBeams.jsx';
 import { startScroll, scrollTo } from './scroll.js';
@@ -6,24 +7,6 @@ import LogisticsScene from './LogisticsScene.jsx';
 import { MAP_W, MAP_H, UK_PATH, IE_PATH, UK_DOTS, HUB_POS, SHETLAND_PATH, SHETLAND_INSET } from './ukMap.js';
 
 /* ───────────────────────── helpers ───────────────────────── */
-
-/* Linked pair: two interlocked links. The white link is masked where the
-   green one passes over it, so the weave works on any background. */
-function LogoMark({ className = 'logo__mark' }) {
-  const id = useId().replace(/:/g, '');
-  return (
-    <svg className={className} viewBox="1 8 46 32" aria-hidden="true">
-      <mask id={`lm${id}`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="68" height="68">
-        <rect x="-10" y="-10" width="68" height="68" fill="#fff" />
-        <path d="M26.96 12.99A8.5 8.5 0 0 1 26.13 26.63" fill="none" stroke="#000" strokeWidth="8" />
-      </mask>
-      <g fill="none" strokeWidth="5">
-        <rect x="4" y="11" width="26" height="17" rx="8.5" stroke="currentColor" />
-        <rect x="18" y="20" width="26" height="17" rx="8.5" stroke="var(--ink, #e9f2ec)" mask={`url(#lm${id})`} />
-      </g>
-    </svg>
-  );
-}
 
 function Logo() {
   return (
@@ -149,7 +132,10 @@ function Nav() {
         <a href="#games" onClick={go('#games')}>Games</a>
         <a href="#process" onClick={go('#process')}>Process</a>
       </nav>
-      <a className="btn btn--small" href="#contact" onClick={go('#contact')}>Get a quote</a>
+      <div className="nav__actions">
+        <a className="nav__signin" href="/login">Sign in</a>
+        <a className="btn btn--small" href="#contact" onClick={go('#contact')}>Get a quote</a>
+      </div>
     </header>
   );
 }
