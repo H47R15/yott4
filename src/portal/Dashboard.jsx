@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LogoMark from '../LogoMark.jsx';
 import { api, docUrl, panelFor } from './api.js';
-import { Empty, Icon, ListToolbar, Stat, fmtDate, matches, useScrollableTabs } from './ui.jsx';
+import { Empty, Icon, ListToolbar, Stat, csvDate, fmtDate, matches, saveCsv, useScrollableTabs } from './ui.jsx';
+import { CustomerForm, InviteForm } from './StaffForms.jsx';
 import Wholesale from './Wholesale.jsx';
 import AdminOrders from './AdminOrders.jsx';
 import { CustomerOverview, Catalogue, CartDrawer, MyOrders, MyInvoices, useCart, usePruneCart, cartUnits } from './Shop.jsx';
@@ -262,6 +263,8 @@ function MyAccount({ me }) {
 function Applications() {
   const [filter, setFilter] = useState('pending');
   const [q, setQ] = useState('');
+  const [panel, setPanel] = useState(null); // 'add' | 'invite'
+  const [flash, setFlash] = useState('');
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
   const [note, setNote] = useState('');
@@ -278,19 +281,41 @@ function Applications() {
     setBusy(false);
   }
 
+  const shownApps = (rows || []).filter((a) => matches(a, q));
+  const done = (msg) => { setPanel(null); setFlash(msg); if (filter === 'approved') load(); else setFilter(panel === 'add' ? 'approved' : filter); };
+  const exportCsv = () => saveCsv('customers', [
+    ['Company', (a) => a.company_name], ['Contact', (a) => a.contact_name], ['Email', (a) => a.email], ['Phone', (a) => a.phone],
+    ['Business type', (a) => a.business_type], ['Partita IVA / VAT', (a) => a.vat_number], ['Codice fiscale / company no.', (a) => a.company_number],
+    ['SDI / PEC', (a) => a.sdi_code], ['Address', (a) => a.address], ['Postcode', (a) => a.postcode], ['City', (a) => a.city],
+    ['Country', (a) => a.country], ['Status', (a) => STATUS_LABEL[a.status] || a.status], ['Applied', (a) => csvDate(a.submitted_at)],
+    ['Reviewed by', (a) => a.reviewed_by], ['Terms signed', (a) => (a.terms_version ? 'yes' : 'no')],
+  ], shownApps);
+
   return (
+    <>
+    {panel && (
+      <section className="pt-panel pt-panel--edit">
+        <header><h3>{panel === 'add' ? 'Add a customer' : 'Invite a customer'}</h3></header>
+        {panel === 'add' ? <CustomerForm onDone={done} onCancel={() => setPanel(null)} /> : <InviteForm onDone={done} onCancel={() => setPanel(null)} />}
+      </section>
+    )}
     <section className="pt-panel">
       <ListToolbar q={q} onQ={setQ} placeholder="Search company, name, email, VAT number" filter={filter} onFilter={setFilter}
-        filters={['pending', 'approved', 'rejected', 'all'].map((f) => [f, f === 'all' ? 'All' : STATUS_LABEL[f]])} />
+        filters={['pending', 'approved', 'rejected', 'all'].map((f) => [f, f === 'all' ? 'All' : STATUS_LABEL[f]])}>
+        <button className="btn btn--small" onClick={() => { setPanel('add'); setFlash(''); }} aria-label="Add customer" title="Add customer"><Icon name="userplus" /><span className="pt-btnlabel">Add customer</span></button>
+        <button className="btn btn--small btn--ghost" onClick={() => { setPanel('invite'); setFlash(''); }} aria-label="Invite customer" title="Invite customer"><Icon name="mail" /><span className="pt-btnlabel">Invite</span></button>
+        <button className="btn btn--small btn--ghost" disabled={!shownApps.length} onClick={exportCsv} aria-label="Export to CSV" title="Export to CSV"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>
+      </ListToolbar>
+      {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
       {error && <p className="pt-error">{error}</p>}
       {!rows ? <Empty icon="customers" title="Loading…" text="" /> : !rows.length ? (
         <Empty icon="customers" title={filter === 'pending' ? 'Nothing waiting' : 'None here'}
           text={filter === 'pending' ? 'New applications appear here, and we email b2b@ when one arrives.' : 'No applications with this status yet.'} />
-      ) : !rows.some((a) => matches(a, q)) ? (
+      ) : !shownApps.length ? (
         <Empty icon="customers" title="Nothing matches" text="Try another search or status." />
       ) : (
         <div className="pt-apps">
-          {rows.filter((a) => matches(a, q)).map((a) => (
+          {shownApps.map((a) => (
             <article key={a.user_id} className={`pt-app-row ${open === a.user_id ? 'is-open' : ''}`}>
               <button className="pt-app-row__head" onClick={() => { setOpen(open === a.user_id ? null : a.user_id); setNote(a.review_note || ''); }}>
                 <div>
@@ -377,6 +402,7 @@ function Applications() {
         </div>
       )}
     </section>
+    </>
   );
 }
 
@@ -385,6 +411,7 @@ function Applications() {
 function Messages({ onCount }) {
   const [filter, setFilter] = useState('inbox');
   const [q, setQ] = useState('');
+  const [flash, setFlash] = useState('');
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
   const [error, setError] = useState('');
@@ -402,6 +429,19 @@ function Messages({ onCount }) {
     } catch (e) { setError(e.message); }
   }
 
+  async function readAll() {
+    setError('');
+    try {
+      const r = await api.readAllMessages();
+      setFlash(`${r.count} message${r.count === 1 ? '' : 's'} marked as read`);
+      setRows(null); await load(); onCount?.();
+    } catch (e) { setError(e.message); }
+  }
+  const exportCsv = () => saveCsv('messages', [
+    ['Received', (m) => csvDate(m.created_at)], ['Name', (m) => m.name], ['Company', (m) => m.company], ['Email', (m) => m.email],
+    ['Need', (m) => m.need], ['Message', (m) => m.body], ['Status', (m) => m.status],
+  ], (rows || []).filter((m) => matches(m, q)));
+
   function toggle(m) {
     const next = open === m.id ? null : m.id;
     setOpen(next);
@@ -414,7 +454,11 @@ function Messages({ onCount }) {
   return (
     <section className="pt-panel">
       <ListToolbar q={q} onQ={setQ} placeholder="Search name, company, email, message" filter={filter} onFilter={setFilter}
-        filters={[['inbox', 'Inbox'], ['new', 'Unread'], ['archived', 'Archived'], ['all', 'All']]} />
+        filters={[['inbox', 'Inbox'], ['new', 'Unread'], ['archived', 'Archived'], ['all', 'All']]}>
+        <button className="btn btn--small btn--ghost" onClick={readAll} disabled={!rows?.some((m) => m.status === 'new')} aria-label="Mark all as read" title="Mark all as read"><Icon name="checks" /><span className="pt-btnlabel">Mark all read</span></button>
+        <button className="btn btn--small btn--ghost" disabled={!rows?.some((m) => matches(m, q))} onClick={exportCsv} aria-label="Export to CSV" title="Export to CSV"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>
+      </ListToolbar>
+      {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
       {error && <p className="pt-error">{error}</p>}
       {!rows ? <Empty icon="messages" title="Loading…" text="" /> : !rows.length ? (
         <Empty icon="messages" title={filter === 'archived' ? 'Nothing archived' : 'No messages'}

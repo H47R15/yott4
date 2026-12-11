@@ -14,6 +14,9 @@ export const ICONS = {
   x: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
   filter: 'M4 6h16M7 12h10M10 18h4',
+  mail: 'M4 6h16v12H4V6Zm0 0 8 7 8-7',
+  checks: 'M2 12.5l4.5 4.5L17 6.5M11.5 16.5l.5.5L22 6.5',
+  userplus: 'M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm10-2v6m-3-3h6',
   chevron: 'M6 9l6 6 6-6',
   cart: 'M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2M9 20.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Zm9 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z',
   minus: 'M5 12h14',
@@ -202,3 +205,20 @@ export function ListToolbar({ q, onQ, placeholder = 'Search', filters, filter, o
     </header>
   );
 }
+
+// Spreadsheet export for Excel in Italy: ";" between columns, UTF-8 with a BOM so accents survive.
+// Text from customers or the contact form could start with = + - @ and run as a formula in Excel: prefix it with '.
+const csvCell = (v) => {
+  if (v == null) return '';
+  let t = String(v);
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  return /[";\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+};
+export function saveCsv(name, cols, rows) {
+  const lines = [cols.map(([h]) => h).join(';')].concat(rows.map((r) => cols.map(([, get]) => csvCell(get(r))).join(';')));
+  const url = URL.createObjectURL(new Blob([`\ufeff${lines.join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `yott4-${name}-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+export const csvDate = (t) => (t ? new Date(t * 1000).toLocaleDateString('it-IT') : '');

@@ -486,6 +486,28 @@ def invoice_issued(inv: dict, bank: dict) -> None:
     )
 
 
+def invite_customer(email: str, name: str = "", company: str = "") -> None:
+    first = (name.split() or [""])[0]
+    trading, _ = _who(_settings())
+    who = trading or "Yotta"
+    dear = f"Dear {first},\n\n" if first else ""
+    for_co = f" for {company}" if company else ""
+    safe_send(
+        email,
+        f"{who} invites you to open a trade account",
+        f"{dear}{who} has invited you to open a wholesale trade account{for_co}.\n\n"
+        "Sign in with this email address, tell us about your business, and we'll review it. Once approved you can see our "
+        f"product and price list and place orders.\n\nOpen your account: {config.SITE_URL}/login",
+        _h1("You're invited to open a trade account")
+        + (f'<p style="margin:0 0 12px">Dear {_html.escape(first)},</p>' if first else "")
+        + f"""<p style="margin:0 0 12px"><b>{_html.escape(who)}</b> has invited you to open a wholesale trade account{_html.escape(for_co)}.</p>
+<p style="margin:0 0 24px;color:{MUTED}">Sign in with this email address, tell us about your business, and we'll review it. Once approved you can see our product and price list and place orders.</p>"""
+        + _button(f"{config.SITE_URL}/login", "Open your trade account"),
+        reason="our team invited you to open a trade account",
+        preheader="Sign in with this email address to apply.",
+    )
+
+
 def notify_approved(email: str, company: str, name: str = "") -> None:
     first = (name.split() or [""])[0]
     dear = f"Dear {first},\n\n" if first else ""

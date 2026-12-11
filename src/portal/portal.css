@@ -1230,6 +1230,8 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
 
 /* ═════════ Wholesale toolbar: on phones the filter tabs become one menu button and the actions become icons ═════════ */
 .pt-filter { position: relative; display: none; }
+/* list toolbars: action buttons always sit at the right end, also when they wrap under the search */
+.pt-phead--tools > .pt-actions { margin-left: auto; justify-content: flex-end; }
 .pt-filter .btn .pt-ico:last-child { width: 14px; height: 14px; margin-left: -2px; opacity: 0.7; }
 .pt-filter .btn.is-set { color: var(--blue-text); box-shadow: inset 0 0 0 1px rgba(1,141,255,0.45); background: rgba(1,141,255,0.07); }
 .pt-filter__menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 190px; display: grid; padding: 6px; border-radius: 16px; background: #fff;
@@ -1262,4 +1264,13 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
   .pt-exp .pt-ico { margin: 0; width: 20px; height: 20px; }
   .pt-exp strong { font-size: 13.5px; line-height: 1.3; }
   .pt-exp small { display: none; }
+}
+
+/* staff pre-order form: one row per product line */
+.pt-olines { display: grid; gap: 10px; justify-items: start; }
+.pt-oline { display: grid; grid-template-columns: minmax(0, 1fr) 160px 44px; gap: 12px; align-items: end; width: 100%; }
+.pt-oline .pt-iconbtn { width: 44px; height: 48px; }
+@media (max-width: 640px) {
+  .pt-oline { grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; }
+  .pt-oline > .pt-field:first-child { grid-column: 1 / -1; }
 }

@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import re
+import sqlite3
 import time
 from datetime import date
 from contextlib import asynccontextmanager
@@ -556,7 +557,9 @@ def list_applications(status: str = "pending", _: dict = Depends(require_admin))
                                "JOIN agreement_refs r ON r.agreement_id = a.id WHERE a.user_id = ? "
                                "ORDER BY a.signed_at DESC LIMIT 1", (d["user_id"],)).fetchone()
             d["agreement"] = dict(sig) if sig else None
-            d["form_label"] = kyc.FORMS.get(d["business_form"], {}).get("label", "Not given (older application)")
+            d["form_label"] = kyc.FORMS.get(d["business_form"], {}).get(
+                "label", "Added by staff" if d["review_note"] == "Added by staff" and not d["business_form"] else "Not given (older application)")
+            d["terms_signed"] = d["terms_version"] == terms.VERSION
             out.append(d)
     return out
 
@@ -1077,6 +1080,100 @@ def delete_product(product_id: int, admin: dict = Depends(require_admin)):
 # ───────────── pre-orders ─────────────
 # Prices are always taken from the database, never from the browser.
 
+# ───────────── staff: invite a customer, or add one directly ─────────────
+
+class InviteIn(BaseModel):
+    email: str = Field(max_length=254)
+    name: str = Field(default="", max_length=80)
+    company: str = Field(default="", max_length=120)
+
+
+def _customer_email(raw: str) -> str:
+    email = norm_email(raw)
+    if not security.EMAIL_RE.match(email):
+        raise HTTPException(400, "Enter a valid email address")
+    if is_staff_email(email):
+        raise HTTPException(400, f"@{config.STAFF_DOMAIN} addresses are staff accounts, not customers")
+    return email
+
+
+@app.post("/api/admin/customers/invite")
+def invite_customer(body: InviteIn, admin: dict = Depends(require_admin)):
+    """Email someone a link to apply for a trade account. Nothing is created until they sign in."""
+    email = _customer_email(body.email)
+    too_many(rate_limited(f"invite:{admin['id']}", 50, 3600), rate_limited(f"invite-to:{email}", 3, 86400))
+    with db.session() as conn:
+        row = conn.execute("SELECT status FROM users WHERE email = ?", (email,)).fetchone()
+    if row and row["status"] == "approved":
+        raise HTTPException(409, "That email already has an approved trade account")
+    mail.invite_customer(email, " ".join(body.name.split()), " ".join(body.company.split()))
+    log.info("customer invite sent to %s by %s", email, admin["email"])
+    return {"ok": True}
+
+
+BUSINESS_TYPES = ('Independent retailer', 'Online retailer', 'Retail chain', 'Distributor or wholesaler', 'Marketplace seller', 'Other')
+
+
+class CustomerIn(BaseModel):
+    email: str = Field(max_length=254)
+    company_name: str = Field(min_length=2, max_length=120)
+    contact_name: str = Field(min_length=2, max_length=80)
+    phone: str = Field(default="", max_length=30)
+    business_type: str = Field(default="Independent retailer", max_length=40)
+    country: str = Field(default="Italy", min_length=2, max_length=60)
+    vat_number: str = Field(default="", max_length=20)
+    company_number: str = Field(default="", max_length=20)
+    sdi_code: str = Field(default="", max_length=120)
+    address: str = Field(default="", max_length=200)
+    city: str = Field(default="", max_length=80)
+    postcode: str = Field(default="", max_length=12)
+    notify: bool = True
+
+
+@app.post("/api/admin/customers")
+def add_customer(body: CustomerIn, admin: dict = Depends(require_admin)):
+    """Staff open an approved trade account for a business they already know. They still sign the terms at first sign-in."""
+    email = _customer_email(body.email)
+    clean = {k: " ".join(str(v).split()) for k, v in body.model_dump(exclude={"email", "notify"}).items()}
+    if clean["business_type"] not in BUSINESS_TYPES:
+        raise HTTPException(400, "Choose a business type from the list")
+    # Same country and VAT clean-up as an application, so IVA on pro formas and invoices comes out right.
+    cc = companies.country_code(clean["country"])
+    if cc:
+        clean["country"] = companies.EU[cc]
+    if clean["vat_number"]:
+        clean["vat_number"] = companies.clean_number(clean["vat_number"], cc or "IT") if cc else clean["vat_number"].upper()
+        if cc and companies.split(clean["vat_number"], cc)[0] != cc:
+            raise HTTPException(400, f"The VAT number should start with {cc}, the country the business is registered in")
+    clean["postcode"] = clean["postcode"].upper()
+    now = int(time.time())
+    with db.session() as conn:
+        user = conn.execute("SELECT id, role FROM users WHERE email = ?", (email,)).fetchone()
+        if user and user["role"] != "customer":
+            raise HTTPException(409, "That email belongs to a staff account")
+        if user and conn.execute("SELECT 1 FROM applications WHERE user_id = ?", (user["id"],)).fetchone():
+            raise HTTPException(409, "That email already has an account. Find it under Customers.")
+        conn.execute("INSERT INTO users (email, role, name, created_at, status) VALUES (?, 'customer', ?, ?, 'approved') "
+                     "ON CONFLICT(email) DO NOTHING", (email, clean["contact_name"], now))
+        user_id = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()["id"]
+        conn.execute("UPDATE users SET status = 'approved', name = CASE WHEN name = '' THEN ? ELSE name END WHERE id = ?",
+                     (clean["contact_name"], user_id))
+        try:
+            conn.execute(
+                """INSERT INTO applications (user_id, company_name, contact_name, phone, business_type, company_number, vat_number,
+                       address, city, postcode, country, sdi_code, submitted_at, reviewed_at, reviewed_by, review_note)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (user_id, clean["company_name"], clean["contact_name"], clean["phone"], clean["business_type"],
+                 clean["company_number"], clean["vat_number"], clean["address"], clean["city"], clean["postcode"],
+                 clean["country"], clean["sdi_code"], now, now, admin["email"], "Added by staff"))
+        except sqlite3.IntegrityError:  # the same customer added twice at once
+            raise HTTPException(409, "That email already has an account. Find it under Customers.") from None
+    if body.notify:
+        mail.notify_approved(email, clean["company_name"], clean["contact_name"])
+    log.info("customer %s added by %s", email, admin["email"])
+    return {"ok": True, "user_id": user_id}
+
+
 ORDER_STATUSES = ("pending", "confirmed", "shipped", "delivered", "cancelled")
 
 
@@ -1130,38 +1227,65 @@ def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
     return orders
 
 
+def _create_order(conn, user_id: int, body: "OrderIn", active_only: bool, by: str = "") -> tuple[int, int, int]:
+    """Insert a pending order at today's prices and hold its stock. Staff may also order hidden products."""
+    qty: dict[int, int] = {}
+    for line in body.items:
+        qty[line.product_id] = qty.get(line.product_id, 0) + line.qty
+    now = int(time.time())
+    ids = list(qty)
+    rows = {r["id"]: r for r in conn.execute(
+        f"SELECT * FROM products WHERE {'active = 1 AND ' if active_only else ''}id IN ({','.join('?' * len(ids))})", ids)}
+    if any(i not in rows for i in ids):
+        raise HTTPException(409, "Some products in your cart are no longer available. Refresh the page and check your cart."
+                            if active_only else "A product on this order no longer exists. Refresh and try again.")
+    total = sum(rows[i]["price_pence"] * q for i, q in qty.items())
+    order_id = conn.execute(
+        "INSERT INTO orders (user_id, note, total_pence, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?)",
+        (user_id, body.note.strip(), total, now, now, by),
+    ).lastrowid
+    for i, q in qty.items():
+        p = rows[i]
+        conn.execute(
+            """INSERT INTO order_items (order_id, product_id, sku, name, platform, region, lead_time, unit_pence, cost_pence, qty)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (order_id, i, p["sku"], p["name"], p["platform"], p["region"], p["lead_time"], p["price_pence"], p["cost_pence"], q),
+        )
+    db.move_order_stock(conn, order_id, "pending")
+    return order_id, total, len(qty)
+
+
+class StaffOrderIn(OrderIn):
+    user_id: int
+    notify: bool = True
+
+
+@app.post("/api/admin/orders")
+def staff_place_order(body: StaffOrderIn, admin: dict = Depends(require_admin)):
+    """A pre-order taken by staff (phone, email, in person) for an approved customer."""
+    with db.session() as conn:
+        cust = conn.execute("SELECT email, status, role FROM users WHERE id = ?", (body.user_id,)).fetchone()
+        if not cust or cust["role"] != "customer":
+            raise HTTPException(404, "Customer not found")
+        if cust["status"] != "approved":
+            raise HTTPException(409, "Approve this customer before placing an order for them")
+        order_id, total, lines = _create_order(conn, body.user_id, body, active_only=False, by=admin["email"])
+        order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=False)[0]
+    log.info("order %s placed by %s for %s (%s lines, %s pence)", order_ref(order_id), admin["email"], cust["email"], lines, total)
+    if body.notify:
+        mail.order_received(order, cust["email"])
+    return order
+
+
 @app.post("/api/orders")
 def place_order(body: OrderIn, user: dict = Depends(require_approved)):
     if user["role"] != "customer":
         raise HTTPException(403, "Only trade customers can place orders")
     too_many(rate_limited(f"order:{user['id']}", 20, 3600))
-    qty: dict[int, int] = {}
-    for line in body.items:
-        qty[line.product_id] = qty.get(line.product_id, 0) + line.qty
-    now = int(time.time())
     with db.session() as conn:
-        ids = list(qty)
-        rows = {r["id"]: r for r in conn.execute(
-            f"SELECT * FROM products WHERE active = 1 AND id IN ({','.join('?' * len(ids))})", ids)}
-        missing = [i for i in ids if i not in rows]
-        if missing:
-            raise HTTPException(409, "Some products in your cart are no longer available. Refresh the page and check your cart.")
-        total = sum(rows[i]["price_pence"] * q for i, q in qty.items())
-        cur = conn.execute(
-            "INSERT INTO orders (user_id, note, total_pence, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-            (user["id"], body.note.strip(), total, now, now),
-        )
-        order_id = cur.lastrowid
-        for i, q in qty.items():
-            p = rows[i]
-            conn.execute(
-                """INSERT INTO order_items (order_id, product_id, sku, name, platform, region, lead_time, unit_pence, cost_pence, qty)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (order_id, i, p["sku"], p["name"], p["platform"], p["region"], p["lead_time"], p["price_pence"], p["cost_pence"], q),
-            )
-        db.move_order_stock(conn, order_id, "pending")
+        order_id, total, lines = _create_order(conn, user["id"], body, active_only=True)
         order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=False)[0]
-    log.info("order %s placed by %s (%s lines, %s pence)", order_ref(order_id), user["email"], len(qty), total)
+    log.info("order %s placed by %s (%s lines, %s pence)", order_ref(order_id), user["email"], lines, total)
     mail.notify_new_order(order, user["email"])
     mail.order_received(order, user["email"])
     return order
@@ -1456,6 +1580,14 @@ def admin_messages(status: str = "inbox", _: dict = Depends(require_admin)):
     with db.session() as conn:
         rows = conn.execute(f"SELECT * FROM messages WHERE {where} ORDER BY created_at DESC LIMIT 500").fetchall()
     return [dict(r) for r in rows]
+
+
+@app.post("/api/admin/messages/read-all")
+def read_all_messages(admin: dict = Depends(require_admin)):
+    with db.session() as conn:
+        n = conn.execute("UPDATE messages SET status = 'read', handled_by = ?, handled_at = ? WHERE status = 'new'",
+                         (admin["email"], int(time.time()))).rowcount
+    return {"ok": True, "count": n}
 
 
 class MessageStatusIn(BaseModel):

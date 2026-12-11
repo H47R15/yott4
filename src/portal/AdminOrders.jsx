@@ -1,5 +1,6 @@
 // Staff: customer pre-orders, from pending through to delivered.
 import { useEffect, useState } from 'react';
+import { StaffOrderForm } from './StaffForms.jsx';
 import { api, docUrl, uploadOrderFile } from './api.js';
 import { Empty, Icon, ListToolbar, matches, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
 import { OrderLines, OrderStatus } from './Shop.jsx';
@@ -122,6 +123,7 @@ const cost = (o) => (o.items.some((i) => i.cost_pence == null) ? null : o.items.
 export default function AdminOrders({ onCount }) {
   const [filter, setFilter] = useState('pending');
   const [q, setQ] = useState('');
+  const [newOrder, setNewOrder] = useState(false);
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
   const [note, setNote] = useState('');
@@ -163,9 +165,20 @@ export default function AdminOrders({ onCount }) {
 
   const shown = (rows || []).filter((o) => matches(o, q));
 
+  const placed = (msg) => { setNewOrder(false); setFlash(msg); onCount?.(); if (filter === 'pending') { setRows(null); load(); } else setFilter('pending'); };
+
   return (
+    <>
+    {newOrder && (
+      <section className="pt-panel pt-panel--edit">
+        <header><h3>New pre-order</h3></header>
+        <StaffOrderForm onDone={placed} onCancel={() => setNewOrder(false)} />
+      </section>
+    )}
     <section className="pt-panel">
-      <ListToolbar q={q} onQ={setQ} placeholder="Search order, customer, product" filters={FILTERS} filter={filter} onFilter={setFilter} />
+      <ListToolbar q={q} onQ={setQ} placeholder="Search order, customer, product" filters={FILTERS} filter={filter} onFilter={setFilter}>
+        <button className="btn btn--small" onClick={() => { setNewOrder(true); setFlash(''); }} aria-label="New pre-order" title="New pre-order"><Icon name="plus" /><span className="pt-btnlabel">New pre-order</span></button>
+      </ListToolbar>
       {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
       {error && <p className="pt-error">{error}</p>}
       {!rows ? <Empty icon="shipments" title="Loading…" text="" /> : !rows.length ? (
@@ -242,5 +255,6 @@ export default function AdminOrders({ onCount }) {
         </div>
       )}
     </section>
+    </>
   );
 }
