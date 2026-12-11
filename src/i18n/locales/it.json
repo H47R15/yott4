@@ -106,6 +106,7 @@
     "sending": "Invio in corso…",
     "verifying": "Verifica in corso…",
     "resent": "Ti abbiamo inviato un nuovo codice.",
+    "expired": "La sessione è scaduta. Accedi di nuovo.",
     "legal": "© {{year}} Yotta · P.IVA IT11210021215 · Tutti i diritti riservati."
   },
   "footer": {

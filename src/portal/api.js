@@ -1,4 +1,25 @@
 // Thin client for the auth API. The server decides roles; the browser only follows redirects.
+
+// Pages that need a session. If it ends there (expired, idle timeout, signed out elsewhere), go to the login page.
+export const PRIVATE = ['/admin', '/account', '/welcome', '/terms'];
+let leaving = false;
+export function sessionEnded() {
+  if (!PRIVATE.includes(location.pathname.replace(/(.)\/+$/, '$1'))) return false;
+  if (!leaving) { leaving = true; location.replace('/login?expired=1'); }
+  return true;
+}
+// A request that ended the session never settles, so the page shows no error while it navigates away.
+const never = () => new Promise(() => {});
+
+// Also notice an ended session while the page just sits open: on return to the tab, and every minute.
+export function watchSession() {
+  const check = () => { if (document.visibilityState === 'visible') api.me().catch(() => {}); };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+  const timer = setInterval(check, 60000);
+  return () => { document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); clearInterval(timer); };
+}
+
 async function call(method, path, body) {
   const res = await fetch(path, {
     method,
@@ -8,6 +29,7 @@ async function call(method, path, body) {
   });
   let data = {};
   try { data = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401 && !path.startsWith('/api/auth/') && sessionEnded()) return never();
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Try again.'), { status: res.status });
   return data;
 }
@@ -72,6 +94,7 @@ export async function uploadDocument(kind, file) {
   });
   let data = {};
   try { data = await res.json(); } catch { /* empty */ }
+  if (res.status === 401 && sessionEnded()) return never();
   if (!res.ok) throw new Error(res.status === 413 ? 'That file is over 10 MB. Try a smaller scan or photo.' : data.error || 'Upload failed. Try again.');
   return data;
 }
@@ -86,6 +109,7 @@ export async function uploadOrderFile(orderId, file) {
   });
   let data = {};
   try { data = await res.json(); } catch { /* empty */ }
+  if (res.status === 401 && sessionEnded()) return never();
   if (!res.ok) throw new Error(res.status === 413 ? `${file.name} is over 10 MB. Zip it or split it into smaller files.` : data.error || 'Upload failed. Try again.');
   return data;
 }

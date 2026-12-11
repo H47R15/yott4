@@ -1,9 +1,10 @@
-import { StrictMode, Suspense, lazy, useState } from 'react'
+import { StrictMode, Suspense, lazy, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './i18n/index.js'
 import App from './App.jsx'
 import { usePath } from './router.js'
+import { PRIVATE, watchSession } from './portal/api.js'
 import { legacyRedirect } from './news/posts.js'
 
 // The portal loads as its own chunk, so the marketing site stays light.
@@ -24,6 +25,8 @@ function Root() {
   const path = usePath().replace(/(.)\/+$/, '$1') // '/news/' is '/news'
   // Opened on the home page? Then /login stays an overlay on top of it (shared hero background).
   const [startedHome] = useState(path === '/')
+  // Signed-in pages check the session when the tab comes back and every minute; an ended session goes to /login.
+  useEffect(() => (PRIVATE.includes(path) ? watchSession() : undefined), [path])
   if (startedHome && (path === '/' || path === '/login')) return <App login={path === '/login'} />
   if (path === '/login') return <Login />
   if (path === '/welcome') return <Welcome />

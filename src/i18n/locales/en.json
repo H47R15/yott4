@@ -106,6 +106,7 @@
     "sending": "Sending…",
     "verifying": "Checking…",
     "resent": "A new code is on its way.",
+    "expired": "Your session has ended. Please sign in again.",
     "legal": "© {{year}} Yotta · P.IVA IT11210021215 · All rights reserved."
   },
   "footer": {

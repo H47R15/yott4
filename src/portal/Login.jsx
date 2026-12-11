@@ -180,7 +180,14 @@ export default function Login({ shared = false, active = true }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [cooldown, setCooldown] = useState(0);
-  const [notice, setNotice] = useState('');
+  // Sent here because the session ended on a signed-in page: say so once, then drop ?expired from the address.
+  const [notice, setNotice] = useState(() => {
+    const p = new URLSearchParams(location.search);
+    if (!p.has('expired')) return '';
+    p.delete('expired');
+    history.replaceState(history.state, '', location.pathname + (p.toString() ? `?${p}` : '') + location.hash);
+    return t('login.expired');
+  });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -318,6 +325,7 @@ export default function Login({ shared = false, active = true }) {
                 />
               </label>
               {error && <p className="pt-error" id="pt-login-error" role="alert">{error}</p>}
+              {notice && !error && <p className="pt-ok" role="status">{notice}</p>}
               <SubmitButton busy={busy} label={t('login.sendCode')} busyLabel={t('login.sending')} />
               <p className="pt-fine">{t('login.fine')}</p>
             </form>
