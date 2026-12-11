@@ -61,14 +61,16 @@ function switchFinish(object) {
   });
 }
 
+// Model URLs carry a content hash (?v=) because the CDN lets browsers cache them for hours; the .gltf files stamp
+// their .bin and texture links the same way. Re-stamp both after replacing a model file.
 // size: the model's largest side in scene units, kept to real-world proportions (1 unit is about 16 cm: Xbox Series X
 // 30 cm tall, Switch 2 about 27 cm wide, DualSense 16 cm, Funko Pop box 16.5 cm);
 // orient: turns a model that was exported lying down so it faces the camera; pos: where it floats; tilt: its resting turn (radians)
 const GEAR_MODELS = [
-  { key: 'xbox', url: '/models/xbox/xbox.gltf', size: 1.9, pos: [-0.8, 0.2, -0.9], tilt: [0.3, 0.6, 0], spin: 0.12, phase: 0 },
-  { key: 'switch', url: '/models/switch2.glb', finish: switchFinish, orient: [Math.PI / 2, Math.PI / 2, 0], size: 1.7, pos: [0.42, 1.45, -0.7], tilt: [0.22, -0.2, 0.03], spin: 0.06, phase: 1.4 },
-  { key: 'pad', url: '/models/dualsense/dualsense.gltf', size: 1.0, pos: [-0.2, -1.1, 0.45], tilt: [-0.25, 0.3, 0], spin: 0.22, phase: 2.2 },
-  { key: 'funko', url: '/models/funko/funko.gltf', size: 1.05, pos: [0.85, -0.55, 0.1], tilt: [0.08, -0.35, 0], spin: 0.18, phase: 0.8 },
+  { key: 'xbox', url: '/models/xbox/xbox.gltf?v=d07f15d8', size: 1.9, pos: [-0.8, 0.2, -0.9], tilt: [0.3, 0.6, 0], spin: 0.12, phase: 0 },
+  { key: 'switch', url: '/models/switch2.glb?v=70ac7c72', finish: switchFinish, orient: [Math.PI / 2, Math.PI / 2, 0], size: 1.7, pos: [0.42, 1.45, -0.7], tilt: [0.22, -0.2, 0.03], spin: 0.06, phase: 1.4 },
+  { key: 'pad', url: '/models/dualsense/dualsense.gltf?v=165c6c7b', size: 1.0, pos: [-0.2, -1.1, 0.45], tilt: [-0.25, 0.3, 0], spin: 0.22, phase: 2.2 },
+  { key: 'funko', url: '/models/funko/funko.gltf?v=4515571e', size: 1.05, pos: [0.85, -0.55, 0.1], tilt: [0.08, -0.35, 0], spin: 0.18, phase: 0.8 },
 ];
 
 // Textures ship as separate files beside each .gltf (not embedded), because the site's security policy blocks the
