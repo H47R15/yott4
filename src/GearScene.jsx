@@ -6,18 +6,84 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+// A home-screen style picture for the handheld's screen: a row of game tiles on a dark blue backdrop.
+function screenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 576;
+  const x = c.getContext('2d');
+  const bg = x.createLinearGradient(0, 0, 1024, 576);
+  bg.addColorStop(0, '#0d2a52'); bg.addColorStop(1, '#050b16');
+  x.fillStyle = bg; x.fillRect(0, 0, 1024, 576);
+  ['#018dff', '#ff9a00', '#2fc46b', '#e0457b', '#7a5cff'].forEach((col, i) => {
+    const g = x.createLinearGradient(0, 150, 0, 400);
+    g.addColorStop(0, col); g.addColorStop(1, '#0a1220');
+    x.fillStyle = g;
+    x.beginPath(); x.roundRect(64 + i * 184, 150 + (i === 1 ? -12 : 0), 160, 240 + (i === 1 ? 24 : 0), 18); x.fill();
+  });
+  x.strokeStyle = '#ffffff'; x.lineWidth = 7;
+  x.beginPath(); x.roundRect(244, 134, 168, 272, 22); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '600 30px sans-serif'; x.fillText('12:00', 64, 92);
+  x.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(330 + i * 74, 480, 22, 0, Math.PI * 2); x.fill(); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// The Switch 2 model ships with light grey and copper panels and a blank screen; give it the real black finish and
+// a lit screen. Its screen has no texture coordinates, so they are made from the screen's flat outline.
+function switchFinish(object) {
+  object.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.name === 'cOBRE') m.color.set(0x17181b);
+    if (m.name === 'Base_switch.001') { m.color.set(0x0e0f12); m.roughness = 0.3; }
+    if (m.name.startsWith('Base_switch') && m.name !== 'Base_switch.001') m.color.multiplyScalar(0.5);
+    if (m.name === 'pantalla') {
+      const g = o.geometry;
+      g.computeBoundingBox();
+      const { min, max } = g.boundingBox;
+      const size = new THREE.Vector3().subVectors(max, min);
+      const [a, b] = size.x >= size.y ? ['x', 'y'] : ['y', 'x']; // long side runs along u
+      const pos = g.attributes.position;
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        const p = { x: pos.getX(i), y: pos.getY(i) };
+        uv[i * 2] = (max[a] - p[a]) / size[a]; // the screen faces -u in the model, so u runs right to left
+        uv[i * 2 + 1] = (p[b] - min[b]) / size[b];
+      }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      const tex = screenTexture();
+      m.dispose();
+      o.material = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.75, roughness: 0.15, metalness: 0 });
+    }
+  });
+}
 
 // size: the model's largest side in scene units, kept to real-world proportions (1 unit is about 16 cm: Xbox Series X
-// 30 cm tall, Switch 2 with Joy-Cons spread about 34 cm wide, DualSense 16 cm, Funko Pop box 16.5 cm);
-// pos: where it floats; tilt: its resting turn (radians)
+// 30 cm tall, Switch 2 about 27 cm wide, DualSense 16 cm, Funko Pop box 16.5 cm);
+// orient: turns a model that was exported lying down so it faces the camera; pos: where it floats; tilt: its resting turn (radians)
 const GEAR_MODELS = [
-  { key: 'xbox', url: '/models/xbox.glb', size: 1.9, pos: [-0.8, 0.2, -0.9], tilt: [0.3, 0.6, 0], spin: 0.12, phase: 0 },
-  { key: 'switch', url: '/models/switch2.glb', size: 2.15, pos: [0.3, 1.5, -0.7], tilt: [0.28, -0.2, 0.03], spin: 0.06, phase: 1.4 },
-  { key: 'pad', url: '/models/dualsense.glb', size: 1.0, pos: [-0.2, -1.1, 0.45], tilt: [-0.25, 0.3, 0], spin: 0.22, phase: 2.2 },
-  { key: 'funko', url: '/models/funko.glb', size: 1.05, pos: [0.85, -0.55, 0.1], tilt: [0.08, -0.35, 0], spin: 0.18, phase: 0.8 },
+  { key: 'xbox', url: '/models/xbox/xbox.gltf', size: 1.9, pos: [-0.8, 0.2, -0.9], tilt: [0.3, 0.6, 0], spin: 0.12, phase: 0 },
+  { key: 'switch', url: '/models/switch2.glb', finish: switchFinish, orient: [Math.PI / 2, Math.PI / 2, 0], size: 1.7, pos: [0.42, 1.45, -0.7], tilt: [0.22, -0.2, 0.03], spin: 0.06, phase: 1.4 },
+  { key: 'pad', url: '/models/dualsense/dualsense.gltf', size: 1.0, pos: [-0.2, -1.1, 0.45], tilt: [-0.25, 0.3, 0], spin: 0.22, phase: 2.2 },
+  { key: 'funko', url: '/models/funko/funko.gltf', size: 1.05, pos: [0.85, -0.55, 0.1], tilt: [0.08, -0.35, 0], spin: 0.18, phase: 0.8 },
 ];
 
-function fit(object, size) {
+// Textures ship as separate files beside each .gltf (not embedded), because the site's security policy blocks the
+// blob: URLs three.js uses for embedded images. Simplified meshes ship without normals; rebuild them here, keeping
+// edges sharper than 40 degrees crisp.
+function prepare(object) {
+  object.traverse((o) => {
+    if (o.isMesh && !o.geometry.attributes.normal) o.geometry = toCreasedNormals(o.geometry, Math.PI * (40 / 180));
+  });
+  return object;
+}
+
+function fit(object, size, orient) {
+  if (orient) { object.rotation.set(...orient); object.updateMatrixWorld(true); }
   const box = new THREE.Box3().setFromObject(object);
   const dims = box.getSize(new THREE.Vector3());
   const centre = box.getCenter(new THREE.Vector3());
@@ -64,7 +130,8 @@ export default function GearScene({ onReady }) {
     let alive = true;
     Promise.allSettled(GEAR_MODELS.map((m) => loader.loadAsync(m.url).then((g) => {
       if (!alive) return;
-      const holder = fit(g.scene, m.size);
+      m.finish?.(g.scene);
+      const holder = fit(prepare(g.scene), m.size, m.orient);
       holder.rotation.set(...m.tilt);
       holder.position.set(...m.pos);
       rig.add(holder);

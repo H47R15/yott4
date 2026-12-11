@@ -1,0 +1,432 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0",
+    "extras": {
+      "author": "Abdurhman Aljakthami (https://sketchfab.com/penpcm)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/xbox-series-x-29460c063c7b4046aea8be633f90210e",
+      "title": "XBOX SERIES X"
+    }
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 87384,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5120,
+      "count": 21577,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 1440,
+      "normalized": false,
+      "byteOffset": 174768,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5120,
+      "count": 296,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 3072,
+      "normalized": false,
+      "byteOffset": 177648,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5120,
+      "count": 1008,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 3
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 21577,
+      "max": [
+        16293,
+        16141,
+        32767
+      ],
+      "min": [
+        -16293,
+        -16141,
+        -32767
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 4
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 296,
+      "max": [
+        32767,
+        32767,
+        7316
+      ],
+      "min": [
+        -32767,
+        -32767,
+        -7316
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 5
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5122,
+      "count": 1008,
+      "max": [
+        32555,
+        32767,
+        768
+      ],
+      "min": [
+        -32555,
+        -32767,
+        -768
+      ],
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 6
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 183792,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 33710,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 91896
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 183792,
+      "byteLength": 86308,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 33712,
+          "byteLength": 42850,
+          "mode": "ATTRIBUTES",
+          "filter": "OCTAHEDRAL",
+          "byteStride": 4,
+          "count": 21577
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 270100,
+      "byteLength": 1184,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 76564,
+          "byteLength": 579,
+          "mode": "ATTRIBUTES",
+          "filter": "OCTAHEDRAL",
+          "byteStride": 4,
+          "count": 296
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 271284,
+      "byteLength": 4032,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 77144,
+          "byteLength": 919,
+          "mode": "ATTRIBUTES",
+          "filter": "OCTAHEDRAL",
+          "byteStride": 4,
+          "count": 1008
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 275316,
+      "byteLength": 172616,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 78064,
+          "byteLength": 86521,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 21577
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 447932,
+      "byteLength": 2368,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 164588,
+          "byteLength": 1759,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 296
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 450300,
+      "byteLength": 8064,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 166348,
+          "byteLength": 3632,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 1008
+        }
+      }
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "xbox.bin",
+      "byteLength": 169980
+    },
+    {
+      "byteLength": 458364,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "BOX_VENT",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "roughnessFactor": 0.8187881097560976,
+        "metallicFactor": 0.7761051829268293
+      }
+    },
+    {
+      "name": "GLOW_GREEN",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "roughnessFactor": 0.8040408205773457,
+        "metallicFactor": 0
+      },
+      "emissiveFactor": [
+        0.011668400661722596,
+        1,
+        0.049979184259401684
+      ]
+    },
+    {
+      "name": "LOGOX",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.8,
+          0.8,
+          0.8,
+          1
+        ],
+        "roughnessFactor": 0.8040408205773457,
+        "metallicFactor": 0
+      },
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "name": "BOX_BOX_VENT_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 6
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    },
+    {
+      "name": "GLOW_GLOW_GREEN_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 3,
+            "POSITION": 7
+          },
+          "mode": 4,
+          "material": 1,
+          "indices": 2
+        }
+      ]
+    },
+    {
+      "name": "LOGOX_LOGOX_0",
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 5,
+            "POSITION": 8
+          },
+          "mode": 4,
+          "material": 2,
+          "indices": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "BOX_BOX_VENT_0",
+      "translation": [
+        0.0009310510476798206,
+        0.20282157237892434,
+        -6.245508463997075e-9
+      ],
+      "rotation": [
+        -0.7071068387877036,
+        0,
+        0,
+        0.7071067235853867
+      ],
+      "scale": [
+        0.20282156940133156,
+        0.2028215694013316,
+        0.2028215694013316
+      ],
+      "mesh": 0
+    },
+    {
+      "name": "GLOW_GLOW_GREEN_0",
+      "translation": [
+        2.0843137632509112e-8,
+        0.3719116559478599,
+        -6.356969058596374e-8
+      ],
+      "rotation": [
+        -0.7071068387877036,
+        0,
+        0,
+        0.7071067235853867
+      ],
+      "scale": [
+        0.04339631476098435,
+        0.04339631476098436,
+        0.04339631476098436
+      ],
+      "mesh": 1
+    },
+    {
+      "name": "LOGOX_LOGOX_0",
+      "translation": [
+        0.09996259117778719,
+        0.3685858460544566,
+        0.07308698850759104
+      ],
+      "rotation": [
+        1.5454313552995996e-8,
+        0.7071067123471573,
+        -1.545431054393035e-8,
+        0.7071068500259308
+      ],
+      "scale": [
+        0.008544084113123232,
+        0.008544084113123235,
+        0.008544084113123237
+      ],
+      "mesh": 2
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Sketchfab_Scene",
+      "nodes": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ]
+}

@@ -318,7 +318,7 @@ function GamesArt() {
 // The console models are free to use under CC BY 4.0 as long as their authors are credited (shown under the 3D scene)
 const GEAR_CREDITS = [
   ['Xbox Series X', 'Abdurhman Aljagthami', 'https://sketchfab.com/3d-models/xbox-series-x-29460c063c7b4046aea8be633f90210e'],
-  ['Nintendo Switch 2', 'Nicolas Pinilla', 'https://sketchfab.com/3d-models/nintendo-switch-2-9e93543e1c844fa59c19a99b8cad91af'],
+  ['Nintendo Switch 2 Realistic', 'NAIT Studio', 'https://sketchfab.com/3d-models/nintendo-switch-2-realistic-3d-model-03e83c4832fc4cdcacb7724937509908'],
   ['DualSense', 'miwaVV', 'https://sketchfab.com/3d-models/dualsense-14a6fa6d7078463380cc72fe0bc5acb0'],
   ['Funko Pop Vinyl', 'Condo', 'https://sketchfab.com/3d-models/condos-funko-pop-vinyl-f381707cc2514f3daf7fc9e9dbce0c43'],
 ];
