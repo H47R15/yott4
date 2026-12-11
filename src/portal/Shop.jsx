@@ -108,7 +108,7 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
     <div className={`pt-shop ${lines.length ? 'has-cartbar' : ''}`}>
       <section className="pt-panel">
         <ListToolbar q={q} onQ={setQ} placeholder="Search product, platform, region, SKU"
-          filters={plats.length > 1 ? [['', 'All platforms'], ...plats.map((c) => [c, c])] : undefined} filter={plat} onFilter={setPlat} />
+          filters={plats.length > 1 ? [['', 'All'], ...plats.map((c) => [c, c])] : undefined} filter={plat} onFilter={setPlat} />
         {!items ? <Empty icon="products" title="Loading…" text="" /> : !items.length ? (
           <Empty icon="products" title="Your price list is being prepared"
             text="Trade prices will appear here. In the meantime, email b2b@yott4.com for a quote." />
