@@ -49,11 +49,16 @@ function Counter({ to, suffix = '', decimals = 0, duration = 2000 }) {
   return <span ref={ref}>{v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</span>;
 }
 
+// Each half of the track holds the words REPEAT times, so one half is always wider than
+// the widest screen and the -50% loop never runs out of words.
+const REPEAT = 4;
+
 function Marquee({ items, reverse, className = '' }) {
-  const row = [...items, ...items];
+  const half = Array.from({ length: REPEAT }, () => items).flat();
+  const row = [...half, ...half];
   return (
     <div className={`marquee ${reverse ? 'is-reverse' : ''} ${className}`} aria-hidden="true">
-      <div className="marquee__track">
+      <div className="marquee__track" style={{ animationDuration: `${30 * REPEAT}s` }}>
         {row.map((t, i) => (<span key={i}>{t}<i>✦</i></span>))}
       </div>
     </div>
