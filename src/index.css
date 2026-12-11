@@ -395,49 +395,44 @@ h1 b, h2 b, h3 b { font-weight: inherit; }
 @keyframes gr-blink { 0%, 92% { transform: none; } 93%, 96% { transform: scaleY(0.15); } 97%, 100% { transform: none; } }
 .gr-heart { fill: rgba(10,14,22,0.35); }
 
-/* art: gift cards */
+/* art: gift cards, the store cards we stock */
 .gc {
-  position: absolute; left: 80px; top: 96px; width: 270px; height: 170px; padding: 18px 20px; border-radius: 18px; overflow: hidden;
-  display: grid; grid-template-rows: auto 1fr auto; color: #fff;
-  background: linear-gradient(140deg, var(--blue), #0a4f99); box-shadow: 0 30px 60px -24px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.14);
-  animation: gc-shuffle 9s var(--ease) infinite, gc-z 9s steps(1, end) infinite; animation-delay: calc(var(--i) * -3s);
+  --c: #fff; position: absolute; left: 96px; top: 140px; width: 270px; height: 170px; padding: 18px 20px; border-radius: 16px; overflow: hidden;
+  display: grid; grid-template-rows: 1fr auto; color: var(--c);
+  box-shadow: 0 30px 60px -24px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.12);
+  animation: gc-shuffle 15s var(--ease) infinite, gc-z 15s steps(1, end) infinite; animation-delay: calc(var(--i) * -3s);
 }
-.gc:nth-child(2) { background: linear-gradient(140deg, #1a2c47, #0a1424); box-shadow: 0 30px 60px -24px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(1,141,255,0.4); }
-.gc:nth-child(3) { background: linear-gradient(140deg, #ffb340, var(--orange) 55%, #e27d00); color: #0a0e16; }
-.gc:nth-child(3) .art__label { color: rgba(10,14,22,0.6); }
-.gc::after { content: ''; position: absolute; inset: -40% auto -40% -60%; width: 40%; rotate: 20deg; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); animation: gc-sheen 3s ease-in-out infinite; animation-delay: calc(var(--i) * 1s); }
-@keyframes gc-sheen { 0%, 40% { translate: 0 0; } 100% { translate: 520px 0; } }
-.gc .art__label { color: rgba(255,255,255,0.75); }
-.gc__top { display: flex; justify-content: space-between; align-items: center; }
-.gc__top b { font: 800 18px var(--display); letter-spacing: -0.04em; }
-.gc__chip { align-self: center; width: 36px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.25)); }
+.gc--apple { --c: #1d1d1f; background: linear-gradient(150deg, #ffffff, #e9e9ee); }
+.gc--amazon { background: linear-gradient(150deg, #2c3a4c, #131921); }
+.gc--amazon::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: #ff9900; }
+.gc--xbox { background: radial-gradient(120% 120% at 30% 20%, #1fa31f, #107c10 45%, #0a4f0a); }
+.gc--switch { background: linear-gradient(150deg, #ff2b3a, #e60012 50%, #b4000e); }
+.gc--playstation { background: radial-gradient(120% 120% at 25% 15%, #1f7ae0, #00439c 55%, #002463); }
+.gc__logo { align-self: center; justify-self: center; width: 68px; height: 68px; fill: var(--c); }
+.gc--amazon .gc__logo { width: 76px; height: 76px; }
 .gc__foot { display: flex; justify-content: space-between; align-items: end; }
-.gc__foot strong { font: 800 38px/0.9 var(--display); letter-spacing: -0.04em; }
-.gc__foot span { font: 12px var(--mono); opacity: 0.7; }
-/* each card goes back → middle → front, lifts off the stack, and drops in at the back again */
+.gc__foot span { font: 600 11px var(--sans); letter-spacing: 0.02em; opacity: 0.85; }
+.gc__foot strong { font: 800 26px/0.9 var(--display); letter-spacing: -0.03em; }
+.gc::after { content: ''; position: absolute; inset: -40% auto -40% -60%; width: 40%; rotate: 20deg; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); animation: gc-sheen 3s ease-in-out infinite; animation-delay: calc(var(--i) * 0.6s); }
+@keyframes gc-sheen { 0%, 40% { translate: 0 0; } 100% { translate: 520px 0; } }
+/* five cards, 3 s apart: each steps forward through the stack, lifts off the front, and drops in at the back */
 @keyframes gc-shuffle {
-  0% { transform: translate(-36px, -40px) rotate(-12deg) scale(0.9); filter: brightness(0.7); }
-  30% { transform: translate(-18px, -20px) rotate(-6deg) scale(0.95); filter: brightness(0.85); }
-  60% { transform: translate(0, 0) rotate(0) scale(1); filter: none; }
-  76% { transform: translate(70px, -92px) rotate(10deg) scale(1); filter: none; }
-  100% { transform: translate(-36px, -40px) rotate(-12deg) scale(0.9); filter: brightness(0.7); }
+  0% { transform: translate(-56px, -64px) rotate(-14deg) scale(0.88); filter: brightness(0.6); }
+  20% { transform: translate(-42px, -48px) rotate(-10.5deg) scale(0.91); filter: brightness(0.7); }
+  40% { transform: translate(-28px, -32px) rotate(-7deg) scale(0.94); filter: brightness(0.8); }
+  60% { transform: translate(-14px, -16px) rotate(-3.5deg) scale(0.97); filter: brightness(0.9); }
+  80%, 87% { transform: translate(0, 0) rotate(0) scale(1); filter: none; }
+  94% { transform: translate(60px, -76px) rotate(10deg) scale(1); filter: none; }
+  100% { transform: translate(-56px, -64px) rotate(-14deg) scale(0.88); filter: brightness(0.6); }
 }
 /* stacking order jumps (no easing), so the card lifting off always stays above the one moving up to the front */
-@keyframes gc-z { 0% { z-index: 1; } 30% { z-index: 2; } 60% { z-index: 4; } 77% { z-index: 0; } 100% { z-index: 1; } }
-.gc-code {
-  position: absolute; right: 10px; bottom: 50px; z-index: 5; display: grid; gap: 8px; padding: 12px 16px; border-radius: 14px;
-  background: rgba(10,22,40,0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(1,141,255,0.4), 0 30px 60px -24px rgba(0,0,0,0.9);
-}
-.gc-code .gm-code__key { font-size: 15px; }
-.gc-code .gm-code__key b { animation-duration: 6s; }
+@keyframes gc-z { 0% { z-index: 1; } 20% { z-index: 2; } 40% { z-index: 3; } 60% { z-index: 4; } 80% { z-index: 5; } 87% { z-index: 6; } 94% { z-index: 0; } 100% { z-index: 1; } }
+
 /* reduced motion: show each scene at rest (codes typed, download ready, cards fanned) */
 @media (prefers-reduced-motion: reduce) {
   .gm-code__key b { opacity: 1; }
   .gm-code__state em:first-child { opacity: 0; }
-  .gc:nth-child(1) { transform: translate(-36px, -40px) rotate(-12deg) scale(0.9); filter: brightness(0.7); z-index: 1; }
-  .gc:nth-child(2) { transform: translate(-18px, -20px) rotate(-6deg) scale(0.95); filter: brightness(0.85); z-index: 2; }
-  .gc:nth-child(3) { z-index: 3; }
+  .gc { transform: translate(calc((var(--i) - 4) * 14px), calc((var(--i) - 4) * 16px)) rotate(calc((var(--i) - 4) * 3.5deg)) scale(calc(1 + (var(--i) - 4) * 0.03)); z-index: var(--i); }
 }
 
 /* ───────────── network ───────────── */

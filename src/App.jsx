@@ -6,6 +6,7 @@ import { startScroll, scrollTo, jumpTo, lockScroll } from './scroll.js';
 import { useTurnstile } from './portal/turnstile.js';
 import { navigate } from './router.js';
 import { useTranslation } from 'react-i18next';
+import { BRAND_LOGOS } from './brandLogos.js';
 import LangSwitch from './i18n/LangSwitch.jsx';
 import Footer from './Footer.jsx';
 import { PostCard } from './news/News.jsx';
@@ -359,22 +360,25 @@ function GearArt() {
   );
 }
 
-// Gift cards: a stack of cards that keeps shuffling, a light sweep across each, and a code being revealed.
+// Gift cards: the store cards we stock, in a stack that keeps shuffling, with a light sweep across each.
+const GIFT_CARDS = [
+  { brand: 'apple', label: 'Apple Gift Card', value: '€25' },
+  { brand: 'amazon', label: 'Amazon Gift Card', value: '€50' },
+  { brand: 'xbox', label: 'Xbox Gift Card', value: '€25' },
+  { brand: 'switch', label: 'Nintendo eShop Card', value: '€25' },
+  { brand: 'playstation', label: 'PlayStation Store', value: '€50' },
+];
+
 function CardsArt() {
   return (
     <div className="art art--cards" aria-hidden="true">
       <div className="art__stage">
-        {[['Gift card', '€25'], ['Top-up', '€50'], ['Membership', '€100']].map(([label, value], i) => (
-          <div key={label} className="gc" style={{ '--i': i }}>
-            <span className="gc__top"><span className="art__label">{label}</span><b>Y4</b></span>
-            <span className="gc__chip" />
-            <span className="gc__foot"><strong>{value}</strong><span>•••• {['7Q2M', 'K9P4', 'X3LD'][i]}</span></span>
+        {GIFT_CARDS.map((c, i) => (
+          <div key={c.brand} className={`gc gc--${c.brand}`} style={{ '--i': i }}>
+            <svg className="gc__logo" viewBox="0 0 24 24"><path d={BRAND_LOGOS[c.brand]} /></svg>
+            <span className="gc__foot"><span>{c.label}</span><strong>{c.value}</strong></span>
           </div>
         ))}
-        <div className="gc-code">
-          <span className="art__label">Code</span>
-          <span className="gm-code__key">{'GC50-7Q2M-K9P4'.split('').map((c, i) => <b key={i} style={{ '--i': i }}>{c}</b>)}</span>
-        </div>
       </div>
     </div>
   );
