@@ -731,7 +731,7 @@ html.ps-lock, html.ps-lock body { overflow: hidden; overscroll-behavior: none; h
   .pt-login__top .logo__mark { width: 84px; height: 25px; }
   .pt-login__top-right { gap: 12px; }
   .pt-login__top .pt-link { font-size: 13px; padding: 12px 0; white-space: nowrap; }
-  .pt-login__main { padding: 20px 0 24px; gap: 20px; }
+  .pt-login__main { padding: 14px 0 24px; gap: 20px; }
   .pt-login__intro .eyebrow { display: none; }
   .pt-login__title { font-size: clamp(34px, 10.5vw, 44px); margin-bottom: 8px; }
   /* "Welcome back." on one row on phones */
@@ -769,9 +769,9 @@ html.ps-lock, html.ps-lock body { overflow: hidden; overscroll-behavior: none; h
   .pt-login__top .pt-link { font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; padding: 0; }
   .pt-login__foot .pt-link { min-height: 44px; display: inline-flex; align-items: center; }
 }
-/* tall phones: the intro and card sit in the middle instead of leaving a gap above the footer */
-@media (max-width: 600px) and (min-height: 760px) {
-  .pt-login__main { align-content: center; }
+/* phones: the greeting sits right under the header so the form is higher up the screen; spare height goes below it */
+@media (max-width: 600px) {
+  .pt-login__main { align-content: start; }
 }
 
 /* ═════════ dashboard shell on phones: drawer, scrim, sticky bar, tables (mobile pass) ═════════ */
