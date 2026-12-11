@@ -188,7 +188,7 @@ export default function PixelBeams() {
       };
     }
 
-    const scene = mountPixelBeams(__q('canvas'), {"background":"#050a07","foreground":"#1f5c3a","pixelSize":6,"threshold":0.41,"density":0.500001,"contrast":1.30001,"speed":1.19999,"waveFrequency":1.8,"waveStrength":1,"waveAngle":256,"animate":true}, message => { __q('[role=status]').textContent = message; });
+    const scene = mountPixelBeams(__q('canvas'), {"background":"#05070c","foreground":"#16457a","pixelSize":6,"threshold":0.41,"density":0.500001,"contrast":1.30001,"speed":1.19999,"waveFrequency":1.8,"waveStrength":1,"waveAngle":256,"animate":true}, message => { __q('[role=status]').textContent = message; });
     const dispose = () => { scene.destroy(); window.removeEventListener('pagehide', dispose); };
     window.addEventListener('pagehide', dispose, { once: true });
     return dispose;

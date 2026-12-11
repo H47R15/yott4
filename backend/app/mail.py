@@ -13,10 +13,10 @@ from . import config
 
 log = logging.getLogger("yott4.mail")
 
-INK = "#0d1f15"
-MUTED = "#5f6f66"
-FAINT = "#7d8a83"
-ACCENT = "#0f7a43"
+INK = "#0b1626"
+MUTED = "#5f6b7a"
+FAINT = "#7d8796"
+ACCENT = "#0170d6"
 FONT = "Helvetica,Arial,sans-serif"
 
 COMPANY = "Yott4"
@@ -54,11 +54,11 @@ def _wrap(body: str, reason: str, preheader: str = "") -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
 <style>:root{{color-scheme:light only}}</style><title>{COMPANY}</title></head>
-<body style="margin:0;padding:0;background:#f2f5f3">
+<body style="margin:0;padding:0;background:#f2f5f9">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{_html.escape(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5f3"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e8e3;border-radius:16px">
-<tr><td style="padding:28px 36px 22px;border-bottom:1px solid #edf1ee">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5f9"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e7ee;border-radius:16px">
+<tr><td style="padding:28px 36px 22px;border-bottom:1px solid #edf1f6">
 <a href="{site}" style="text-decoration:none"><img src="{site}/email/signature-logo.png" width="142" height="40" alt="{COMPANY}" style="display:block;border:0;width:142px;height:40px"></a>
 </td></tr>
 <tr><td style="padding:30px 36px 8px;font-family:{FONT};font-size:15px;line-height:1.55;color:{INK}">
@@ -72,7 +72,7 @@ def _wrap(body: str, reason: str, preheader: str = "") -> str:
 <p style="{small}">You're receiving this email because {_html.escape(reason)}. It's a service email about your account, not marketing, so there's nothing to unsubscribe from.</p>
 <p style="{small}">{COMPANY} is the controller of your personal data, which we handle under the EU General Data Protection Regulation (GDPR). Read our <a href="{_privacy_url()}" style="{link}">privacy notice</a>. To access, correct or delete your data, or object to how we use it, email <a href="mailto:{CONTACT}" style="{link}">{CONTACT}</a>. You can also complain to the <a href="https://www.garanteprivacy.it/" style="{link}">Garante per la protezione dei dati personali</a>.</p>
 <p style="{small}">This email is confidential and meant only for the person it was sent to. If you got it by mistake, please tell us and delete it.</p>
-<p style="margin:16px 0 0;padding-top:14px;border-top:1px solid #dfe6e1;font-family:{FONT};font-size:11px;line-height:1.55;color:{FAINT}">{COMPANY}<br>Registered office: {OFFICE}</p>
+<p style="margin:16px 0 0;padding-top:14px;border-top:1px solid #dfe5ec;font-family:{FONT};font-size:11px;line-height:1.55;color:{FAINT}">{COMPANY}<br>Registered office: {OFFICE}</p>
 </td></tr></table>
 </td></tr></table></body></html>"""
 
@@ -125,7 +125,7 @@ def send_code(email: str, code: str) -> None:
         "We will never ask you for this code. If you didn't try to sign in, you can ignore this email.",
         _h1("Your sign-in code")
         + f"""<p style="margin:0 0 18px">Enter this code on the Yott4 client portal to sign in:</p>
-<p style="margin:0 0 20px;padding:18px 0;background:#eef7f1;border:1px solid #cfe6d7;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:34px;letter-spacing:10px;font-weight:700;color:{INK}">{code}</p>
+<p style="margin:0 0 20px;padding:18px 0;background:#eef5fd;border:1px solid #cfe2f7;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:34px;letter-spacing:10px;font-weight:700;color:{INK}">{code}</p>
 <p style="margin:0;color:{MUTED};font-size:13px">It expires in 10 minutes and can only be used once. We will never ask you for this code. If you didn't try to sign in, you can ignore this email.</p>""",
         reason="someone asked to sign in to the Yott4 client portal with this address",
         preheader="Your code expires in 10 minutes.",
@@ -154,7 +154,7 @@ def notify_new_application(app: dict, email: str) -> None:
         + f"\n\nReview it: {config.SITE_URL}/admin",
         _h1("New trade application")
         + f'<p style="margin:0 0 16px">A new trade account application is waiting for your review.</p>'
-        f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #edf1ee;width:100%">{table}</table>'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #edf1f6;width:100%">{table}</table>'
         + _button(f"{config.SITE_URL}/admin", "Review in the admin panel"),
         reason="you are an administrator of the Yott4 client portal",
         preheader=f"{app['company_name']} applied for a trade account.",

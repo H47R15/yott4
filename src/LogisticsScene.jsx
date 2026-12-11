@@ -89,7 +89,7 @@ const CABLE_MAX = 3.85;
 const cable = (hz) => ((5.6 - hz) / CABLE_MAX).toFixed(3);
 const CABLE_CSS = `@keyframes lg-cable{0%{transform:scaleY(${cable(4.6)})}7%{transform:scaleY(${cable(4.6)});animation-timing-function:${IO}}14%{transform:scaleY(${cable(3.6)});animation-timing-function:${IO}}24%{transform:scaleY(${cable(5.0)})}42%{transform:scaleY(${cable(5.0)});animation-timing-function:${IO}}52%{transform:scaleY(${cable(1.75)})}55%{transform:scaleY(${cable(1.75)});animation-timing-function:${IO}}64%,100%{transform:scaleY(${cable(4.6)})}}`;
 
-const GREENS = ['#5cff9d', '#2fd27a', '#1f7a4a', '#e9f2ec', '#174f33', '#3dbb72', '#0f3d26', '#9dffc4'];
+const GREENS = ['#018dff', '#0a74d9', '#0a5fb0', '#eaf0f7', '#0f3a66', '#2b8fe0', '#0a2a4d', '#9fd0ff'];
 const STACK = [
   { x: -1.35, z: 0, c: GREENS[2] },
   { x: 0, z: 0, c: GREENS[4] }, { x: 0, z: 1.2, c: GREENS[1] }, { x: 0, z: 2.4, c: GREENS[3] },
@@ -119,7 +119,7 @@ function Floor() {
 }
 
 function CraneLeg({ y }) {
-  return <Box x={1.82} y={y} z={0} w={0.26} d={0.26} h={5.6} c="#d6e6dc" />;
+  return <Box x={1.82} y={y} z={0} w={0.26} d={0.26} h={5.6} c="#d6e0ec" />;
 }
 
 export default function LogisticsScene() {
@@ -138,13 +138,13 @@ export default function LogisticsScene() {
           </radialGradient>
           <mask id="lg-fade"><rect x="0" y="0" width="480" height="420" fill="url(#lg-fade-g)" /></mask>
           <linearGradient id="lg-beam" x1="0.8" y1="0" x2="0.2" y2="1">
-            <stop offset="0%" stopColor="#d9ffe8" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#5cff9d" stopOpacity="0" />
+            <stop offset="0%" stopColor="#dcefff" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#018dff" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="lg-scan" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5cff9d" stopOpacity="0" />
-            <stop offset="60%" stopColor="#5cff9d" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#5cff9d" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#018dff" stopOpacity="0" />
+            <stop offset="60%" stopColor="#018dff" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#018dff" stopOpacity="0.05" />
           </linearGradient>
         </defs>
 
@@ -173,18 +173,18 @@ export default function LogisticsScene() {
 
         {/* trailer */}
         <g className="lg-gate"><g className="lg-anim lg-truck">
-          <Box x={4.9} y={-0.2} z={0} w={1.4} d={3.6} h={0.55} c="#1c2b23" />
+          <Box x={4.9} y={-0.2} z={0} w={1.4} d={3.6} h={0.55} c="#1c2533" />
           {L([4.9, -0.2, 0.3], [4.9, 3.4, 0.3], { className: 'lg-trim' })}
         </g></g>
 
         {/* the container that gets moved */}
         <g className="lg-gate"><g className="lg-anim lg-box">
-          <Box x={1.35} y={0} z={2.4} w={1.2} d={3} h={1.2} c="#5cff9d" rib />
+          <Box x={1.35} y={0} z={2.4} w={1.2} d={3} h={1.2} c="#018dff" rib />
         </g></g>
 
         {/* truck cab (in front of the load) */}
         <g className="lg-gate"><g className="lg-anim lg-truck">
-          <Box x={4.95} y={3.5} z={0} w={1.3} d={1.15} h={1.55} c="#e9f2ec" glass />
+          <Box x={4.95} y={3.5} z={0} w={1.3} d={1.15} h={1.55} c="#eaf0f7" glass />
           <circle className="lg-light" cx={iso(5.15, 4.65, 0.35)[0]} cy={iso(5.15, 4.65, 0.35)[1]} r="3" />
           <circle className="lg-light" cx={iso(6.05, 4.65, 0.35)[0]} cy={iso(6.05, 4.65, 0.35)[1]} r="3" />
         </g></g>
@@ -194,10 +194,10 @@ export default function LogisticsScene() {
           <rect className="lg-cable" x={(cx - 0.7).toFixed(1)} y={cy.toFixed(1)} width="1.4" height={(CABLE_MAX * U).toFixed(1)} />
           <rect className="lg-cable" x={(cx2 - 0.7).toFixed(1)} y={cy2.toFixed(1)} width="1.4" height={(CABLE_MAX * U).toFixed(1)} />
           <g className="lg-anim lg-hook">
-            <Box x={1.3} y={-0.05} z={4.6} w={1.3} d={3.1} h={0.14} c="#5cff9d" />
+            <Box x={1.3} y={-0.05} z={4.6} w={1.3} d={3.1} h={0.14} c="#018dff" />
           </g>
-          <Box x={1.75} y={-1.13} z={5.6} w={0.4} d={6.44} h={0.38} c="#e9f2ec" />
-          <Box x={1.7} y={1.1} z={5.98} w={0.5} d={0.8} h={0.3} c="#5cff9d" />
+          <Box x={1.75} y={-1.13} z={5.6} w={0.4} d={6.44} h={0.38} c="#eaf0f7" />
+          <Box x={1.7} y={1.1} z={5.98} w={0.5} d={0.8} h={0.3} c="#018dff" />
           <CraneLeg y={5.05} />
         </g></g>
 
@@ -207,18 +207,18 @@ export default function LogisticsScene() {
           <g className="lg-label" transform={`translate(${tx.toFixed(1)} ${ty.toFixed(1)})`}>
             <rect x="-73" y="-34" width="146" height="30" rx="8" />
             <circle cx="-59" cy="-19" r="3.5" />
-            <text x="-49" y="-15">GL-4821 · LEI → LDN</text>
+            <text x="-49" y="-15">YT-4821 · NAP → MIL</text>
             <line x1="0" y1="-4" x2="0" y2="18" />
           </g>
         </g>
 
         {/* conveyor with parcels */}
         <g className="lg-gate">
-          <Box x={-2.4} y={6.0} z={0} w={6.6} d={0.7} h={0.32} c="#1c2b23" />
+          <Box x={-2.4} y={6.0} z={0} w={6.6} d={0.7} h={0.32} c="#1c2533" />
           {L([-2.4, 6.35, 0.33], [4.2, 6.35, 0.33], { className: 'lg-belt' })}
           {[0, 1, 2, 3].map((k) => (
             <g key={k} className="lg-parcel" style={{ animationDelay: `${-k * 1.6}s` }}>
-              <Box x={-2.3} y={6.12} z={0.32} w={0.46} d={0.46} h={0.4} c={k % 2 ? '#d8c39a' : '#e9f2ec'} />
+              <Box x={-2.3} y={6.12} z={0.32} w={0.46} d={0.46} h={0.4} c={k % 2 ? '#d8c39a' : '#eaf0f7'} />
             </g>
           ))}
         </g>
@@ -229,7 +229,7 @@ export default function LogisticsScene() {
         <span>Bay 03 · Napoli hub</span>
       </div>
       <div className="lg-hud lg-hud--bottom">
-        <div className="lg-hud__row"><span>Loading GL-4821</span><span>→ London</span></div>
+        <div className="lg-hud__row"><span>Loading YT-4821</span><span>→ Milano</span></div>
         <div className="lg-hud__bar"><span /></div>
       </div>
     </div>

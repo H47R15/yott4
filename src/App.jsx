@@ -207,7 +207,7 @@ function MerchArt() {
       {['TEE / 240GSM', 'HOODIE / ORGANIC', 'PIN / ENAMEL', 'CAP / 6-PANEL'].map((t, i) => (
         <div key={t} className="tag" style={{ '--i': i }}>
           <span className="tag__hole" />
-          <span className="tag__sku">GL-{(4821 + i * 137).toString()}</span>
+          <span className="tag__sku">YT-{(4821 + i * 137).toString()}</span>
           <span className="tag__name">{t}</span>
           <span className="tag__bar">{'|||| || ||| | |||| ||'}</span>
         </div>
@@ -316,12 +316,12 @@ function Network() {
         <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of Italy showing the Yott4 headquarters in Napoli and routes to twelve hubs">
           <defs>
             <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5cff9d" stopOpacity="0.07" />
-              <stop offset="100%" stopColor="#5cff9d" stopOpacity="0.03" />
+              <stop offset="0%" stopColor="#018dff" stopOpacity="0.07" />
+              <stop offset="100%" stopColor="#018dff" stopOpacity="0.03" />
             </linearGradient>
             <radialGradient id="hq-glow">
-              <stop offset="0%" stopColor="#5cff9d" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#5cff9d" stopOpacity="0" />
+              <stop offset="0%" stopColor="#018dff" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#018dff" stopOpacity="0" />
             </radialGradient>
           </defs>
 
@@ -394,9 +394,9 @@ function Network() {
 }
 
 const RELEASES = [
-  { title: 'Neon Harbor', meta: 'Collector’s Edition · PS5 / Xbox', hue: 145 },
-  { title: 'Iron Bloom', meta: 'Standard + Steelbook · Switch 2', hue: 165 },
-  { title: 'Skyline Rush', meta: 'Digital keys · PC', hue: 120 },
+  { title: 'Neon Harbor', meta: 'Collector’s Edition · PS5 / Xbox', hue: 207 },
+  { title: 'Iron Bloom', meta: 'Standard + Steelbook · Switch 2', hue: 34 },
+  { title: 'Skyline Rush', meta: 'Digital keys · PC', hue: 222 },
 ];
 
 function Games() {
