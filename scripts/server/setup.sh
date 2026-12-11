@@ -414,6 +414,22 @@ server {
         try_files $uri =404;
     }
 
+    # Homepage 3D models. Every link to them carries a content hash (?v=), so browsers may keep them a month;
+    # the geometry (.bin, .glb) is sent gzipped, about 40% smaller.
+    location /models/ {
+        types {
+            model/gltf+json gltf;
+            model/gltf-binary glb;
+            application/octet-stream bin;
+            image/webp webp;
+        }
+        expires 30d;
+        add_header Cache-Control "public";
+        gzip_comp_level 6;
+        include snippets/yott4-security.conf;
+        try_files $uri =404;
+    }
+
     # Document uploads for trade applications: the only path that accepts files.
     location = /api/application/documents {
         limit_except POST { deny all; }
@@ -480,7 +496,7 @@ server {
     }
 
     gzip on;
-    gzip_types text/css application/javascript image/svg+xml application/json;
+    gzip_types text/css application/javascript image/svg+xml application/json model/gltf+json model/gltf-binary application/octet-stream;
 }
 EOF
 
