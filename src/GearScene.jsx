@@ -138,6 +138,7 @@ export default function GearScene({ onReady }) {
       rig.add(holder);
       items.push({ m, holder, base: holder.rotation.y });
     }))).then((res) => {
+      res.forEach((r, i) => { if (r.status === 'rejected') console.warn(`3D model ${GEAR_MODELS[i].url} failed to load`, r.reason); });
       if (alive && res.some((r) => r.status === 'fulfilled')) { draw(performance.now()); ready.current?.(); }
     });
 
