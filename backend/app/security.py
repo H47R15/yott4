@@ -112,7 +112,11 @@ def verify_google(credential: str) -> dict | None:
     # Our mail is not on Google Workspace, so team addresses arrive as personal Google accounts (no hd claim).
     # Owner's decision (Dec 2026): accept them, like an email code to the same mailbox. Note the trade-off:
     # such a Google account keeps working after the mailbox is taken away, so a leaver needs their Google account removed or the staff domain check tightened.
+    picture = str(t.get("picture", ""))
+    if not re.match(r"^https://lh[0-9]\.googleusercontent\.com/[A-Za-z0-9/_\-=.]{1,400}$", picture):
+        picture = ""
     return {"email": email, "name": t.get("name", ""), "staff": is_staff_email(email), "nonce": t.get("nonce", ""),
+            "picture": picture,
             "workspace": str(t.get("hd", "")).lower() == config.STAFF_DOMAIN}
 
 

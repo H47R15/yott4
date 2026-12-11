@@ -370,6 +370,8 @@ MIGRATIONS = [
     ALTER TABLE order_items ADD COLUMN held INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE orders ADD COLUMN stock_state TEXT NOT NULL DEFAULT '';
     """,
+    # 17: profile photo URL from Google sign-in (only lh*.googleusercontent.com, checked in security.py).
+    "ALTER TABLE users ADD COLUMN picture TEXT NOT NULL DEFAULT '';",
 ]
 
 # No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.

@@ -512,6 +512,13 @@ function Placeholder({ title, icon }) {
   );
 }
 
+// Google profile photo when signed in with Google, else the first letter. Falls back if the photo fails to load.
+function Avatar({ picture, letter }) {
+  const [broken, setBroken] = useState(false);
+  if (!picture || broken) return <span className="pt-avatar">{letter}</span>;
+  return <img className="pt-avatar pt-avatar--img" src={picture} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
+}
+
 export default function Dashboard({ role }) {
   const [me, setMe] = useState(null);
   const [tab, setTab] = useState('overview');
@@ -613,7 +620,7 @@ export default function Dashboard({ role }) {
           </button>
         )}
         <div className="pt-me">
-          <span className="pt-avatar">{firstName.slice(0, 1).toUpperCase()}</span>
+          <Avatar picture={me.picture} letter={firstName.slice(0, 1).toUpperCase()} />
           <div><strong>{me.name || firstName}</strong><small>{me.email}</small></div>
           <button className="pt-iconbtn" onClick={signOut} aria-label="Sign out" title="Sign out"><Icon name="logout" /></button>
         </div>

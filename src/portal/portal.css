@@ -1192,3 +1192,5 @@ html.pt-cart-lock body { overflow: clip; }
 @keyframes pt-fade-out { to { opacity: 0; } }
 @keyframes pt-toast-drop { to { transform: translateY(60px) scale(0.86); opacity: 0; } }
 /* ═════════ end sidebar cart, toast and cart panel ═════════ */
+
+.pt-avatar--img { object-fit: cover; padding: 0; background: #fff; }

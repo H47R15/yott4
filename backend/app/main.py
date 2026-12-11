@@ -104,19 +104,20 @@ def landing(role: str, status: str, terms_version: str = "") -> str:
 
 
 def start_session(response: Response, request: Request, email: str, role: str,
-                  name: str = "", provider: str = "") -> dict:
+                  name: str = "", provider: str = "", picture: str = "") -> dict:
     now = int(time.time())
     token, token_hash = security.new_session_token()
     with db.session() as conn:
         conn.execute(
-            """INSERT INTO users (email, role, name, created_at, last_login_at, status, auth_provider)
-               VALUES (?, ?, ?, ?, ?, ?, ?)
+            """INSERT INTO users (email, role, name, created_at, last_login_at, status, auth_provider, picture)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET role = excluded.role,
                  name = CASE WHEN excluded.name != '' THEN excluded.name ELSE users.name END,
                  status = CASE WHEN excluded.role = 'admin' THEN 'approved' ELSE users.status END,
                  auth_provider = excluded.auth_provider,
+                 picture = CASE WHEN excluded.picture != '' THEN excluded.picture ELSE users.picture END,
                  last_login_at = excluded.last_login_at""",
-            (email, role, name, now, now, "approved" if role == "admin" else "new", provider),
+            (email, role, name, now, now, "approved" if role == "admin" else "new", provider, picture),
         )
         user = conn.execute("SELECT id, status, terms_version FROM users WHERE email = ?", (email,)).fetchone()
         user_id = user["id"]
@@ -140,7 +141,7 @@ def current_user(request: Request) -> dict:
     token_hash = security.hash_token(token)
     with db.session() as conn:
         row = conn.execute(
-            """SELECT u.id, u.email, u.role, u.name, u.status, u.terms_version, s.last_seen_at FROM sessions s
+            """SELECT u.id, u.email, u.role, u.name, u.picture, u.status, u.terms_version, s.last_seen_at FROM sessions s
                JOIN users u ON u.id = s.user_id
                WHERE s.token_hash = ? AND s.expires_at > ?""",
             (token_hash, now),
@@ -210,6 +211,7 @@ def auth_nonce(response: Response):
 @app.get("/api/me")
 def me(user: dict = Depends(current_user)):
     return {"email": user["email"], "role": user["role"], "name": user["name"], "status": user["status"],
+            "picture": user.get("picture") or "",
             "home": landing(user["role"], user["status"], user["terms_version"])}
 
 
@@ -309,7 +311,8 @@ def auth_google(body: GoogleIn, request: Request, response: Response):
     role = "admin" if user["staff"] else "customer"
     if user["staff"] and not user["workspace"]:
         log.info("admin %s signed in with a personal Google account", user["email"])
-    return start_session(response, request, user["email"], role, user["name"], provider="google")
+    return start_session(response, request, user["email"], role, user["name"], provider="google",
+                         picture=user["picture"])
 
 
 @app.post("/api/auth/logout")
