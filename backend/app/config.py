@@ -36,6 +36,9 @@ ALLOWED_ORIGINS = [
 ]
 MAIL_FROM = env.get("MAIL_FROM", "Green Links <no-reply@greenlinksltd.co.uk>")
 RESEND_API_KEY = env.get("RESEND_API_KEY", "")
+# Who hears about new trade applications
+ADMIN_NOTIFY = env.get("ADMIN_NOTIFY", "wholesale@greenlinksltd.co.uk")
+SITE_URL = env.get("SITE_URL", "https://greenlinksltd.co.uk")
 
 CODE_TTL = 10 * 60
 CODE_ATTEMPTS = 5

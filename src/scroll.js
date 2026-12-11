@@ -56,3 +56,9 @@ export function scrollTo(target) {
   if (lenis) lenis.scrollTo(target, { offset: -20, duration: 1.6 });
   else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
 }
+
+// Freeze page scrolling (used while the login sits over the hero).
+export function lockScroll(locked) {
+  document.documentElement.classList.toggle('scroll-locked', locked);
+  if (locked) lenis?.stop(); else lenis?.start();
+}

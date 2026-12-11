@@ -470,3 +470,14 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   *, *::before, *::after { animation: none !important; transition: none !important; }
   [data-reveal] { opacity: 1; transform: none; filter: none; }
 }
+
+/* ───────────── home <-> login crossfade (shader stays put) ───────────── */
+.scroll-locked, .scroll-locked body { overflow: hidden; }
+.login-anim .nav { transition: transform 0.9s var(--ease), opacity 0.6s ease; }
+.login-anim .hero__content, .login-anim .hero__scroll { transition: opacity 0.6s ease, transform 0.9s var(--ease); }
+.login-anim:not(.is-login) .nav,
+.login-anim:not(.is-login) .hero__content,
+.login-anim:not(.is-login) .hero__scroll { transition-delay: 0.3s; }
+.is-login .nav { opacity: 0; transform: translateY(-30px); pointer-events: none; }
+.is-login .hero__content { opacity: 0; transform: translateY(-40px); pointer-events: none; }
+.is-login .hero__scroll { opacity: 0; }

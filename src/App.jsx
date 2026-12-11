@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import LogoMark from './LogoMark.jsx';
 import FilamentFlow from './horizonx/FilamentFlow.jsx';
 import PixelBeams from './horizonx/PixelBeams.jsx';
-import { startScroll, scrollTo } from './scroll.js';
+import { startScroll, scrollTo, lockScroll } from './scroll.js';
+import { navigate } from './router.js';
+
+const loadLogin = () => import('./portal/Login.jsx');
+const Login = lazy(loadLogin);
 import LogisticsScene from './LogisticsScene.jsx';
 import { MAP_W, MAP_H, UK_PATH, IE_PATH, UK_DOTS, HUB_POS, SHETLAND_PATH, SHETLAND_INSET } from './ukMap.js';
 
@@ -121,6 +125,15 @@ function Cursor() {
 
 /* ───────────────────────── sections ───────────────────────── */
 
+// On the hero, open the login in place: the shader keeps running, only the content swaps.
+function openLogin(e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+  if (window.scrollY > window.innerHeight * 0.6) return; // scrolled away: normal page load
+  e.preventDefault();
+  if (window.scrollY > 2) scrollTo('#top');
+  loadLogin().then(() => navigate('/login', { from: 'home' }));
+}
+
 function Nav() {
   const go = (id) => (e) => { e.preventDefault(); scrollTo(id); };
   return (
@@ -133,7 +146,7 @@ function Nav() {
         <a href="#process" onClick={go('#process')}>Process</a>
       </nav>
       <div className="nav__actions">
-        <a className="nav__signin" href="/login">Sign in</a>
+        <a className="nav__signin" href="/login" onMouseEnter={loadLogin} onFocus={loadLogin} onClick={openLogin}>Sign in</a>
         <a className="btn btn--small" href="#contact" onClick={go('#contact')}>Get a quote</a>
       </div>
     </header>
@@ -503,13 +516,29 @@ function Contact() {
 
 /* ───────────────────────── app ───────────────────────── */
 
-export default function App() {
-  const [ready, setReady] = useState(false);
+export default function App({ login = false }) {
+  const [ready, setReady] = useState(login);
+  const [loginMounted, setLoginMounted] = useState(login);
   useEffect(() => startScroll(), []);
   useEffect(() => { document.documentElement.classList.toggle('is-ready', ready); }, [ready]);
+
+  // Home <-> login crossfade. Keep the login mounted while it fades out.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('login-anim');
+    root.classList.toggle('is-login', login);
+    lockScroll(login);
+    if (login) { setLoginMounted(true); return undefined; }
+    document.title = 'Green Links Logistics LTD';
+    const t = setTimeout(() => { setLoginMounted(false); root.classList.remove('login-anim'); }, 900);
+    return () => clearTimeout(t);
+  }, [login]);
   return (
     <>
       <Loader onReveal={() => setReady(true)} />
+      {loginMounted && (
+        <Suspense fallback={null}><Login shared active={login} /></Suspense>
+      )}
       <Cursor />
       <div className="grain" aria-hidden="true" />
       <Nav />

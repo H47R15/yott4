@@ -61,7 +61,8 @@ def rate_limited(key: str, limit: int, window: int) -> bool:
 
 
 def verify_google(credential: str) -> dict | None:
-    """Ask Google to validate the ID token, then insist on our Workspace domain."""
+    """Ask Google to validate the ID token. Any verified Google account is accepted;
+    the caller decides the role. Staff = Workspace account (hd) on our domain."""
     try:
         r = httpx.get(
             "https://oauth2.googleapis.com/tokeninfo",
@@ -74,12 +75,16 @@ def verify_google(credential: str) -> dict | None:
         return None
     t = r.json()
     email = norm_email(t.get("email", ""))
-    ok = (
+    valid = (
         t.get("aud") == config.GOOGLE_CLIENT_ID
         and t.get("iss") in ("accounts.google.com", "https://accounts.google.com")
         and str(t.get("email_verified")).lower() == "true"
         and int(t.get("exp", 0)) > time.time()
-        and str(t.get("hd", "")).lower() == config.STAFF_DOMAIN
-        and is_staff_email(email)
+        and EMAIL_RE.match(email)
     )
-    return {"email": email, "name": t.get("name", "")} if ok else None
+    if not valid:
+        return None
+    hosted = str(t.get("hd", "")).lower()
+    if is_staff_email(email) and hosted != config.STAFF_DOMAIN:
+        return None  # our domain, but not issued by our Workspace: refuse
+    return {"email": email, "name": t.get("name", ""), "staff": is_staff_email(email)}

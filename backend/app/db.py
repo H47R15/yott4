@@ -40,6 +40,45 @@ MIGRATIONS = [
     CREATE INDEX sessions_user ON sessions(user_id);
     CREATE INDEX sessions_expiry ON sessions(expires_at);
     """,
+    # 2: customer approval. status: new (no application yet), pending, approved, rejected
+    """
+    ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'new'
+        CHECK (status IN ('new', 'pending', 'approved', 'rejected'));
+    ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT '';
+    UPDATE users SET status = 'approved' WHERE role = 'admin';
+    CREATE TABLE applications (
+        user_id         INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        company_name    TEXT NOT NULL,
+        contact_name    TEXT NOT NULL,
+        phone           TEXT NOT NULL,
+        business_type   TEXT NOT NULL,
+        company_number  TEXT NOT NULL DEFAULT '',
+        vat_number      TEXT NOT NULL DEFAULT '',
+        website         TEXT NOT NULL DEFAULT '',
+        address         TEXT NOT NULL,
+        city            TEXT NOT NULL,
+        postcode        TEXT NOT NULL,
+        monthly_volume  TEXT NOT NULL DEFAULT '',
+        interests       TEXT NOT NULL DEFAULT '',
+        message         TEXT NOT NULL DEFAULT '',
+        submitted_at    INTEGER NOT NULL,
+        reviewed_at     INTEGER,
+        reviewed_by     TEXT NOT NULL DEFAULT '',
+        review_note     TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE products (
+        id          INTEGER PRIMARY KEY,
+        sku         TEXT NOT NULL UNIQUE,
+        name        TEXT NOT NULL,
+        category    TEXT NOT NULL DEFAULT '',
+        platform    TEXT NOT NULL DEFAULT '',
+        price_pence INTEGER NOT NULL CHECK (price_pence >= 0),
+        rrp_pence   INTEGER,
+        stock       INTEGER NOT NULL DEFAULT 0,
+        active      INTEGER NOT NULL DEFAULT 1,
+        updated_at  INTEGER NOT NULL
+    );
+    """,
 ]
 
 

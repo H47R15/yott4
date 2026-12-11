@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
 import { api, panelFor } from './api.js';
+import { navigate } from '../router.js';
 import './portal.css';
-
-const DEFAULT_DOMAIN = 'greenlinksltd.co.uk';
 
 function loadGoogle() {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -16,6 +15,52 @@ function loadGoogle() {
     s.onerror = () => reject(new Error("Couldn't load Google sign-in"));
     document.head.append(s);
   });
+}
+
+const G_LOGO = (
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
+    <path fill="#FBBC05" d="M10.6 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.7 10.8l7.9-6.2z" />
+    <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z" />
+  </svg>
+);
+
+// Google's official button when a client ID is configured; otherwise a matching
+// placeholder (in local dev it signs in as the typed email to simulate Google).
+function GoogleButton({ clientId, devAuth, hint, onCredential, onDev, onError, disabled }) {
+  const slot = useRef(null);
+  const cb = useRef(onCredential);
+  cb.current = onCredential;
+  useEffect(() => {
+    if (!clientId) return undefined;
+    let cancelled = false;
+    loadGoogle().then(() => {
+      if (cancelled || !slot.current) return;
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        login_hint: hint || undefined,
+        ux_mode: 'popup',
+        callback: ({ credential }) => cb.current(credential),
+      });
+      slot.current.innerHTML = '';
+      window.google.accounts.id.renderButton(slot.current, {
+        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'center',
+        width: Math.min(400, slot.current.offsetWidth || 320),
+      });
+    }).catch((e) => onError(e.message));
+    return () => { cancelled = true; };
+  }, [clientId, hint, onError]);
+
+  if (clientId) return <div className="pt-google" ref={slot} />;
+  return (
+    <button
+      type="button" className="pt-gbtn" disabled={disabled}
+      onClick={() => (devAuth ? onDev() : onError("Google sign-in isn't switched on yet. Use your email for now."))}
+    >
+      {G_LOGO} Sign in with Google{devAuth && <small>dev</small>}
+    </button>
+  );
 }
 
 function CodeInput({ value, onChange, onComplete, disabled }) {
@@ -56,8 +101,8 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
   );
 }
 
-export default function Login() {
-  const [cfg, setCfg] = useState({ staffDomain: DEFAULT_DOMAIN, googleClientId: null, devAuth: false });
+export default function Login({ shared = false, active = true }) {
+  const [cfg, setCfg] = useState({ googleClientId: null, devAuth: false });
   const [step, setStep] = useState('email'); // email | google | code | done
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -65,14 +110,27 @@ export default function Login() {
   const [error, setError] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [ready, setReady] = useState(false);
-  const googleBtn = useRef(null);
-
-  const staff = email.trim().toLowerCase().endsWith(`@${cfg.staffDomain}`);
 
   useEffect(() => {
-    document.title = 'Sign in · Green Links Logistics LTD';
+    if (active) document.title = 'Sign in · Green Links Logistics LTD';
+  }, [active]);
+
+  // Shared mode: back to the hero by reversing the crossfade (Esc works too).
+  const leave = (e) => {
+    if (!shared) return;
+    e?.preventDefault();
+    if (history.state?.from === 'home') history.back(); else navigate('/');
+  };
+  useEffect(() => {
+    if (!shared || !active) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape' && !document.activeElement?.matches('input')) leave(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  useEffect(() => {
     const t = setTimeout(() => setReady(true), 60);
-    api.me().then((me) => location.replace(panelFor(me.role))).catch(() => {});
+    api.me().then((me) => location.replace(me.home || panelFor(me.role, me.status))).catch(() => {});
     api.config().then(setCfg).catch(() => {});
     return () => clearTimeout(t);
   }, []);
@@ -85,29 +143,12 @@ export default function Login() {
 
   const finish = (redirect) => { setStep('done'); setTimeout(() => location.assign(redirect), 700); };
 
-  // Render Google's official button once we're on the staff step.
-  useEffect(() => {
-    if (step !== 'google' || !cfg.googleClientId) return;
-    let cancelled = false;
-    loadGoogle().then(() => {
-      if (cancelled || !googleBtn.current) return;
-      window.google.accounts.id.initialize({
-        client_id: cfg.googleClientId,
-        hd: cfg.staffDomain,
-        login_hint: email.trim(),
-        ux_mode: 'popup',
-        callback: async ({ credential }) => {
-          setError(''); setBusy(true);
-          try { finish((await api.google(credential)).redirect); }
-          catch (e) { setError(e.message); setBusy(false); }
-        },
-      });
-      window.google.accounts.id.renderButton(googleBtn.current, {
-        theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 320,
-      });
-    }).catch((e) => setError(e.message));
-    return () => { cancelled = true; };
-  }, [step, cfg.googleClientId, cfg.staffDomain, email]);
+  const onGoogle = async (credential) => {
+    setError(''); setBusy(true);
+    try { finish((await api.google(credential)).redirect); }
+    catch (e) { setError(e.message); setBusy(false); }
+  };
+  const showError = useCallback((msg) => setError(msg), []);
 
   async function submitEmail(e) {
     e.preventDefault();
@@ -136,6 +177,7 @@ export default function Login() {
   }
 
   async function devLogin() {
+    if (!email.trim()) { setError('Dev mode: type an email first, then press the Google button'); return; }
     setError(''); setBusy(true);
     try { finish((await api.dev(email)).redirect); }
     catch (err) { setError(err.message); setBusy(false); }
@@ -144,34 +186,34 @@ export default function Login() {
   const back = () => { setStep('email'); setError(''); setCode(''); };
 
   return (
-    <div className={`pt-login ${ready ? 'is-in' : ''}`}>
-      <div className="pt-login__bg" aria-hidden="true"><FilamentFlow /></div>
+    <div className={`pt-login ${shared ? 'pt-login--shared' : ''} ${ready && active ? 'is-in' : ''} ${shared && !active ? 'is-out' : ''}`}>
+      {!shared && <div className="pt-login__bg" aria-hidden="true"><FilamentFlow /></div>}
       <div className="pt-login__veil" aria-hidden="true" />
-      <div className="grain" aria-hidden="true" />
+      {!shared && <div className="grain" aria-hidden="true" />}
 
       <header className="pt-login__top">
-        <a className="logo" href="/" aria-label="Green Links Logistics LTD home">
+        <a className="logo" href="/" onClick={leave} aria-label="Green Links Logistics LTD home">
           <LogoMark />
           <span className="logo__text">Green Links<small>Logistics LTD</small></span>
         </a>
-        <a className="pt-link" href="/">← Back to site</a>
+        <a className="pt-link" href="/" onClick={leave}>← Back to site</a>
       </header>
 
       <main className="pt-login__main">
         <section className="pt-login__intro">
-          <p className="eyebrow"><span className="dot" /> Client and staff portal</p>
+          <p className="eyebrow"><span className="dot" /> Client portal</p>
           <h1 className="pt-login__title">
             <span className="line"><span>Welcome</span></span>
             <span className="line"><span><em>back</em><b>.</b></span></span>
           </h1>
           <p className="pt-login__lede">
-            Track shipments, orders and invoices in one place. Staff sign in with their
-            Green Links Google account.
+            Browse our trade catalogue and price list, place orders and track every
+            shipment in one place.
           </p>
           <ul className="pt-login__trust">
             <li><i /> Encrypted session</li>
             <li><i /> UK hosted</li>
-            <li><i /> Verified staff access</li>
+            <li><i /> Trade accounts</li>
           </ul>
         </section>
 
@@ -181,44 +223,37 @@ export default function Login() {
           {step === 'email' && (
             <form key="email" className="pt-step" onSubmit={submitEmail} noValidate>
               <h2>Sign in</h2>
-              <p className="pt-card__sub">Enter your email and we'll take you to the right place.</p>
+              <p className="pt-card__sub">Welcome to the Green Links client portal.</p>
+              <GoogleButton
+                clientId={cfg.googleClientId} devAuth={cfg.devAuth} disabled={busy}
+                onCredential={onGoogle} onDev={devLogin} onError={showError}
+              />
+              <div className="pt-or"><span>or use your email</span></div>
               <label className="pt-field">
                 <span>Email</span>
                 <input
-                  type="email" name="email" autoComplete="email" autoFocus required
+                  type="email" name="email" autoComplete="email" required
                   placeholder="name@company.co.uk"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                 />
               </label>
-              <div className={`pt-hint ${staff ? 'is-staff' : ''}`}>
-                {staff
-                  ? <><b>Staff account</b> · you'll continue with Google</>
-                  : <>Customers get a one-time code by email. No password needed.</>}
-              </div>
               {error && <p className="pt-error" role="alert">{error}</p>}
               <button className="btn pt-btn" type="submit" disabled={busy}>
-                {busy ? <span className="pt-spin" /> : <>Continue <span className="btn__arrow">→</span></>}
+                {busy ? <span className="pt-spin" /> : <>Email me a sign-in code <span className="btn__arrow">→</span></>}
               </button>
+              <p className="pt-fine">New here? Sign in either way and we'll ask for your company details.</p>
             </form>
           )}
 
           {step === 'google' && (
             <div key="google" className="pt-step">
-              <span className="pt-badge">Staff</span>
-              <h2>Staff sign-in</h2>
-              <p className="pt-card__sub">
-                Continue with the Google account for <b>{email.trim()}</b>. Only verified
-                @{cfg.staffDomain} accounts can open the admin panel.
-              </p>
-              {cfg.googleClientId
-                ? <div className="pt-google" ref={googleBtn} />
-                : <p className="pt-note">Google sign-in for staff isn't switched on yet. It needs a Google OAuth client ID on the server.</p>}
-              {cfg.devAuth && (
-                <button className="btn btn--ghost pt-btn" type="button" onClick={devLogin} disabled={busy}>
-                  Dev sign-in (local only)
-                </button>
-              )}
+              <h2>Continue with Google</h2>
+              <p className="pt-card__sub"><b>{email.trim()}</b> signs in with Google.</p>
+              <GoogleButton
+                clientId={cfg.googleClientId} devAuth={cfg.devAuth} hint={email.trim()} disabled={busy}
+                onCredential={onGoogle} onDev={devLogin} onError={showError}
+              />
               {error && <p className="pt-error" role="alert">{error}</p>}
               <button className="pt-link pt-back" type="button" onClick={back}>← Use a different email</button>
             </div>
@@ -233,11 +268,6 @@ export default function Login() {
               <button className="btn pt-btn" type="submit" disabled={busy}>
                 {busy ? <span className="pt-spin" /> : <>Verify and sign in <span className="btn__arrow">→</span></>}
               </button>
-              {cfg.devAuth && (
-                <button className="btn btn--ghost pt-btn" type="button" onClick={devLogin} disabled={busy}>
-                  Dev sign-in (local only)
-                </button>
-              )}
               <div className="pt-row">
                 <button className="pt-link" type="button" onClick={back}>← Change email</button>
                 <button className="pt-link" type="button" onClick={resend} disabled={busy || cooldown > 0}>

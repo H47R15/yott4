@@ -22,6 +22,13 @@ export const api = {
   logout: () => call('POST', '/api/auth/logout', {}),
   adminStats: () => call('GET', '/api/admin/stats'),
   adminUsers: () => call('GET', '/api/admin/users'),
+  application: () => call('GET', '/api/application'),
+  submitApplication: (data) => call('POST', '/api/application', data),
+  applications: (status) => call('GET', `/api/admin/applications?status=${status}`),
+  review: (id, decision, note = '') => call('POST', `/api/admin/applications/${id}/review`, { decision, note }),
+  catalog: () => call('GET', '/api/catalog'),
 };
 
-export const panelFor = (role) => (role === 'admin' ? '/admin' : '/account');
+// Server sends `home` on /api/me; this is the fallback.
+export const panelFor = (role, status) =>
+  role === 'admin' ? '/admin' : status === 'approved' ? '/account' : '/welcome';
