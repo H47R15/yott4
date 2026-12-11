@@ -47,6 +47,8 @@ function contextFrom(values, name) {
   const vat = (values?.vat_number || '').replace(/\s/g, '').toUpperCase();
   return { vat: vat && !/^[A-Z]{2}/.test(vat) ? `IT${vat}` : vat, phone: values?.phone || '', email: values?.email || '', name: name || '' };
 }
+// Addresses go into mailto: links encoded (keeping the @ readable), so a stray ? & or # can't add headers.
+const mailAddr = (a) => encodeURIComponent(a).replace(/%40/g, '@');
 const CHANNEL = { email: 'Email', form: 'Web form', phone: 'Phone', 'via-distributor': 'Via distributor' };
 
 function useCopy() {
@@ -79,7 +81,7 @@ function Item({ c, state, ctx, onSave }) {
   useEffect(() => { if (!saved) return undefined; const t = setTimeout(() => setSaved(''), 1800); return () => clearTimeout(t); }, [saved]);
 
   const mailto = c.email
-    ? `mailto:${c.email}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(text)}`
+    ? `mailto:${mailAddr(c.email)}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(text)}`
     : '';
   const saveNote = () => { if (note.trim() !== (state?.note || '')) onSave(c.id, { note }).then(() => setSaved('Saved'), () => setSaved('Not saved')); };
   const panel = `todo-${c.id}`;
@@ -113,7 +115,7 @@ function Item({ c, state, ctx, onSave }) {
             <h4>How to reach them</h4>
             <ul className="pt-todo__ways">
               {c.email && (
-                <li><Icon name="mail" /> <a href={`mailto:${c.email}`}>{c.email}</a>
+                <li><Icon name="mail" /> <a href={`mailto:${mailAddr(c.email)}`}>{c.email}</a>
                   <CopyBtn id="email" text={c.email} label="email address" copied={copied} copy={copy} /></li>
               )}
               {c.form_url && <li><Icon name="link" /> <a href={c.form_url} target="_blank" rel="noreferrer noopener">Open the contact form</a></li>}
