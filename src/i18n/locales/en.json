@@ -29,6 +29,10 @@
     "ctaSecondary": "Our products",
     "scroll": "Scroll"
   },
+  "manifesto": {
+    "eyebrow": "( 01 ) Who we are",
+    "text": "Since *2017,* game shops and online sellers have counted on us to keep the supply chain *short.* No middlemen stacking up margins: real stock in our own warehouse, honest trade prices, and every order packed and shipped the *moment* you place it."
+  },
   "notFound": {
     "docTitle": "Not found · Yotta",
     "home": "Yotta home",

@@ -277,17 +277,18 @@ function Hero() {
   );
 }
 
-const MANIFESTO = 'Every game on a shop shelf has travelled through a long chain of distributors, warehouses and couriers. We keep that chain short: wholesale stock in our own warehouse, packed and shipped the moment you order.';
-
+// The text lives in the locale files (manifesto.text); words wrapped in *stars* are set in the blue italic serif.
 function Manifesto() {
-  const words = MANIFESTO.split(' ');
+  const { t } = useTranslation();
+  const words = t('manifesto.text').split(' ');
   return (
     <section className="manifesto" data-progress="view">
-      <p className="eyebrow">( 01 ) Who we are</p>
+      <p className="eyebrow">{t('manifesto.eyebrow')}</p>
       <p className="manifesto__text" style={{ '--n': words.length }}>
-        {words.map((w, i) => (
-          <span key={i} style={{ '--i': i }} className={/short:|wholesale|moment/.test(w) ? 'hl' : ''}>{w} </span>
-        ))}
+        {words.map((w, i) => {
+          const hl = /^\*.*\*$/.test(w);
+          return <span key={i} style={{ '--i': i }} className={hl ? 'hl' : ''}>{hl ? w.slice(1, -1) : w} </span>;
+        })}
       </p>
     </section>
   );
