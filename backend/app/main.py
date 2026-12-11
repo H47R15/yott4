@@ -1314,8 +1314,8 @@ def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
             # Customers see the random reference only, never the running order id (it would show how many orders we get).
             for k in ("id", "staff_note", "updated_by", "email", "phone", "business_address"):
                 o.pop(k, None)
-            for f in o["files"]:
-                f.pop("order_id", None)
+            for x in (*o["files"], *o["items"], *([o["invoice"]] if o["invoice"] else [])):
+                x.pop("order_id", None)
     return orders
 
 
@@ -2002,7 +2002,7 @@ def mark_paid(invoice_id: int, body: PaidIn, admin: dict = Depends(require_admin
 def my_invoices(user: dict = Depends(require_approved)):
     with db.session() as conn:
         rows = conn.execute(f"{INVOICE_SELECT} WHERE i.user_id = ? ORDER BY i.issue_date DESC, i.id DESC", (user["id"],)).fetchall()
-    return [{k: v for k, v in _invoice_row(r).items() if k != "created_by"} for r in rows]
+    return [{k: v for k, v in _invoice_row(r).items() if k not in ("created_by", "order_id")} for r in rows]
 
 
 def _doc_missing(kind: str) -> RedirectResponse:
