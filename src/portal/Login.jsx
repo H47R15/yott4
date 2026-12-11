@@ -27,15 +27,19 @@ const G_LOGO = (
   </svg>
 );
 
-// Google's official button when a client ID is configured; otherwise a matching
-// placeholder (in local dev it signs in as the typed email to simulate Google).
+// Our own button design, always. When Google is configured, Google's real button is
+// rendered invisibly on top and stretched to fit, so the click (and the popup) still
+// come from Google's widget; in local dev without a client ID it simulates Google.
 function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, onError, disabled }) {
+  const wrap = useRef(null);
   const slot = useRef(null);
+  const [live, setLive] = useState(false);
   const cb = useRef(onCredential);
   cb.current = onCredential;
   useEffect(() => {
     if (!clientId) return undefined;
     let cancelled = false;
+    let ro;
     // A fresh one-time nonce per attempt: the API rejects Google tokens without it (replay protection).
     Promise.all([loadGoogle(), api.nonce()]).then(([, { nonce }]) => {
       if (cancelled || !slot.current) return;
@@ -48,20 +52,42 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
       });
       slot.current.innerHTML = '';
       window.google.accounts.id.renderButton(slot.current, {
-        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'center',
-        width: Math.min(400, slot.current.offsetWidth || 320),
+        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', width: 400,
       });
+      // Stretch Google's (max 400px) button over ours so the whole pill is clickable.
+      const fit = () => {
+        const el = slot.current;
+        const box = wrap.current;
+        if (!el || !box) return;
+        el.style.transform = 'none';
+        const w = el.offsetWidth || 400;
+        const h = el.offsetHeight || 44;
+        el.style.transform = `scale(${box.offsetWidth / w}, ${box.offsetHeight / h})`;
+      };
+      fit();
+      setTimeout(fit, 300);
+      ro = new ResizeObserver(fit);
+      ro.observe(wrap.current);
+      setLive(true);
     }).catch((e) => onError(e.message));
-    return () => { cancelled = true; };
+    return () => { cancelled = true; ro?.disconnect(); };
   }, [clientId, hint, attempt, onError]);
 
-  if (clientId) return <div className="pt-google" ref={slot} />;
+  const face = <>{G_LOGO} Sign in with Google{devAuth && !clientId && <small>dev</small>}</>;
+  if (clientId) {
+    return (
+      <div className={`pt-gwrap${disabled ? ' is-disabled' : ''}`} ref={wrap}>
+        <div className="pt-gbtn" aria-hidden="true">{face}</div>
+        <div className="pt-gslot" ref={slot} style={{ visibility: live ? 'visible' : 'hidden' }} />
+      </div>
+    );
+  }
   return (
     <button
       type="button" className="pt-gbtn" disabled={disabled}
       onClick={() => (devAuth ? onDev() : onError("Google sign-in is temporarily disabled. Please use your email for now."))}
     >
-      {G_LOGO} Sign in with Google{devAuth && <small>dev</small>}
+      {face}
     </button>
   );
 }
