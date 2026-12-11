@@ -9,6 +9,7 @@ import json
 import logging
 import re
 import sqlite3
+import threading
 import time
 from datetime import date
 from pathlib import Path
@@ -22,7 +23,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field
 
 from . import billing, companies, config, contract_pdf, db, kyc, mail, security, terms
-from .security import is_staff_email, norm_email, rate_limited
+from .security import is_admin_email, is_staff_email, norm_email, rate_limited
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("yott4")
@@ -68,7 +69,6 @@ async def guard(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("Cache-Control", "no-store")
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return response
 
 
@@ -80,6 +80,56 @@ def client_ip(request: Request) -> str:
 def too_many(*checks: bool) -> None:
     if any(checks):
         raise HTTPException(429, "Too many attempts. Try again later.")
+
+
+class BodyLimit:
+    """Request size cap in the app itself, not only in nginx: refuses a missing-but-chunked, bad or too large
+    Content-Length up front, and counts bytes while a body streams in."""
+    BIG = 11 * 1024 * 1024
+    LIMITS = ((re.compile(r"^/api/application/documents$"), BIG), (re.compile(r"^/api/admin/orders/\d+/files$"), BIG),
+              (re.compile(r"^/api/admin/products/import$"), 2 * 1024 * 1024))
+    DEFAULT = 64 * 1024
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
+            return await self.app(scope, receive, send)
+        path = scope["path"]
+        limit = next((n for rx, n in self.LIMITS if rx.match(path)), self.DEFAULT)
+        headers = dict(scope.get("headers") or [])
+        declared = headers.get(b"content-length")
+        if declared is not None and (not declared.isdigit() or int(declared) > limit):
+            return await self._too_large(send)
+        seen = 0
+
+        async def counted():
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > limit:
+                    raise _TooLarge()
+            return message
+
+        try:
+            await self.app(scope, counted, send)
+        except _TooLarge:
+            await self._too_large(send)
+
+    @staticmethod
+    async def _too_large(send):
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json"), (b"cache-control", b"no-store")]})
+        await send({"type": "http.response.body", "body": b'{"error":"That request is too large"}'})
+
+
+class _TooLarge(Exception):
+    pass
+
+
+app.add_middleware(BodyLimit)
 
 
 SIGN_BODY_MAX = 256 * 1024  # a drawn signature is a few KB; anything bigger is refused before it is parsed
@@ -148,7 +198,11 @@ def current_user(request: Request) -> dict:
                WHERE s.token_hash = ? AND s.expires_at > ?""",
             (token_hash, now),
         ).fetchone()
-        if row and now - row["last_seen_at"] > config.SESSION_IDLE[row["role"]]:
+        # An admin taken off STAFF_EMAILS is signed out on their next request, documents and files included.
+        if row and row["role"] == "admin" and not is_admin_email(row["email"]):
+            conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+            row = None
+        elif row and now - row["last_seen_at"] > config.SESSION_IDLE[row["role"]]:
             conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
             row = None
         elif row and now - row["last_seen_at"] > 60:
@@ -164,7 +218,8 @@ def require_human(token: str, request: Request, action: str) -> None:
 
 
 def require_admin(user: dict = Depends(current_user)) -> dict:
-    if user["role"] != "admin":
+    # Checked on every request, so taking someone off STAFF_EMAILS ends their access straight away.
+    if user["role"] != "admin" or not is_admin_email(user["email"]):
         raise HTTPException(403, "Admins only")
     return user
 
@@ -238,7 +293,7 @@ class GoogleIn(BaseModel):
 def auth_start(body: EmailIn, request: Request):
     """Step 1: tell the browser which method this email must use. Staff never get codes."""
     email = norm_email(body.email)
-    if not security.EMAIL_RE.match(email):
+    if not security.valid_email(email):
         raise HTTPException(400, "Enter a valid email address")
     if is_staff_email(email):
         return {"method": "google"}
@@ -275,14 +330,13 @@ def auth_code(body: CodeIn, request: Request, response: Response):
     if is_staff_email(email):
         raise HTTPException(400, "Staff accounts sign in with Google")
     too_many(rate_limited(f"vip:{client_ip(request)}", 30, 3600))
-    # Count the attempt in its own committed transaction, so a wrong guess can't be rolled back.
+    # Count the attempt and read the new count in one statement, committed on its own: parallel guesses each
+    # see their own count, so no more than CODE_ATTEMPTS can ever be checked, and none can be rolled back.
     with db.session() as conn:
-        row = conn.execute("SELECT * FROM login_codes WHERE email = ?", (email,)).fetchone()
-        if row:
-            conn.execute("UPDATE login_codes SET attempts = attempts + 1 WHERE email = ?", (email,))
+        row = conn.execute("UPDATE login_codes SET attempts = attempts + 1 WHERE email = ? RETURNING *", (email,)).fetchone()
     if not row or row["expires_at"] < time.time():
         raise HTTPException(400, "That code has expired. Ask for a new one.")
-    if row["attempts"] >= config.CODE_ATTEMPTS:
+    if row["attempts"] > config.CODE_ATTEMPTS:
         with db.session() as conn:
             conn.execute("DELETE FROM login_codes WHERE email = ?", (email,))
         raise HTTPException(429, "Too many wrong codes. Ask for a new one.")
@@ -310,6 +364,9 @@ def auth_google(body: GoogleIn, request: Request, response: Response):
     if not security.check_nonce(request.cookies.get(config.NONCE_COOKIE, ""), user["nonce"]):
         raise HTTPException(403, "Sign-in expired. Please try again.")
     response.delete_cookie(config.NONCE_COOKIE, path="/", secure=config.COOKIE_SECURE, httponly=True, samesite="strict")
+    if user["staff"] and not is_admin_email(user["email"]):
+        log.warning("refused Google sign-in for %s: on the staff domain but not in STAFF_EMAILS", user["email"])
+        raise HTTPException(403, "This team address doesn't have staff access. Ask the account owner to add it.")
     role = "admin" if user["staff"] else "customer"
     if user["staff"] and not user["workspace"]:
         log.info("admin %s signed in with a personal Google account", user["email"])
@@ -333,8 +390,10 @@ def auth_dev(body: EmailIn, request: Request, response: Response):
     if not config.DEV_AUTH:
         raise HTTPException(404, "Not found")
     email = norm_email(body.email)
-    if not security.EMAIL_RE.match(email):
+    if not security.valid_email(email):
         raise HTTPException(400, "Enter a valid email address")
+    if is_staff_email(email) and not is_admin_email(email):
+        raise HTTPException(403, "Not a staff address")
     role = "admin" if is_staff_email(email) else "customer"
     return start_session(response, request, email, role, "", provider="dev")
 
@@ -495,7 +554,7 @@ def submit_application(body: ApplicationIn, request: Request, user: dict = Depen
         code = data["sdi_code"].replace(" ", "")
         if SDI_CODE.match(code.upper()):
             data["sdi_code"] = code.upper()
-        elif security.EMAIL_RE.match(code.lower()):
+        elif security.valid_email(code.lower()):
             data["sdi_code"] = code.lower()
         else:
             raise HTTPException(400, "Enter your 7-character SDI code (codice destinatario) or your PEC address, "
@@ -613,7 +672,10 @@ async def upload_document(kind: str, request: Request, user: dict = Depends(requ
     if user["status"] == "approved":
         raise HTTPException(400, "Your account is already approved. Email us to update your documents.")
     too_many(rate_limited(f"up:{user['id']}", 30, 3600), rate_limited(f"upip:{client_ip(request)}", 60, 3600))
-    if int(request.headers.get("content-length") or 0) > kyc.MAX_BYTES:
+    size = request.headers.get("content-length") or "0"
+    if not size.isdigit():
+        raise HTTPException(400, "Bad upload")
+    if int(size) > kyc.MAX_BYTES:
         raise HTTPException(413, "That file is over 10 MB. Try a smaller scan or photo.")
     data = await request.body()
     if not data:
@@ -676,8 +738,11 @@ def view_document(doc_id: int, request: Request):
         log.info("document %s viewed by %s", doc_id, user["email"])
     return Response(row["data"], media_type=row["mime"], headers={
         "Content-Disposition": _disposition("inline", row["filename"] or "document"),
-        "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
-        "Cache-Control": "private, no-store",
+        # Shown inline on our own origin, so lock it down. Images also get "sandbox"; PDFs can't, because
+        # Chrome won't open its PDF viewer in a sandboxed page.
+        "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'self'"
+                                   + ("; sandbox" if row["mime"].startswith("image/") else ""),
+        "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex",
     })
 
 
@@ -1091,7 +1156,7 @@ class InviteIn(BaseModel):
 
 def _customer_email(raw: str) -> str:
     email = norm_email(raw)
-    if not security.EMAIL_RE.match(email):
+    if not security.valid_email(email):
         raise HTTPException(400, "Enter a valid email address")
     if is_staff_email(email):
         raise HTTPException(400, f"@{config.STAFF_DOMAIN} addresses are staff accounts, not customers")
@@ -1180,7 +1245,7 @@ ORDER_STATUSES = ("pending", "confirmed", "shipped", "delivered", "cancelled")
 
 class OrderLineIn(BaseModel):
     product_id: int
-    qty: int = Field(ge=1, le=100_000)
+    qty: int = Field(ge=1, le=100_000)  # the real cap is MAX_LINE_QTY per product, checked with a clear message in _create_order
 
 
 class OrderIn(BaseModel):
@@ -1228,11 +1293,17 @@ def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
     return orders
 
 
+MAX_LINE_QTY = 5_000
+
+
 def _create_order(conn, user_id: int, body: "OrderIn", active_only: bool, by: str = "") -> tuple[int, int, int]:
     """Insert a pending order at today's prices and hold its stock. Staff may also order hidden products."""
     qty: dict[int, int] = {}
     for line in body.items:
         qty[line.product_id] = qty.get(line.product_id, 0) + line.qty
+    if any(q > MAX_LINE_QTY for q in qty.values()):
+        # enough for any trade order, too little for one fake order to hold a product's whole stock
+        raise HTTPException(400, f"Up to {MAX_LINE_QTY:,} of each product per order".replace(",", "."))
     now = int(time.time())
     ids = list(qty)
     rows = {r["id"]: r for r in conn.execute(
@@ -1509,6 +1580,8 @@ def download_all_order_files(order_id: int, request: Request):
     user = _doc_user(request)
     if not user:
         return _html(SIGN_IN_PAGE, 401)
+    if rate_limited(f"zip:{user['id']}", 20, 3600):  # each zip is built in memory from up to many MB of files
+        return _html(TOO_MANY_PAGE, 429)
     with db.session() as conn:
         if not _file_access(conn, user, order_id):
             return _doc_missing("file")
@@ -1556,7 +1629,7 @@ def contact(body: ContactIn, request: Request):
     too_many(rate_limited(f"contact-ip:{ip}", 5, 3600))
     require_human(body.turnstile, request, "contact")
     email = norm_email(body.email)
-    if not security.EMAIL_RE.match(email):
+    if not security.valid_email(email):
         raise HTTPException(400, "Enter a valid email address")
     if body.need not in NEEDS + NEEDS_OLD:
         raise HTTPException(400, "Choose what you need")
@@ -1764,9 +1837,14 @@ class IssueIn(BaseModel):
     supply_date: str = ""
 
 
+FISCAL_LOCK = threading.Lock()
+
+
 @app.post("/api/admin/orders/{order_id}/invoice")
 def issue_invoice(order_id: int, body: IssueIn, admin: dict = Depends(require_admin)):
-    with db.session() as conn:
+    # One invoice or credit note at a time (one API process): two tabs or two staff can't both pass the
+    # "already invoiced" check and file a duplicate fiscal document, which could never be deleted.
+    with FISCAL_LOCK, db.session() as conn:
         s = billing.load_settings(conn)
         o = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
         if not o:
@@ -1834,7 +1912,7 @@ class CreditIn(BaseModel):
 
 @app.post("/api/admin/invoices/{invoice_id}/credit")
 def credit_invoice(invoice_id: int, body: CreditIn, admin: dict = Depends(require_admin)):
-    with db.session() as conn:
+    with FISCAL_LOCK, db.session() as conn:
         inv = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
         if not inv or inv["kind"] != "invoice":
             raise HTTPException(404, "Invoice not found")
@@ -1852,7 +1930,8 @@ def credit_invoice(invoice_id: int, body: CreditIn, admin: dict = Depends(requir
              -inv["net_pence"], -inv["vat_pence"], -inv["gross_pence"], json.dumps(billing.seller_snapshot(s)), inv["buyer_json"],
              inv["lines_json"], json.dumps(billing.bank_snapshot(s)), body.reason.strip(), int(time.time()), admin["email"]),
         )
-        conn.execute("UPDATE invoices SET status = 'credited' WHERE id = ?", (invoice_id,))
+        if not conn.execute("UPDATE invoices SET status = 'credited' WHERE id = ? AND status != 'credited'", (invoice_id,)).rowcount:
+            raise HTTPException(409, "This invoice has already been credited")
     log.info("credit note %s issued against %s by %s", number, inv["number"], admin["email"])
     return {"ok": True, "number": number}
 
@@ -1906,9 +1985,22 @@ text-align:center}a{display:inline-block;margin-top:12px;padding:12px 22px;borde
 Invoices, pro formas and order files are only shown to the account they belong to. Sign in, then open the link again.</p><a href="/login">Sign in</a></main></body></html>"""
 
 
+# Invoices, pro formas and agreements: our own markup with customer details in it. Nothing may run or load
+# but our print script and logo.
+DOC_CSP = (f"default-src 'none'; img-src 'self' {config.SITE_URL}; style-src 'unsafe-inline'; script-src 'self'; "
+           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
+TOO_MANY_PAGE = SIGN_IN_PAGE.replace("Sign in to view this document", "Too many downloads").replace(
+    "Invoices, pro formas and order files are only shown to the account they belong to. Sign in, then open the link again.",
+    "You have downloaded these files many times in the last hour. Try again later.").replace(
+    '<a href="/login">Sign in</a>', '<a href="/account">Back to your account</a>')
+
+
 def _html(body: str, status: int = 200) -> Response:
     return Response(body, status_code=status, media_type="text/html; charset=utf-8",
-                    headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer"})
+                    headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer",
+                             "Content-Security-Policy": DOC_CSP, "X-Frame-Options": "DENY"})
 
 
 @app.get("/api/documents/invoice/{number}")

@@ -181,6 +181,13 @@ export function FilterMenu({ options, value, onChange, label: forced, end = fals
   );
 }
 
+// mailto: link for an address someone typed (an applicant, the contact form). The address is encoded, so text
+// like "x?bcc=someone@y.com" can't add recipients, a body or other fields in the staff member's mail app.
+export function mailHref(email, query = '') {
+  const to = encodeURIComponent(email || '').replace(/%40/g, '@');
+  return `mailto:${to}${query ? `?${query}` : ''}`;
+}
+
 // Free-text search over a row: every word must appear somewhere in its text (nested items included).
 const rowText = (v) => (v == null ? '' : typeof v === 'object' ? Object.values(v).map(rowText).join(' ') : String(v));
 export const matches = (row, q) => {

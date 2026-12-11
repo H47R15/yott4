@@ -141,7 +141,7 @@ export function StaffOrderForm({ onDone, onCancel }) {
                 </select>
               </Field>
               <Field label="Quantity" req={!i} hint={p ? `(${p.stock > 0 ? `${p.stock} free` : 'pre-order'})` : ''}>
-                <input inputMode="numeric" pattern="[0-9]*" value={l.qty} onChange={(e) => setLine(i, 'qty', e.target.value.replace(/\D/g, '').slice(0, 6) && String(Math.min(100000, Number(e.target.value.replace(/\D/g, '').slice(0, 6)))))} />
+                <input inputMode="numeric" pattern="[0-9]*" value={l.qty} onChange={(e) => setLine(i, 'qty', e.target.value.replace(/\D/g, '').slice(0, 6) && String(Math.min(5000, Number(e.target.value.replace(/\D/g, '').slice(0, 6)))))} />
               </Field>
               {lines.length > 1 && (
                 <button type="button" className="pt-iconbtn" aria-label="Remove this line" title="Remove this line"

@@ -22,6 +22,10 @@ _load_env_file()
 env = os.environ
 
 STAFF_DOMAIN = env.get("STAFF_DOMAIN", "yott4.com").lower()
+# Who may be an admin: a comma separated list of addresses on the staff domain. When it is set, any other
+# address on the domain (a shared inbox, a new alias, a leaver's Google account) gets no access at all, and
+# removing someone here and restarting the API ends their access at once. Empty = every address on the domain.
+STAFF_EMAILS = frozenset(e.strip().lower() for e in env.get("STAFF_EMAILS", "").split(",") if e.strip())
 GOOGLE_CLIENT_ID = env.get("GOOGLE_CLIENT_ID", "")
 SESSION_SECRET = env.get("SESSION_SECRET", "")
 DB_PATH = env.get("DB_PATH", "/var/lib/yott4/yott4.db")
@@ -59,5 +63,7 @@ COOKIE_NAME = "__Host-gl_session" if COOKIE_SECURE else "gl_session"
 NONCE_COOKIE = "__Host-gl_nonce" if COOKIE_SECURE else "gl_nonce"
 ALLOWED_HOSTS = [o.split("://", 1)[-1] for o in ALLOWED_ORIGINS]
 
+if DEV_AUTH and COOKIE_SECURE and not env.get("ALLOW_DEV_AUTH_SECURE"):
+    raise SystemExit("DEV_AUTH=1 is for local development only and must not run with secure cookies. Refusing to start.")
 if len(SESSION_SECRET) < 32:
     raise SystemExit("SESSION_SECRET must be set (32+ characters). Refusing to start.")

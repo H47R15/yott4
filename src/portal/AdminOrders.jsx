@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { StaffOrderForm } from './StaffForms.jsx';
 import { api, docUrl, uploadOrderFile } from './api.js';
-import { Empty, Icon, ListToolbar, matches, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
+import { Empty, Icon, ListToolbar, mailHref, matches, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
 import { OrderLines, OrderStatus } from './Shop.jsx';
 
 const FILTERS = [['pending', 'Pending'], ['confirmed', 'Confirmed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['all', 'All']];
@@ -204,7 +204,7 @@ export default function AdminOrders({ onCount }) {
                   <div className="pt-app-row__body">
                     <dl className="pt-summary pt-summary--3">
                       <div><dt>Customer</dt><dd>{o.company || 'No company'}<br />{o.contact}</dd></div>
-                      <div><dt>Email</dt><dd><a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your Yotta order ${o.ref}`)}`}>{o.email}</a></dd></div>
+                      <div><dt>Email</dt><dd><a href={mailHref(o.email, `subject=${encodeURIComponent(`Your Yotta order ${o.ref}`)}`)}>{o.email}</a></dd></div>
                       <div><dt>Phone</dt><dd>{o.phone ? <a href={`tel:${o.phone}`}>{o.phone}</a> : 'Not given'}</dd></div>
                       <div><dt>Order total (SRP)</dt><dd>{money(o.total_pence)}</dd></div>
                       <div><dt>Cost at WSP</dt><dd>{c == null ? 'WSP missing on some lines' : money(c)}</dd></div>

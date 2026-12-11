@@ -17,7 +17,7 @@ export function OrderStatus({ status }) {
   return <i className={`pt-role pt-role--${tone}`}>{label}</i>;
 }
 
-const MAX_QTY = 100000;
+const MAX_QTY = 5000; // same cap per product as the server (MAX_LINE_QTY)
 const clampQty = (n) => Math.max(1, Math.min(MAX_QTY, Math.floor(Number(n) || 1)));
 
 // Cart lives in this browser only, per account. Prices are always re-read from the server.

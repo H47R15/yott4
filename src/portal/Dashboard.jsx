@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LogoMark from '../LogoMark.jsx';
 import { api, docUrl, panelFor } from './api.js';
-import { Empty, Icon, ListToolbar, Stat, csvDate, fmtDate, matches, saveCsv, useScrollableTabs } from './ui.jsx';
+import { Empty, Icon, ListToolbar, Stat, csvDate, fmtDate, mailHref, matches, saveCsv, useScrollableTabs } from './ui.jsx';
 import { CustomerForm, InviteForm } from './StaffForms.jsx';
 import Wholesale from './Wholesale.jsx';
 import AdminOrders from './AdminOrders.jsx';
@@ -331,7 +331,7 @@ function Applications() {
                 <div className="pt-app-row__body">
                   <dl className="pt-summary pt-summary--3">
                     <div><dt>Phone</dt><dd><a href={`tel:${a.phone}`}>{a.phone}</a></dd></div>
-                    <div><dt>Email</dt><dd><a href={`mailto:${a.email}`}>{a.email}</a></dd></div>
+                    <div><dt>Email</dt><dd><a href={mailHref(a.email)}>{a.email}</a></dd></div>
                     <div><dt>Signed in with</dt><dd>{{ google: 'Google', email: 'Email code', dev: 'Dev sign-in' }[a.auth_provider] || 'Unknown'}</dd></div>
                     <div><dt>Registered as</dt><dd>{a.form_label}{a.country && a.country !== 'Italy' ? ` (${a.country})` : ''}</dd></div>
                     <div><dt>Person ordering</dt><dd>{a.contact_name}{a.job_title ? `, ${a.job_title}` : ''}</dd></div>
@@ -450,8 +450,8 @@ function Messages({ onCount }) {
     if (next && m.status === 'new') setStatus(m, 'read');
   }
 
-  const replyLink = (m) => `mailto:${m.email}?subject=${encodeURIComponent(`Re: your ${m.need.toLowerCase()} enquiry with Yotta`)}`
-    + `&body=${encodeURIComponent(`Hi ${m.name.split(' ')[0]},\n\nThanks for getting in touch with Yotta.\n\n\n\n> ${m.body.split('\n').join('\n> ')}`)}`;
+  const replyLink = (m) => mailHref(m.email, `subject=${encodeURIComponent(`Re: your ${m.need.toLowerCase()} enquiry with Yotta`)}`
+    + `&body=${encodeURIComponent(`Hi ${m.name.split(' ')[0]},\n\nThanks for getting in touch with Yotta.\n\n\n\n> ${m.body.split('\n').join('\n> ')}`)}`);
 
   return (
     <section className="pt-panel">
@@ -484,7 +484,7 @@ function Messages({ onCount }) {
               {open === m.id && (
                 <div className="pt-app-row__body">
                   <dl className="pt-summary pt-summary--3">
-                    <div><dt>Email</dt><dd><a href={`mailto:${m.email}`}>{m.email}</a></dd></div>
+                    <div><dt>Email</dt><dd><a href={mailHref(m.email)}>{m.email}</a></dd></div>
                     <div><dt>Company</dt><dd>{m.company || 'Not given'}</dd></div>
                     <div><dt>Needs</dt><dd>{m.need}</dd></div>
                     <div className="is-full"><dt>Message</dt><dd className="pt-msg__body">{m.body || 'No message'}</dd></div>

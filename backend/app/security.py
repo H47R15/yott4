@@ -13,7 +13,14 @@ from . import config
 
 log = logging.getLogger("yott4.security")
 
-EMAIL_RE = re.compile(r"^[^\s@\"<>]{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$", re.I)
+# Plain ASCII only: under re.I, [a-z] would also match look-alikes such as "ſ" (long s) or the Kelvin sign.
+# The local part allows the usual characters but not ? & = # % or quotes, so an address can never carry
+# extra mailto: fields (cc, bcc, body) into a staff member's mail app.
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._+'-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}$")
+
+
+def valid_email(email: str) -> bool:
+    return email.isascii() and bool(EMAIL_RE.match(email))
 
 
 def norm_email(value: str) -> str:
@@ -21,7 +28,13 @@ def norm_email(value: str) -> str:
 
 
 def is_staff_email(email: str) -> bool:
+    """On the staff domain. Such addresses never get a customer account (they sign in with Google)."""
     return email.endswith("@" + config.STAFF_DOMAIN)
+
+
+def is_admin_email(email: str) -> bool:
+    """Allowed to be an admin: on the staff domain and, when STAFF_EMAILS is set, on that list."""
+    return is_staff_email(email) and (not config.STAFF_EMAILS or email in config.STAFF_EMAILS)
 
 
 def _hmac(data: str) -> str:
@@ -73,10 +86,21 @@ def hash_token(token: str) -> str:
 
 # Single-process sliding-window limiter. uvicorn runs one worker, so memory is fine.
 _hits: dict[str, deque] = defaultdict(deque)
+_pruned = [0.0]
+
+
+def _prune(now: float) -> None:
+    """Forget keys idle for over a day, at most once an hour, so the store can't grow without bound."""
+    if now - _pruned[0] < 3600:
+        return
+    _pruned[0] = now
+    for k in [k for k, q in _hits.items() if not q or now - q[-1] > 86400]:
+        del _hits[k]
 
 
 def rate_limited(key: str, limit: int, window: int) -> bool:
     now = time.monotonic()
+    _prune(now)
     q = _hits[key]
     while q and now - q[0] > window:
         q.popleft()
@@ -105,13 +129,14 @@ def verify_google(credential: str) -> dict | None:
         and t.get("iss") in ("accounts.google.com", "https://accounts.google.com")
         and str(t.get("email_verified")).lower() == "true"
         and int(t.get("exp", 0)) > time.time()
-        and EMAIL_RE.match(email)
+        and valid_email(email)
     )
     if not valid:
         return None
     # Our mail is not on Google Workspace, so team addresses arrive as personal Google accounts (no hd claim).
-    # Owner's decision (Dec 2026): accept them, like an email code to the same mailbox. Note the trade-off:
-    # such a Google account keeps working after the mailbox is taken away, so a leaver needs their Google account removed or the staff domain check tightened.
+    # Owner's decision (Dec 2026): accept them, like an email code to the same mailbox. Such a Google account
+    # keeps working after the mailbox is taken away, so admin access is limited to config.STAFF_EMAILS:
+    # take a leaver off that list and they are out.
     picture = str(t.get("picture", ""))
     if not re.match(r"^https://lh[0-9]\.googleusercontent\.com/[A-Za-z0-9/_\-=.]{1,400}$", picture):
         picture = ""

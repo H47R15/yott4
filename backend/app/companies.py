@@ -26,7 +26,43 @@ EU = {
     "LV": "Latvia", "MT": "Malta", "NL": "Netherlands", "PL": "Poland", "PT": "Portugal", "RO": "Romania",
     "SE": "Sweden", "SI": "Slovenia", "SK": "Slovakia",
 }
-EU_NAMES = {v.lower(): k for k, v in EU.items()} | {"czech republic": "CZ", "italia": "IT"}
+# English names plus the names in each country's own language(s) and common Italian forms, so an EU
+# business can't pass as an overseas one (no IVA) by typing "Deutschland" or "Repubblica Italiana".
+EU_ALIASES = {
+    "AT": "austria osterreich oesterreich", "BE": "belgium belgique belgie belgien belgio", "BG": "bulgaria balgariya",
+    "CY": "cyprus kypros kibris cipro", "CZ": "czechia czech republic cesko ceska republika repubblica ceca cechia",
+    "DE": "germany deutschland germania", "DK": "denmark danmark danimarca", "EE": "estonia eesti",
+    "EL": "greece hellas ellada ellas grecia", "ES": "spain espana spagna", "FI": "finland suomi finlandia",
+    "FR": "france francia", "HR": "croatia hrvatska croazia", "HU": "hungary magyarorszag ungheria",
+    "IE": "ireland eire irlanda", "IT": "italy italia repubblica italiana", "LT": "lithuania lietuva lituania",
+    "LU": "luxembourg luxemburg letzebuerg lussemburgo", "LV": "latvia latvija lettonia", "MT": "malta",
+    "NL": "netherlands nederland holland the netherlands paesi bassi olanda", "PL": "poland polska polonia",
+    "PT": "portugal portogallo", "RO": "romania", "SE": "sweden sverige svezia", "SI": "slovenia slovenija",
+    "SK": "slovakia slovensko slovacchia",
+}
+_MULTI = {"czech republic", "ceska republika", "repubblica ceca", "repubblica italiana", "the netherlands", "paesi bassi"}
+
+
+def _aliases():
+    out = {}
+    for cc, words in EU_ALIASES.items():
+        rest = words
+        for m in _MULTI:
+            if m in rest:
+                out[m] = cc
+                rest = rest.replace(m, " ")
+        for w in rest.split():
+            out[w] = cc
+    return out
+
+
+EU_NAMES = {v.lower(): k for k, v in EU.items()} | _aliases()
+
+
+def _plain(text: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return " ".join(re.sub(r"[^a-z]+", " ", t).split())
 
 # VIES answers that mean "the national register is busy or down", not "invalid"
 BUSY = {"MS_UNAVAILABLE", "MS_MAX_CONCURRENT_REQ", "MS_MAX_CONCURRENT_REQ_TIME", "SERVICE_UNAVAILABLE",
@@ -47,7 +83,17 @@ def country_code(country: str) -> str:
         return "EL"
     if c.upper() in EU:
         return c.upper()
-    return EU_NAMES.get(c.lower(), "")
+    plain = _plain(c)
+    if re.search(r"\b(northern|north|n|nord)\s+(ireland|irlanda)\b|\b(ireland|irlanda)\s+(del\s+)?(nord|north|northern)\b", plain):
+        return ""  # Northern Ireland is the UK, not the Republic of Ireland
+    if plain in EU_NAMES:
+        return EU_NAMES[plain]
+    # "Italy (Napoli)", "Germany - Berlin": an EU name as a whole word anywhere in the text still counts
+    padded = f" {plain} "
+    for name in sorted(EU_NAMES, key=len, reverse=True):
+        if f" {name} " in padded:
+            return EU_NAMES[name]
+    return ""
 
 
 def split(value: str, default_cc: str = "IT") -> tuple[str, str]:

@@ -65,10 +65,13 @@ fi
 cat > /usr/local/bin/yott4-pull <<'EOF'
 #!/bin/sh
 # Sync /var/www/yott4 to the latest CI build (origin/build) using the read-only deploy key.
+# The git data lives outside the web root, so nothing of it can ever be served.
 set -e
+export GIT_DIR=/home/deploy/yott4-site.git GIT_WORK_TREE=/var/www/yott4
 cd /var/www/yott4
-if [ ! -d .git ]; then
-  git init -q -b build .
+if [ -d /var/www/yott4/.git ] && [ ! -d "$GIT_DIR" ]; then mv /var/www/yott4/.git "$GIT_DIR"; fi
+if [ ! -d "$GIT_DIR" ]; then
+  git init -q -b build
   git remote add origin git@github.com:H47R15/yott4.git
   git fetch -q origin build
   git reset -q --hard origin/build
@@ -147,6 +150,8 @@ for p in out.glob("yott4-*.db.gz"):
 print("backup ok", stamp)
 EOF
 chmod 755 /usr/local/bin/yott4-pull /usr/local/bin/yott4-api-pull /usr/local/bin/yott4-db-backup
+# The database and its WAL files: the API's own user only (the service also runs with UMask=0077).
+find /var/lib/yott4 -maxdepth 1 -name 'yott4.db*' -exec chmod 600 {} + 2>/dev/null || true
 
 # systemd units
 cat > /etc/systemd/system/yott4-pull.service <<'EOF'
@@ -160,6 +165,24 @@ Type=oneshot
 User=deploy
 ExecStart=/usr/local/bin/yott4-pull
 ExecStart=/usr/local/bin/yott4-api-pull
+# pip runs package build code here: keep it away from the rest of the system.
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ReadWritePaths=/var/www/yott4 /opt/yott4-api /home/deploy
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
 EOF
 
 cat > /etc/systemd/system/yott4-pull.timer <<'EOF'
@@ -202,6 +225,19 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# New files (the database, its WAL and backups) readable by this service only.
+UMask=0077
+PrivateDevices=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
 
 [Install]
 WantedBy=multi-user.target
@@ -318,7 +354,9 @@ limit_req_zone $binary_remote_addr zone=y4_auth:10m rate=10r/m;
 limit_req_zone $binary_remote_addr zone=y4_api:10m rate=10r/s;
 limit_req_status 429;
 
-log_format y4_tls '$remote_addr [$time_local] "$request" $status $ssl_protocol $ssl_cipher $ssl_curve cf_client=$ssl_client_verify';
+# One-time phone-signing links carry a secret in the path: log them without it.
+map $request_uri $y4_loguri { ~^/api/sign/ /api/sign/REDACTED; default $request_uri; }
+log_format y4_tls '$remote_addr [$time_local] "$request_method $y4_loguri $server_protocol" $status $ssl_protocol $ssl_cipher $ssl_curve cf_client=$ssl_client_verify';
 
 server {
     listen 80 default_server;

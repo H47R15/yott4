@@ -91,13 +91,19 @@ function parseCsv(text) {
 
 // Export for Italian Excel: ';' between columns, a comma for decimals (19,99) and a UTF-8 BOM, so it opens
 // in columns with prices as numbers. The import reads it back as it is, or after Excel saves it again.
-const csvCell = (v) => (/[";\r\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+// Text that starts with = + - @ could run as a formula in Excel: prefix it with '. Prices are built by csvEuros
+// and passed with raw=true, so a negative or comma-decimal number still opens as a number.
+const csvCell = (v, raw = false) => {
+  let t = String(v ?? '');
+  if (!raw && typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  return /[";\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+};
 const csvEuros = (p) => toEuros(p).replace('.', ',');
 
 function downloadCsv(items) {
   const lines = [CSV_COLS.join(';')].concat(items.map((p) =>
-    [p.sku, p.name, p.platform, p.region, csvEuros(p.cost_pence), csvEuros(p.price_pence), p.stock, p.lead_time, p.active ? 'yes' : 'no']
-      .map(csvCell).join(';')));
+    [csvCell(p.sku), csvCell(p.name), csvCell(p.platform), csvCell(p.region), csvCell(csvEuros(p.cost_pence), true),
+      csvCell(csvEuros(p.price_pence), true), csvCell(p.stock, true), csvCell(p.lead_time), p.active ? 'yes' : 'no'].join(';')));
   const url = URL.createObjectURL(new Blob([`﻿${lines.join('\r\n')}\r\n`], { type: 'text/csv;charset=utf-8' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: `yott4-wholesale-${new Date().toISOString().slice(0, 10)}.csv` });
   document.body.append(a); a.click(); a.remove();
