@@ -9,6 +9,7 @@ import AdminOrders from './AdminOrders.jsx';
 import { CustomerOverview, Catalogue, CartDrawer, MyOrders, MyInvoices, useCart, usePruneCart, cartUnits } from './Shop.jsx';
 import AdminInvoices from './AdminInvoices.jsx';
 import AdminSettings from './AdminSettings.jsx';
+import Outreach from './Outreach.jsx';
 import './portal.css';
 
 const NAV = {
@@ -19,6 +20,7 @@ const NAV = {
     ['wholesale', 'Wholesale'],
     ['shipments', 'Shipments'],
     ['invoices', 'Invoices'],
+    ['todo', 'To do'],
     ['settings', 'Settings'],
   ],
   customer: [
@@ -694,6 +696,7 @@ export default function Dashboard({ role }) {
             : tab === 'products' ? <Catalogue cart={cart} barCart={toast ? before : null} setCart={setCart} onAdded={added} onOpenCart={openCart} cartOpen={cartOpen} />
             : tab === 'orders' ? <MyOrders justPlaced={placed} />
             : tab === 'invoices' ? (role === 'admin' ? <AdminInvoices /> : <MyInvoices />)
+            : tab === 'todo' && role === 'admin' ? <Outreach />
             : tab === 'settings' && role === 'admin' ? <AdminSettings />
             : tab === 'settings' && role === 'customer' ? <MyAccount me={me} />
             : <Placeholder title={current[1]} icon={current[0]} />}

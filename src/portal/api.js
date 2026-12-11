@@ -61,6 +61,8 @@ export const api = {
   adminOrders: (status) => call('GET', `/api/admin/orders?status=${status}`),
   updateOrder: (id, status, staffNote) => call('POST', `/api/admin/orders/${id}`, { status, staff_note: staffNote }),
   settings: () => call('GET', '/api/admin/settings'),
+  outreach: () => call('GET', '/api/admin/outreach'),
+  setOutreach: (key, body) => call('POST', `/api/admin/outreach/${key}`, body),
   saveSettings: (values) => call('POST', '/api/admin/settings', { values }),
   invoices: (frm, to) => call('GET', `/api/admin/invoices?frm=${frm}&to=${to}`),
   setDelivery: (orderId, method, to) => call('POST', `/api/admin/orders/${orderId}/delivery`, { method, to }),

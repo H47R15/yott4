@@ -393,6 +393,16 @@ MIGRATIONS = [
     );
     CREATE INDEX order_files_order ON order_files (order_id);
     """,
+    # 19: staff to-do list of suppliers to contact (the list itself lives in the admin page; this keeps who ticked what).
+    """
+    CREATE TABLE outreach (
+        key        TEXT PRIMARY KEY,
+        done       INTEGER NOT NULL DEFAULT 0,
+        note       TEXT NOT NULL DEFAULT '',
+        updated_at INTEGER NOT NULL,
+        updated_by TEXT NOT NULL
+    );
+    """,
 ]
 
 # No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.

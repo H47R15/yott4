@@ -1608,6 +1608,39 @@ def set_message_status(message_id: int, body: MessageStatusIn, admin: dict = Dep
     return {"ok": True}
 
 
+# ───────────── supplier outreach to-do (staff only) ─────────────
+
+OUTREACH_KEY = re.compile(r"^[a-z0-9-]{1,40}$")
+
+
+@app.get("/api/admin/outreach")
+def get_outreach(_: dict = Depends(require_admin)):
+    with db.session() as conn:
+        rows = conn.execute("SELECT key, done, note, updated_at, updated_by FROM outreach").fetchall()
+    return {r["key"]: {"done": bool(r["done"]), "note": r["note"], "updated_at": r["updated_at"], "updated_by": r["updated_by"]} for r in rows}
+
+
+class OutreachIn(BaseModel):
+    done: bool | None = None
+    note: str | None = Field(None, max_length=4000)
+
+
+@app.post("/api/admin/outreach/{key}")
+def set_outreach(key: str, body: OutreachIn, admin: dict = Depends(require_admin)):
+    if not OUTREACH_KEY.match(key):
+        raise HTTPException(400, "Unknown item")
+    now = int(time.time())
+    with db.session() as conn:
+        conn.execute("INSERT INTO outreach (key, updated_at, updated_by) VALUES (?, ?, ?) ON CONFLICT(key) DO NOTHING",
+                     (key, now, admin["email"]))
+        if body.done is not None:
+            conn.execute("UPDATE outreach SET done = ? WHERE key = ?", (int(body.done), key))
+        if body.note is not None:
+            conn.execute("UPDATE outreach SET note = ? WHERE key = ?", (body.note.strip(), key))
+        conn.execute("UPDATE outreach SET updated_at = ?, updated_by = ? WHERE key = ?", (now, admin["email"], key))
+    return get_outreach(admin)[key]
+
+
 # ───────────── business settings (staff only, audited) ─────────────
 
 @app.get("/api/admin/settings")
