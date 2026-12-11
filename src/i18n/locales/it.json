@@ -1,0 +1,65 @@
+{
+  "lang": {
+    "switch": "Lingua"
+  },
+  "loader": {
+    "routing": "Instradamento spedizioni"
+  },
+  "nav": {
+    "divisions": "Divisioni",
+    "network": "Rete",
+    "games": "Videogiochi",
+    "process": "Processo",
+    "signIn": "Accedi",
+    "quote": "Richiedi un preventivo"
+  },
+  "hero": {
+    "eyebrow": "Logistica · Merchandising · Videogiochi",
+    "line1": "Spostiamo le",
+    "line2Em": "cose",
+    "line2Rest": " che",
+    "line3": "ami",
+    "lede": "Yott4 collega brand, studi e rivenditori a ogni scaffale, schermo e porta di casa, dal piazzale container al giorno del lancio.",
+    "ctaPrimary": "Inizia a spedire",
+    "ctaSecondary": "Scopri le divisioni",
+    "scroll": "Scorri"
+  },
+  "login": {
+    "docTitle": "Accedi · Yott4",
+    "home": "Home Yott4",
+    "back": "← Torna al sito",
+    "eyebrow": "Area clienti",
+    "title1": "Felice di",
+    "title2Em": "rivederti",
+    "lede": "Consulta il catalogo e il listino all'ingrosso, effettua ordini e segui ogni spedizione in un unico posto.",
+    "trust": {
+      "encrypted": "Sessione cifrata",
+      "hosted": "Ospitato nell'UE",
+      "trade": "Account professionali"
+    },
+    "signIn": "Accedi",
+    "sub": "Benvenuto nell'area clienti Yott4.",
+    "google": "Accedi con Google",
+    "googleOff": "L'accesso con Google è temporaneamente disattivato. Per ora usa la tua email.",
+    "or": "oppure usa la tua email",
+    "email": "Email",
+    "emailPlaceholder": "nome@azienda.it",
+    "sendCode": "Inviami un codice di accesso",
+    "fine": "Sei nuovo? Accedi comunque: ti chiederemo i dati della tua azienda.",
+    "googleTitle": "Continua con Google",
+    "googleSub": "<b>{{email}}</b> accede con Google.",
+    "differentEmail": "← Usa un'altra email",
+    "codeTitle": "Controlla la posta",
+    "codeSub": "Abbiamo inviato un codice di 6 cifre a <b>{{email}}</b>. Scade tra 10 minuti.",
+    "digit": "Cifra {{n}}",
+    "verify": "Verifica e accedi",
+    "changeEmail": "← Cambia email",
+    "resendIn": "Invia di nuovo tra {{s}} s",
+    "resend": "Invia di nuovo il codice",
+    "allDigits": "Inserisci tutte le 6 cifre",
+    "devNeedsEmail": "Modalità sviluppo: inserisci prima un'email, poi premi il pulsante Google",
+    "doneTitle": "Accesso eseguito",
+    "doneSub": "Apertura della dashboard…",
+    "help": "Serve aiuto?"
+  }
+}

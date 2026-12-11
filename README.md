@@ -21,3 +21,11 @@ Pull requests are built but not published.
 ## UK map
 
 `src/ukMap.js` is generated from Natural Earth data. To change hubs, edit `scripts/build-uk-map.mjs` and run `node scripts/build-uk-map.mjs`.
+
+## Languages (English / Italian)
+
+Translations use [react-i18next](https://react.i18next.com/). Copy lives in `src/i18n/locales/en.json` and `src/i18n/locales/it.json`.
+
+- The language comes from the browser on first visit (`it-*` → Italian, anything else → English). Clicking EN / IT saves the choice in `localStorage` (`yott4.lang`).
+- Translated so far: nav, hero, loading screen and the whole login. The rest of the homepage is still hard-coded English, ready to move to keys as the new copy is written.
+- To translate a string: add the same key to both JSON files, then in the component use `const { t } = useTranslation();` and `{t('section.key')}`. For text with markup, use `<Trans i18nKey="…" components={{ b: <b /> }} />`.

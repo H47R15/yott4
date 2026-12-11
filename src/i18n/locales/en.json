@@ -1,0 +1,65 @@
+{
+  "lang": {
+    "switch": "Language"
+  },
+  "loader": {
+    "routing": "Routing shipments"
+  },
+  "nav": {
+    "divisions": "Divisions",
+    "network": "Network",
+    "games": "Games",
+    "process": "Process",
+    "signIn": "Sign in",
+    "quote": "Get a quote"
+  },
+  "hero": {
+    "eyebrow": "Logistics · Merchandise · Video Games",
+    "line1": "We move the",
+    "line2Em": "things",
+    "line2Rest": " people",
+    "line3": "love",
+    "lede": "Yott4 connects brands, studios and retailers to every shelf, screen and doorstep, from the container yard to launch day.",
+    "ctaPrimary": "Start shipping",
+    "ctaSecondary": "Explore divisions",
+    "scroll": "Scroll"
+  },
+  "login": {
+    "docTitle": "Sign in · Yott4",
+    "home": "Yott4 home",
+    "back": "← Back to site",
+    "eyebrow": "Client portal",
+    "title1": "Welcome",
+    "title2Em": "back",
+    "lede": "Browse our trade catalogue and price list, place orders and track every shipment in one place.",
+    "trust": {
+      "encrypted": "Encrypted session",
+      "hosted": "EU hosted",
+      "trade": "Trade accounts"
+    },
+    "signIn": "Sign in",
+    "sub": "Welcome to the Yott4 client portal.",
+    "google": "Sign in with Google",
+    "googleOff": "Google sign-in is temporarily disabled. Please use your email for now.",
+    "or": "or use your email",
+    "email": "Email",
+    "emailPlaceholder": "name@company.com",
+    "sendCode": "Email me a sign-in code",
+    "fine": "New here? Sign in either way and we'll ask for your company details.",
+    "googleTitle": "Continue with Google",
+    "googleSub": "<b>{{email}}</b> signs in with Google.",
+    "differentEmail": "← Use a different email",
+    "codeTitle": "Check your inbox",
+    "codeSub": "We sent a 6-digit code to <b>{{email}}</b>. It expires in 10 minutes.",
+    "digit": "Digit {{n}}",
+    "verify": "Verify and sign in",
+    "changeEmail": "← Change email",
+    "resendIn": "Resend in {{s}}s",
+    "resend": "Resend code",
+    "allDigits": "Enter all 6 digits",
+    "devNeedsEmail": "Dev mode: type an email first, then press the Google button",
+    "doneTitle": "You're in",
+    "doneSub": "Opening your dashboard…",
+    "help": "Need help?"
+  }
+}

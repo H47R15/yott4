@@ -4,6 +4,8 @@ import FilamentFlow from './horizonx/FilamentFlow.jsx';
 import PixelBeams from './horizonx/PixelBeams.jsx';
 import { startScroll, scrollTo, lockScroll } from './scroll.js';
 import { navigate } from './router.js';
+import { useTranslation } from 'react-i18next';
+import LangSwitch from './i18n/LangSwitch.jsx';
 
 const loadLogin = () => import('./portal/Login.jsx');
 const Login = lazy(loadLogin);
@@ -75,6 +77,7 @@ function Tilt({ children, className = '' }) {
 /* ───────────────────────── loader + cursor ───────────────────────── */
 
 function Loader({ onReveal }) {
+  const { t } = useTranslation();
   const [n, setN] = useState(0);
   const [out, setOut] = useState(false);
   const [gone, setGone] = useState(false);
@@ -97,7 +100,7 @@ function Loader({ onReveal }) {
       <div className="loader__inner">
         <Logo />
         <div className="loader__bar"><span style={{ transform: `scaleX(${n / 100})` }} /></div>
-        <div className="loader__meta"><span>Routing shipments</span><span>{String(n).padStart(3, '0')}</span></div>
+        <div className="loader__meta"><span>{t('loader.routing')}</span><span>{String(n).padStart(3, '0')}</span></div>
       </div>
     </div>
   );
@@ -135,52 +138,54 @@ function openLogin(e) {
 }
 
 function Nav() {
+  const { t } = useTranslation();
   const go = (id) => (e) => { e.preventDefault(); scrollTo(id); };
   return (
     <header className="nav">
       <Logo />
       <nav>
-        <a href="#divisions" onClick={go('#divisions')}>Divisions</a>
-        <a href="#network" onClick={go('#network')}>Network</a>
-        <a href="#games" onClick={go('#games')}>Games</a>
-        <a href="#process" onClick={go('#process')}>Process</a>
+        <a href="#divisions" onClick={go('#divisions')}>{t('nav.divisions')}</a>
+        <a href="#network" onClick={go('#network')}>{t('nav.network')}</a>
+        <a href="#games" onClick={go('#games')}>{t('nav.games')}</a>
+        <a href="#process" onClick={go('#process')}>{t('nav.process')}</a>
       </nav>
       <div className="nav__actions">
-        <a className="nav__signin" href="/login" onMouseEnter={loadLogin} onFocus={loadLogin} onClick={openLogin}>Sign in</a>
-        <a className="btn btn--small" href="#contact" onClick={go('#contact')}>Get a quote</a>
+        <LangSwitch />
+        <a className="nav__signin" href="/login" onMouseEnter={loadLogin} onFocus={loadLogin} onClick={openLogin}>{t('nav.signIn')}</a>
+        <a className="btn btn--small" href="#contact" onClick={go('#contact')}>{t('nav.quote')}</a>
       </div>
     </header>
   );
 }
 
 function Hero() {
+  const { t } = useTranslation();
   return (
     <section className="hero" id="top">
       <div className="hero__bg"><FilamentFlow /></div>
       <div className="hero__vignette" />
       <div className="hero__content">
-        <p className="eyebrow hero__eyebrow"><span className="dot" /> Logistics · Merchandise · Video Games</p>
+        <p className="eyebrow hero__eyebrow"><span className="dot" /> {t('hero.eyebrow')}</p>
         <h1 className="hero__title">
-          <span className="line"><span>We move the</span></span>
-          <span className="line"><span><em>things</em> people</span></span>
-          <span className="line"><span>love<b>.</b></span></span>
+          <span className="line"><span>{t('hero.line1')}</span></span>
+          <span className="line"><span><em>{t('hero.line2Em')}</em>{t('hero.line2Rest')}</span></span>
+          <span className="line"><span>{t('hero.line3')}<b>.</b></span></span>
         </h1>
         <div className="hero__foot">
           <p className="hero__lede">
-            Yott4 connects brands, studios and retailers to every shelf, screen and doorstep,
-            from the container yard to launch day.
+            {t('hero.lede')}
           </p>
           <div className="hero__cta">
             <a className="btn" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact'); }}>
-              Start shipping <span className="btn__arrow">→</span>
+              {t('hero.ctaPrimary')} <span className="btn__arrow">→</span>
             </a>
             <a className="btn btn--ghost" href="#divisions" onClick={(e) => { e.preventDefault(); scrollTo('#divisions'); }}>
-              Explore divisions
+              {t('hero.ctaSecondary')}
             </a>
           </div>
         </div>
       </div>
-      <div className="hero__scroll"><span>Scroll</span><i /></div>
+      <div className="hero__scroll"><span>{t('hero.scroll')}</span><i /></div>
     </section>
   );
 }
@@ -221,7 +226,7 @@ function GameArt() {
     <div className="art art--game" aria-hidden="true">
       <div className="disc"><span /></div>
       <div className="case">
-        <span className="case__band">GL&nbsp;EDITION</span>
+        <span className="case__band">Y4&nbsp;EDITION</span>
         <span className="case__title">DAY<br />ONE</span>
       </div>
     </div>

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import LangSwitch from '../i18n/LangSwitch.jsx';
 import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
 import { api, panelFor } from './api.js';
@@ -31,6 +33,7 @@ const G_LOGO = (
 // rendered invisibly on top and stretched to fit, so the click (and the popup) still
 // come from Google's widget; in local dev without a client ID it simulates Google.
 function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, onError, disabled }) {
+  const { t, i18n } = useTranslation();
   const wrap = useRef(null);
   const slot = useRef(null);
   const [live, setLive] = useState(false);
@@ -52,7 +55,7 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
       });
       slot.current.innerHTML = '';
       window.google.accounts.id.renderButton(slot.current, {
-        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', width: 400,
+        theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', width: 400, locale: i18n.resolvedLanguage,
       });
       // Stretch Google's (max 400px) button over ours so the whole pill is clickable.
       const fit = () => {
@@ -71,9 +74,9 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
       setLive(true);
     }).catch((e) => onError(e.message));
     return () => { cancelled = true; ro?.disconnect(); };
-  }, [clientId, hint, attempt, onError]);
+  }, [clientId, hint, attempt, onError, i18n.resolvedLanguage]);
 
-  const face = <>{G_LOGO} Sign in with Google{devAuth && !clientId && <small>dev</small>}</>;
+  const face = <>{G_LOGO} {t('login.google')}{devAuth && !clientId && <small>dev</small>}</>;
   if (clientId) {
     return (
       <div className={`pt-gwrap${disabled ? ' is-disabled' : ''}`} ref={wrap}>
@@ -85,7 +88,7 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
   return (
     <button
       type="button" className="pt-gbtn" disabled={disabled}
-      onClick={() => (devAuth ? onDev() : onError("Google sign-in is temporarily disabled. Please use your email for now."))}
+      onClick={() => (devAuth ? onDev() : onError(t('login.googleOff')))}
     >
       {face}
     </button>
@@ -93,6 +96,7 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
 }
 
 function CodeInput({ value, onChange, onComplete, disabled }) {
+  const { t } = useTranslation();
   const refs = useRef([]);
   const digits = value.padEnd(6, ' ').slice(0, 6).split('');
   const set = (next) => {
@@ -110,7 +114,7 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
           ref={(el) => (refs.current[i] = el)}
           inputMode="numeric"
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
-          aria-label={`Digit ${i + 1}`}
+          aria-label={t('login.digit', { n: i + 1 })}
           maxLength={6}
           disabled={disabled}
           value={d.trim()}
@@ -131,6 +135,7 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
 }
 
 export default function Login({ shared = false, active = true }) {
+  const { t, i18n } = useTranslation();
   const [cfg, setCfg] = useState({ googleClientId: null, devAuth: false, turnstileSiteKey: null });
   const [attempt, setAttempt] = useState(0);
   const human = useTurnstile(cfg.turnstileSiteKey, 'login');
@@ -143,8 +148,8 @@ export default function Login({ shared = false, active = true }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (active) document.title = 'Sign in · Yott4';
-  }, [active]);
+    if (active) document.title = t('login.docTitle');
+  }, [active, t, i18n.resolvedLanguage]);
 
   // Shared mode: back to the hero by reversing the crossfade (Esc works too).
   const leave = (e) => {
@@ -194,7 +199,7 @@ export default function Login({ shared = false, active = true }) {
   }
 
   async function submitCode(value = code) {
-    if (value.length !== 6) { setError('Enter all 6 digits'); return; }
+    if (value.length !== 6) { setError(t('login.allDigits')); return; }
     setError(''); setBusy(true);
     try { finish((await api.code(email, value)).redirect); }
     catch (err) { setError(err.message); setCode(''); setBusy(false); }
@@ -208,7 +213,7 @@ export default function Login({ shared = false, active = true }) {
   }
 
   async function devLogin() {
-    if (!email.trim()) { setError('Dev mode: type an email first, then press the Google button'); return; }
+    if (!email.trim()) { setError(t('login.devNeedsEmail')); return; }
     setError(''); setBusy(true);
     try { finish((await api.dev(email)).redirect); }
     catch (err) { setError(err.message); setBusy(false); }
@@ -223,28 +228,29 @@ export default function Login({ shared = false, active = true }) {
       {!shared && <div className="grain" aria-hidden="true" />}
 
       <header className="pt-login__top">
-        <a className="logo" href="/" onClick={leave} aria-label="Yott4 home">
+        <a className="logo" href="/" onClick={leave} aria-label={t('login.home')}>
           <LogoMark />
-          
         </a>
-        <a className="pt-link" href="/" onClick={leave}>← Back to site</a>
+        <div className="pt-login__top-right">
+          <LangSwitch />
+          <a className="pt-link" href="/" onClick={leave}>{t('login.back')}</a>
+        </div>
       </header>
 
       <main className="pt-login__main">
         <section className="pt-login__intro">
-          <p className="eyebrow"><span className="dot" /> Client portal</p>
+          <p className="eyebrow"><span className="dot" /> {t('login.eyebrow')}</p>
           <h1 className="pt-login__title">
-            <span className="line"><span>Welcome</span></span>
-            <span className="line"><span><em>back</em><b>.</b></span></span>
+            <span className="line"><span>{t('login.title1')}</span></span>
+            <span className="line"><span><em>{t('login.title2Em')}</em><b>.</b></span></span>
           </h1>
           <p className="pt-login__lede">
-            Browse our trade catalogue and price list, place orders and track every
-            shipment in one place.
+            {t('login.lede')}
           </p>
           <ul className="pt-login__trust">
-            <li><i /> Encrypted session</li>
-            <li><i /> EU hosted</li>
-            <li><i /> Trade accounts</li>
+            <li><i /> {t('login.trust.encrypted')}</li>
+            <li><i /> {t('login.trust.hosted')}</li>
+            <li><i /> {t('login.trust.trade')}</li>
           </ul>
         </section>
 
@@ -253,56 +259,56 @@ export default function Login({ shared = false, active = true }) {
 
           {step === 'email' && (
             <form key="email" className="pt-step" onSubmit={submitEmail} noValidate>
-              <h2>Sign in</h2>
-              <p className="pt-card__sub">Welcome to the Yott4 client portal.</p>
+              <h2>{t('login.signIn')}</h2>
+              <p className="pt-card__sub">{t('login.sub')}</p>
               <GoogleButton
                 clientId={cfg.googleClientId} devAuth={cfg.devAuth} disabled={busy} attempt={attempt}
                 onCredential={onGoogle} onDev={devLogin} onError={showError}
               />
-              <div className="pt-or"><span>or use your email</span></div>
+              <div className="pt-or"><span>{t('login.or')}</span></div>
               <label className="pt-field">
-                <span>Email</span>
+                <span>{t('login.email')}</span>
                 <input
                   type="email" name="email" autoComplete="email" required
-                  placeholder="name@company.co.uk"
+                  placeholder={t('login.emailPlaceholder')}
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                 />
               </label>
               {error && <p className="pt-error" role="alert">{error}</p>}
               <button className="btn pt-btn" type="submit" disabled={busy}>
-                {busy ? <span className="pt-spin" /> : <>Email me a sign-in code <span className="btn__arrow">→</span></>}
+                {busy ? <span className="pt-spin" /> : <>{t('login.sendCode')} <span className="btn__arrow">→</span></>}
               </button>
-              <p className="pt-fine">New here? Sign in either way and we'll ask for your company details.</p>
+              <p className="pt-fine">{t('login.fine')}</p>
             </form>
           )}
 
           {step === 'google' && (
             <div key="google" className="pt-step">
-              <h2>Continue with Google</h2>
-              <p className="pt-card__sub"><b>{email.trim()}</b> signs in with Google.</p>
+              <h2>{t('login.googleTitle')}</h2>
+              <p className="pt-card__sub"><Trans i18nKey="login.googleSub" values={{ email: email.trim() }} components={{ b: <b /> }} /></p>
               <GoogleButton
                 clientId={cfg.googleClientId} devAuth={cfg.devAuth} hint={email.trim()} disabled={busy} attempt={attempt}
                 onCredential={onGoogle} onDev={devLogin} onError={showError}
               />
               {error && <p className="pt-error" role="alert">{error}</p>}
-              <button className="pt-link pt-back" type="button" onClick={back}>← Use a different email</button>
+              <button className="pt-link pt-back" type="button" onClick={back}>{t('login.differentEmail')}</button>
             </div>
           )}
 
           {step === 'code' && (
             <form key="code" className="pt-step" onSubmit={(e) => { e.preventDefault(); submitCode(); }}>
-              <h2>Check your inbox</h2>
-              <p className="pt-card__sub">We sent a 6-digit code to <b>{email.trim()}</b>. It expires in 10 minutes.</p>
+              <h2>{t('login.codeTitle')}</h2>
+              <p className="pt-card__sub"><Trans i18nKey="login.codeSub" values={{ email: email.trim() }} components={{ b: <b /> }} /></p>
               <CodeInput value={code} onChange={(v) => { setCode(v); setError(''); }} onComplete={submitCode} disabled={busy} />
               {error && <p className="pt-error" role="alert">{error}</p>}
               <button className="btn pt-btn" type="submit" disabled={busy}>
-                {busy ? <span className="pt-spin" /> : <>Verify and sign in <span className="btn__arrow">→</span></>}
+                {busy ? <span className="pt-spin" /> : <>{t('login.verify')} <span className="btn__arrow">→</span></>}
               </button>
               <div className="pt-row">
-                <button className="pt-link" type="button" onClick={back}>← Change email</button>
+                <button className="pt-link" type="button" onClick={back}>{t('login.changeEmail')}</button>
                 <button className="pt-link" type="button" onClick={resend} disabled={busy || cooldown > 0}>
-                  {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+                  {cooldown > 0 ? t('login.resendIn', { s: cooldown }) : t('login.resend')}
                 </button>
               </div>
             </form>
@@ -315,8 +321,8 @@ export default function Login({ shared = false, active = true }) {
               <span className="pt-check" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
               </span>
-              <h2>You're in</h2>
-              <p className="pt-card__sub">Opening your dashboard…</p>
+              <h2>{t('login.doneTitle')}</h2>
+              <p className="pt-card__sub">{t('login.doneSub')}</p>
             </div>
           )}
         </section>
@@ -324,7 +330,7 @@ export default function Login({ shared = false, active = true }) {
 
       <footer className="pt-login__foot">
         <span>© {new Date().getFullYear()} Yott4</span>
-        <a className="pt-link" href="mailto:b2b@yott4.com">Need help? b2b@yott4.com</a>
+        <a className="pt-link" href="mailto:b2b@yott4.com">{t('login.help')} b2b@yott4.com</a>
       </footer>
     </div>
   );
