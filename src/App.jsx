@@ -710,8 +710,8 @@ function Contact() {
               </div>
               <label><span>Work email</span><input required type="email" name="email" autoComplete="email" maxLength={254} /></label>
               <label><span>What do you need?</span>
-                <select name="need" defaultValue="Wholesale purchasing">
-                  <option>Wholesale purchasing</option><option>Storage</option><option>Fast shipping / dropshipping</option><option>All of it</option>
+                <select name="need" defaultValue="Video games">
+                  <option>Video games</option><option>Consoles, accessories & toys</option><option>Gift cards</option><option>All of it</option>
                 </select>
               </label>
               <label><span>Tell us more</span><textarea name="body" rows="3" maxLength={4000} /></label>

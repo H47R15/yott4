@@ -1534,7 +1534,9 @@ def download_all_order_files(order_id: int, request: Request):
 
 # ───────────── website quote requests ─────────────
 
-NEEDS = ("Wholesale purchasing", "Storage", "Fast shipping / dropshipping", "All of it")
+NEEDS = ("Video games", "Consoles, accessories & toys", "Gift cards", "All of it")
+# the old service choices, still accepted from pages loaded before the product ranges went live
+NEEDS_OLD = ("Wholesale purchasing", "Storage", "Fast shipping / dropshipping")
 
 
 class ContactIn(BaseModel):
@@ -1555,7 +1557,7 @@ def contact(body: ContactIn, request: Request):
     email = norm_email(body.email)
     if not security.EMAIL_RE.match(email):
         raise HTTPException(400, "Enter a valid email address")
-    if body.need not in NEEDS:
+    if body.need not in NEEDS + NEEDS_OLD:
         raise HTTPException(400, "Choose what you need")
     if body.website:
         log.info("contact honeypot hit from %s", ip)
