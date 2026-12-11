@@ -59,7 +59,7 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
   return (
     <button
       type="button" className="pt-gbtn" disabled={disabled}
-      onClick={() => (devAuth ? onDev() : onError("Google sign-in isn't switched on yet. Use your email for now."))}
+      onClick={() => (devAuth ? onDev() : onError("Google sign-in is temporarily disabled. Please use your email for now."))}
     >
       {G_LOGO} Sign in with Google{devAuth && <small>dev</small>}
     </button>

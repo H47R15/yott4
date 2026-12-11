@@ -344,3 +344,7 @@
 /* Turnstile: takes no space until Cloudflare asks for a click */
 .pt-ts { display: flex; justify-content: center; }
 .pt-ts:empty, .pt-ts:not(:has(iframe[style*="visibility: visible"])) { min-height: 0; }
+
+/* The page is color-scheme: dark; Google's button frame is light, which makes the
+   browser paint an opaque white backdrop behind it. Matching schemes keeps it transparent. */
+iframe[src^="https://accounts.google.com/gsi/"] { color-scheme: light; }
