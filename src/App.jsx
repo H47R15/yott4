@@ -8,7 +8,7 @@ import { navigate } from './router.js';
 const loadLogin = () => import('./portal/Login.jsx');
 const Login = lazy(loadLogin);
 import LogisticsScene from './LogisticsScene.jsx';
-import { MAP_W, MAP_H, UK_PATH, IE_PATH, UK_DOTS, HUB_POS, SHETLAND_PATH, SHETLAND_INSET } from './ukMap.js';
+import { MAP_W, MAP_H, IT_PATH, NEIGHBOUR_PATH, IT_DOTS, HUB_POS, SEA_LABELS, COUNTRY_LABELS, KM_100 } from './italyMap.js';
 
 /* ───────────────────────── helpers ───────────────────────── */
 
@@ -231,7 +231,7 @@ function GameArt() {
 const DIVISIONS = [
   {
     no: '02', name: 'Logistics', art: <LogisticsScene />,
-    copy: 'Road, rail and port freight with bonded warehousing across the UK. One dashboard, every pallet, live.',
+    copy: 'Road, rail and port freight with bonded warehousing across Italy. One dashboard, every pallet, live.',
     points: ['Freight forwarding', 'Bonded warehousing', 'Customs brokerage', 'Last-mile delivery'],
   },
   {
@@ -277,19 +277,16 @@ function Divisions() {
 const HUBS = Object.fromEntries(HUB_POS.map((h) => [h.name, h]));
 // label placement: [dx, dy, anchor]
 const LABEL = {
-  Birmingham: [-10, 4, 'end'], Manchester: [-10, 4, 'end'], Leeds: [10, -6, 'start'], Newcastle: [10, 4, 'start'],
-  Edinburgh: [10, -6, 'start'], Glasgow: [-10, -6, 'end'], Belfast: [-10, -8, 'end'], Cardiff: [-10, 4, 'end'],
-  Bristol: [-4, 20, 'end'], London: [10, 14, 'start'], Felixstowe: [0, -14, 'middle'], Southampton: [10, 16, 'start'],
+  Roma: [-10, 4, 'end'], Milano: [-10, -8, 'end'], Torino: [-10, 4, 'end'], Verona: [10, -6, 'start'],
+  Genova: [-8, 16, 'end'], Bologna: [10, 4, 'start'], Firenze: [-10, 4, 'end'], Bari: [10, -6, 'start'],
+  'Gioia Tauro': [10, 4, 'start'], Catania: [10, 12, 'start'], Palermo: [-8, -10, 'end'], Cagliari: [-10, 4, 'end'],
 };
+// routes out of the Napoli HQ come first: they carry the animated pulses
 const ROUTES = [
-  ['Leicester', 'London'], ['Leicester', 'Birmingham'], ['Leicester', 'Manchester'], ['Leicester', 'Leeds'],
-  ['Leicester', 'Felixstowe'], ['Leicester', 'Southampton'], ['Leicester', 'Bristol'], ['Bristol', 'Cardiff'],
-  ['Leeds', 'Newcastle'], ['Newcastle', 'Edinburgh'], ['Edinburgh', 'Glasgow'], ['Manchester', 'Glasgow'],
-  ['Glasgow', 'Belfast', 'sea'],
-];
-const SEA_LABELS = [
-  { t: 'NORTH SEA', x: 470, y: 330 }, { t: 'IRISH SEA', x: 228, y: 500 },
-  { t: 'ENGLISH CHANNEL', x: 330, y: 772 }, { t: 'ATLANTIC OCEAN', x: 70, y: 170 },
+  ['Napoli', 'Roma'], ['Napoli', 'Bari'], ['Napoli', 'Gioia Tauro'], ['Napoli', 'Bologna'],
+  ['Napoli', 'Palermo', 'sea'], ['Roma', 'Firenze'], ['Roma', 'Cagliari', 'sea'], ['Bologna', 'Milano'],
+  ['Firenze', 'Bologna'], ['Bologna', 'Verona'], ['Milano', 'Torino'], ['Milano', 'Genova'],
+  ['Gioia Tauro', 'Catania'], ['Catania', 'Palermo'],
 ];
 
 function curve(a, b) {
@@ -299,25 +296,24 @@ function curve(a, b) {
 }
 
 function Network() {
-  const hq = HUBS.Leicester;
-  const inset = SHETLAND_INSET;
+  const hq = HUBS.Napoli;
   return (
     <section className="network" id="network" data-progress="pin">
       <div className="network__sticky">
         <div className="network__side">
           <div className="network__head">
-            <p className="eyebrow">( 05 ) UK network</p>
-            <h2 className="display">Linked across<br /><em>every</em> corner<br />of the UK.</h2>
-            <p className="muted">Headquartered in Leicester, at the heart of the UK’s golden logistics triangle. From here our network reaches England, Scotland, Wales and Northern Ireland, with most of the country inside a four-hour drive.</p>
+            <p className="eyebrow">( 05 ) Italy network</p>
+            <h2 className="display">Linked across<br /><em>every</em> corner<br />of Italy.</h2>
+            <p className="muted">Headquartered in Napoli, on the Tyrrhenian coast and next to one of the Mediterranean’s busiest ports. From here our network reaches the north, the south, Sicily and Sardinia, with road, rail and ferry links into every region.</p>
           </div>
           <div className="network__stats">
-            <div><strong><Counter to={13} /></strong><span>UK hubs & depots</span></div>
-            <div><strong><Counter to={98} suffix="%" /></strong><span>of UK postcodes next-day</span></div>
+            <div><strong><Counter to={13} /></strong><span>Italian hubs & depots</span></div>
+            <div><strong><Counter to={98} suffix="%" /></strong><span>of Italian postcodes in 48 hours</span></div>
             <div><strong><Counter to={99.7} decimals={1} suffix="%" /></strong><span>on-time delivery</span></div>
             <div><strong><Counter to={60} suffix="%" /></strong><span>lower-carbon lanes</span></div>
           </div>
         </div>
-        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of the UK showing the Yott4 headquarters in Leicester and routes to twelve hubs">
+        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of Italy showing the Yott4 headquarters in Napoli and routes to twelve hubs">
           <defs>
             <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#5cff9d" stopOpacity="0.07" />
@@ -332,16 +328,12 @@ function Network() {
           <g className="map__sea">
             {SEA_LABELS.map((l) => <text key={l.t} x={l.x} y={l.y} textAnchor="middle">{l.t}</text>)}
           </g>
-          <path className="map__ireland" d={IE_PATH} />
-          <text className="map__country" x="70" y="590">IRELAND</text>
-          <path className="map__land" d={UK_PATH} />
-          <g className="map__dots">{UK_DOTS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.1" />)}</g>
-
-          <g className="map__inset">
-            <rect x={inset.x} y={inset.y} width={inset.w} height={inset.h} rx="6" />
-            <path className="map__land" d={SHETLAND_PATH} />
-            <text x={inset.x + 8} y={inset.y + inset.h - 8}>SHETLAND</text>
+          <path className="map__neighbours" d={NEIGHBOUR_PATH} />
+          <g className="map__country">
+            {COUNTRY_LABELS.map((l) => <text key={l.t} x={l.x} y={l.y} textAnchor="middle">{l.t}</text>)}
           </g>
+          <path className="map__land" d={IT_PATH} />
+          <g className="map__dots">{IT_DOTS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.1" />)}</g>
 
           <circle cx={hq.x} cy={hq.y} r="70" fill="url(#hq-glow)" className="map__hqglow" />
 
@@ -376,21 +368,21 @@ function Network() {
             <circle className="ring ring--2" r="16" />
             <circle className="halo" r="9" />
             <circle className="core" r="5" />
-            <g transform="translate(14 -44)">
+            <g transform="translate(-152 16)">
               <rect width="128" height="34" rx="9" />
               <text className="hq-kicker" x="12" y="14">HEADQUARTERS</text>
-              <text className="hq-name" x="12" y="27">Leicester · LE7</text>
+              <text className="hq-name" x="12" y="27">Napoli · 80147</text>
             </g>
-            <path className="hq-leader" d="M5 -5 L14 -14" />
+            <path className="hq-leader" d="M-5 5 L-24 18" />
           </g>
 
           <g className="map__furniture">
             <g transform={`translate(24 ${MAP_H - 34})`}>
-              <rect x="0" y="0" width="37" height="4" className="sb-a" />
-              <rect x="37" y="0" width="37" height="4" className="sb-b" />
-              <text x="0" y="18">0</text><text x="74" y="18" textAnchor="end">100 km</text>
+              <rect x="0" y="0" width={KM_100 / 2} height="4" className="sb-a" />
+              <rect x={KM_100 / 2} y="0" width={KM_100 / 2} height="4" className="sb-b" />
+              <text x="0" y="18">0</text><text x={KM_100} y="18" textAnchor="end">100 km</text>
             </g>
-            <g transform={`translate(${MAP_W - 34} ${inset.y + inset.h + 34})`}>
+            <g transform={`translate(${MAP_W - 34} 44)`}>
               <path d="M0 -14 L6 6 L0 2 L-6 6 Z" />
               <text y="22" textAnchor="middle">N</text>
             </g>
@@ -418,7 +410,7 @@ function Games() {
           <h2 className="display">Launch day,<br /><em>everywhere</em> at once.</h2>
           <p className="muted">
             We hold your stock under lock until the second it drops, then land it in stores and homes
-            across all four UK nations at the same moment. Physical, digital and the deluxe box in between.
+            across every Italian region, islands included, at the same moment. Physical, digital and the deluxe box in between.
           </p>
           <div className="platforms">
             {['PlayStation', 'Xbox', 'Nintendo', 'PC / Steam', 'Retail', 'Direct-to-fan'].map((p) => <span key={p}>{p}</span>)}

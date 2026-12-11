@@ -48,7 +48,7 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 };
 
-const money = (p) => (p == null ? '' : `£${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`);
+const money = (p) => (p == null ? '' : `€${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`);
 
 const fmtDate = (ts) =>
   ts ? new Date(ts * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -123,7 +123,7 @@ function CustomerOverview() {
       <div className="pt-stats">
         <Stat label="Active shipments" value="0" note="In transit right now" />
         <Stat label="Orders" value="0" note="Last 90 days" />
-        <Stat label="Invoices due" value="£0" note="Nothing outstanding" />
+        <Stat label="Invoices due" value="€0" note="Nothing outstanding" />
       </div>
       <div className="pt-grid">
         <section className="pt-panel pt-panel--wide">

@@ -226,7 +226,7 @@ export default function LogisticsScene() {
 
       <div className="lg-hud lg-hud--top">
         <span><i className="dot" /> Live</span>
-        <span>Bay 03 · Leicester hub</span>
+        <span>Bay 03 · Napoli hub</span>
       </div>
       <div className="lg-hud lg-hud--bottom">
         <div className="lg-hud__row"><span>Loading GL-4821</span><span>→ London</span></div>

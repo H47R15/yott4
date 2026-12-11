@@ -243,7 +243,7 @@ export default function Login({ shared = false, active = true }) {
           </p>
           <ul className="pt-login__trust">
             <li><i /> Encrypted session</li>
-            <li><i /> UK hosted</li>
+            <li><i /> EU hosted</li>
             <li><i /> Trade accounts</li>
           </ul>
         </section>
