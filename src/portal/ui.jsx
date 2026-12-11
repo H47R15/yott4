@@ -1,4 +1,5 @@
 // Shared building blocks for the portal screens.
+import { useEffect } from 'react';
 export const ICONS = {
   overview: 'M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z',
   shipments: 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
@@ -63,3 +64,72 @@ export function Empty({ icon, title, text, action }) {
   );
 }
 
+
+// Filter bars (.pt-tabs) that don't fit: drag them sideways with a mouse (fingers already swipe), fade the edge
+// that hides more tabs, and keep the chosen tab in view. One listener set for the whole portal.
+export function useScrollableTabs() {
+  useEffect(() => {
+    const mark = (el) => {
+      const max = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('is-more-left', el.scrollLeft > 2);
+      el.classList.toggle('is-more-right', max - el.scrollLeft > 2);
+    };
+    const markAll = () => document.querySelectorAll('.pt-tabs').forEach(mark);
+    let drag = null;
+    let swallow = false; // the click that ends a drag is not a click on the tab under the pointer
+    const eat = (e) => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } };
+    const down = (e) => {
+      const el = e.target.closest?.('.pt-tabs');
+      if (!el || e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth) return;
+      drag = { el, x: e.clientX, left: el.scrollLeft, moved: false };
+    };
+    const move = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      drag.el.classList.add('is-dragging');
+      drag.el.scrollLeft = drag.left - dx;
+    };
+    const up = () => {
+      if (!drag) return;
+      const { el, moved } = drag;
+      drag = null;
+      el.classList.remove('is-dragging');
+      if (moved) { swallow = true; setTimeout(() => { swallow = false; }, 0); }
+    };
+    const clicked = (e) => {
+      const b = e.target.closest?.('.pt-tabs button');
+      if (!b) return;
+      // bring the chosen tab fully clear of the faded edges (40px), not just barely inside the bar
+      const bar = b.parentElement, pad = 48;
+      const br = b.getBoundingClientRect(), r = bar.getBoundingClientRect();
+      const left = br.left - r.left, right = br.right - r.left;
+      if (right > bar.clientWidth - pad) bar.scrollBy({ left: right - bar.clientWidth + pad, behavior: 'smooth' });
+      else if (left < pad) bar.scrollBy({ left: left - pad, behavior: 'smooth' });
+    };
+    const scrolled = (e) => { if (e.target.classList?.contains('pt-tabs')) mark(e.target); };
+    // new filter bars appear as sections change: re-mark after each DOM change, cheaply
+    let raf = 0;
+    const obs = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(markAll); });
+    obs.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('click', eat, true);
+    document.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    document.addEventListener('click', clicked);
+    document.addEventListener('scroll', scrolled, true);
+    window.addEventListener('resize', markAll);
+    markAll();
+    return () => {
+      obs.disconnect(); cancelAnimationFrame(raf);
+      window.removeEventListener('click', eat, true);
+      document.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.removeEventListener('click', clicked);
+      document.removeEventListener('scroll', scrolled, true);
+      window.removeEventListener('resize', markAll);
+    };
+  }, []);
+}

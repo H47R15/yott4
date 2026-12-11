@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LogoMark from '../LogoMark.jsx';
 import { api, docUrl, panelFor } from './api.js';
-import { Empty, Icon, Stat, fmtDate } from './ui.jsx';
+import { Empty, Icon, Stat, fmtDate, useScrollableTabs } from './ui.jsx';
 import Wholesale from './Wholesale.jsx';
 import AdminOrders from './AdminOrders.jsx';
 import { CustomerOverview, Catalogue, CartDrawer, MyOrders, MyInvoices, useCart, usePruneCart, cartUnits } from './Shop.jsx';
@@ -523,6 +523,7 @@ export default function Dashboard({ role }) {
   const [me, setMe] = useState(null);
   const [tab, setTab] = useState('overview');
   const burgerRef = useRef(null);
+  useScrollableTabs();
   const { mobile, isOpen: menuOpen, setOpen: setDrawer, sideRef, scrimRef, gesture } = useDrawer(burgerRef);
   const [unread, setUnread] = useState(0);
   const [pending, setPending] = useState(0);
