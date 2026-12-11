@@ -291,7 +291,8 @@ def render(doc: dict) -> str:
     meta = [("Number", doc["number"]), ("Date", nice_date(doc["issue_date"]))]
     if kind != "proforma" and doc.get("supply_date") and doc["supply_date"] != doc["issue_date"]:
         meta.append(("Date of supply", nice_date(doc["supply_date"])))
-    if doc.get("order_ref"):
+    # A pro forma's number is the order number with PF- in front, so the order row would only repeat it.
+    if doc.get("order_ref") and not (kind == "proforma" and doc["number"] == f"PF-{doc['order_ref']}"):
         meta.append(("Order", doc["order_ref"]))
     if kind == "credit" and doc.get("credits_number"):
         meta.append(("Credits", doc["credits_number"]))
@@ -360,7 +361,7 @@ def render(doc: dict) -> str:
 <div class="bar"><span>Use Print and choose "Save as PDF" to keep a copy.</span><button type="button" data-print>Print or save PDF</button></div>
 <main class="doc">
 <div class="top"><img src="{config.SITE_URL}/email/signature-logo.png" alt="{_e(s['trading_name'] or s['legal_name'])}">
-<div class="title"><h1>{_e(title)}</h1><p>{_e(doc['number'])}</p>{stamp}</div></div>
+<div class="title"><h1>{_e(title)}</h1>{stamp}</div></div>
 <div class="parties"><div><h3>From</h3><p>{_e(seller)}</p></div><div><h3>{'Bill to' if kind != 'credit' else 'Credit to'}</h3><p>{_e(buyer)}</p></div>
 <div><h3>Details</h3><dl>{''.join(f'<dt>{k}</dt><dd>{_e(v)}</dd>' for k, v in meta)}</dl></div></div>
 <table><thead>{head}</thead><tbody>{rows}</tbody></table>

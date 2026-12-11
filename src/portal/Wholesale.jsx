@@ -138,7 +138,7 @@ function ProductForm({ initial, platforms, regions, onSave, onDelete, onCancel }
           <input value={f.wsp} onChange={set('wsp')} inputMode="decimal" placeholder="0.00" /></label>
         <label className="pt-field"><span>SRP € <i>*</i> <small>(customers pay)</small></span>
           <input value={f.srp} onChange={set('srp')} inputMode="decimal" placeholder="0.00" /></label>
-        <label className="pt-field"><span>Quantity</span>
+        <label className="pt-field"><span>Quantity <small>(free to sell{initial?.on_hold > 0 ? `, ${initial.on_hold} more on hold for orders` : ''})</small></span>
           <input value={f.stock} onChange={set('stock')} inputMode="numeric" placeholder="0" /></label>
         <label className="pt-field"><span>Delivery time</span>
           <input value={f.lead_time} onChange={set('lead_time')} maxLength={60} list="pt-leads" placeholder="e.g. 3-5 working days" /></label>
@@ -262,7 +262,10 @@ export default function Wholesale() {
   const platforms = uniq('platform');
   const regions = uniq('region', REGIONS);
   const live = all.filter((p) => p.active).length;
-  const stockValue = all.reduce((sum, p) => sum + (p.cost_pence || 0) * p.stock, 0);
+  // stock is free to sell; on_hold is promised to open orders but still in the warehouse.
+  const stockValue = all.reduce((sum, p) => sum + (p.cost_pence || 0) * (p.stock + (p.on_hold || 0)), 0);
+  const onHold = all.reduce((s, p) => s + (p.on_hold || 0), 0);
+  const sold = all.reduce((s, p) => s + (p.sold || 0), 0);
   const shown = all
     .filter((p) => (view === 'live' ? p.active : view === 'hidden' ? !p.active : view === 'out' ? p.stock <= 0 : true))
     .filter((p) => `${p.name} ${p.sku} ${p.platform} ${p.region}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -283,8 +286,9 @@ export default function Wholesale() {
     <>
       <div className="pt-stats">
         <Stat label="Products" value={items ? all.length : null} note={items ? `${live} visible, ${all.length - live} hidden` : ''} />
-        <Stat label="Units in stock" value={items ? all.reduce((s, p) => s + p.stock, 0).toLocaleString('it-IT', { useGrouping: 'always' }) : null} note={items ? `${all.filter((p) => p.stock <= 0).length} out of stock` : ''} />
-        <Stat label="Stock at WSP" value={items ? money(stockValue) : null} note="Quantity × buying price" />
+        <Stat label="Units in stock" value={items ? all.reduce((s, p) => s + p.stock + (p.on_hold || 0), 0).toLocaleString('it-IT', { useGrouping: 'always' }) : null}
+          note={items ? `${onHold.toLocaleString('it-IT', { useGrouping: 'always' })} on hold for orders · ${sold.toLocaleString('it-IT', { useGrouping: 'always' })} sold` : ''} />
+        <Stat label="Stock at WSP" value={items ? money(stockValue) : null} note="Units in stock × buying price" />
       </div>
 
       {(edit === 'new' || editing) && (
@@ -344,7 +348,10 @@ export default function Wholesale() {
                 <span className="pt-staffcell">{p.cost_pence == null ? 'Not set' : money(p.cost_pence)}</span>
                 <span className="pt-td-main">{money(p.price_pence)}</span>
                 <span className={margin(p) != null && margin(p) < 0 ? 'pt-neg' : ''}>{margin(p) == null ? '' : <>{money(margin(p))}<small>{pct(p)}%</small></>}</span>
-                <span className={p.stock <= 0 ? 'pt-warn' : ''}>{p.stock > 0 ? p.stock.toLocaleString('it-IT', { useGrouping: 'always' }) : 'Out'}</span>
+                <span className={p.stock <= 0 ? 'pt-warn' : ''} title={`${p.stock} free to sell, ${p.on_hold || 0} on hold for open orders, ${p.sold || 0} sold`}>
+                  {p.stock > 0 ? p.stock.toLocaleString('it-IT', { useGrouping: 'always' }) : 'Out'}
+                  {(p.on_hold > 0 || p.sold > 0) && <small>{[p.on_hold > 0 && `${p.on_hold.toLocaleString('it-IT', { useGrouping: 'always' })} on hold`, p.sold > 0 && `${p.sold.toLocaleString('it-IT', { useGrouping: 'always' })} sold`].filter(Boolean).join(' · ')}</small>}
+                </span>
                 <span title={p.lead_time}>{p.lead_time || 'Not set'}</span>
                 <span><i className={`pt-role pt-role--${p.active ? 'approved' : 'new'}`}>{p.active ? 'Visible' : 'Hidden'}</i></span>
                 <span className="pt-rowbtns">

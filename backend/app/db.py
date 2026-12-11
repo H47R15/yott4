@@ -361,6 +361,15 @@ MIGRATIONS = [
     CREATE TRIGGER agreement_pdfs_no_delete BEFORE DELETE ON agreement_pdfs
         BEGIN SELECT RAISE(ABORT, 'Signed PDFs cannot be deleted'); END;
     """,
+    # 16: stock moves with orders. products.stock is what's free to sell; on_hold is promised to open orders;
+    # sold counts delivered units. order_items.held is how many of a line's units came out of stock.
+    # orders.stock_state is where the order's units sit now ('' = not counted yet, filled in by migrate()).
+    """
+    ALTER TABLE products ADD COLUMN on_hold INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE products ADD COLUMN sold INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE order_items ADD COLUMN held INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE orders ADD COLUMN stock_state TEXT NOT NULL DEFAULT '';
+    """,
 ]
 
 # No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.
@@ -396,6 +405,41 @@ def agreement_ref(conn: sqlite3.Connection, agreement_id: int) -> str:
     raise RuntimeError("Could not create a unique agreement reference")
 
 
+# Where an order's units sit for each order status.
+STOCK_STATE = {"pending": "hold", "confirmed": "hold", "shipped": "hold", "delivered": "sold", "cancelled": "none"}
+
+
+def move_order_stock(conn: sqlite3.Connection, order_id: int, status: str) -> None:
+    """Move the order's units to match its status: open orders hold stock, delivered ones count as sold,
+    cancelled ones give their held units back. Lines can be pre-orders for more than we have:
+    only what was free at the time is held, and the rest is sold on delivery without touching stock."""
+    old = conn.execute("SELECT stock_state FROM orders WHERE id = ?", (order_id,)).fetchone()[0] or "none"
+    new = STOCK_STATE[status]
+    if old != new:
+        for item_id, product_id, qty, held in conn.execute(
+                "SELECT id, product_id, qty, held FROM order_items WHERE order_id = ?", (order_id,)).fetchall():
+            stock_d = hold_d = sold_d = 0
+            if old == "hold":
+                hold_d -= held
+            elif old == "sold":
+                sold_d -= qty
+            if old == "none":
+                row = conn.execute("SELECT stock FROM products WHERE id = ?", (product_id,)).fetchone()
+                held = min(qty, max(row[0], 0)) if row else 0
+                stock_d -= held
+            elif new == "none":
+                stock_d += held
+                held = 0
+            if new == "hold":
+                hold_d += held
+            elif new == "sold":
+                sold_d += qty
+            conn.execute("UPDATE products SET stock = stock + ?, on_hold = MAX(on_hold + ?, 0), sold = MAX(sold + ?, 0) WHERE id = ?",
+                         (stock_d, hold_d, sold_d, product_id))
+            conn.execute("UPDATE order_items SET held = ? WHERE id = ?", (held, item_id))
+    conn.execute("UPDATE orders SET stock_state = ? WHERE id = ?", (new, order_id))
+
+
 def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(config.DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
@@ -425,6 +469,9 @@ def migrate() -> None:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         for number, sql in enumerate(MIGRATIONS[version:], start=version + 1):
             conn.executescript(f"BEGIN; {sql} PRAGMA user_version = {number}; COMMIT;")
+        # Orders placed before stock tracking existed are counted now, once each.
+        for (order_id, status) in conn.execute("SELECT id, status FROM orders WHERE stock_state = '' ORDER BY id").fetchall():
+            move_order_stock(conn, order_id, status)
         # Agreements signed before references existed get one now.
         for (agreement_id,) in conn.execute(
                 "SELECT id FROM agreements WHERE id NOT IN (SELECT agreement_id FROM agreement_refs)").fetchall():

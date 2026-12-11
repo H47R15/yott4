@@ -997,7 +997,7 @@ def _insert(conn, d: dict, now: int) -> int:
 @app.get("/api/admin/products")
 def admin_products(_: dict = Depends(require_admin)):
     with db.session() as conn:
-        rows = conn.execute(f"SELECT id, {', '.join(PRODUCT_FIELDS)}, updated_at FROM products ORDER BY platform, name").fetchall()
+        rows = conn.execute(f"SELECT id, {', '.join(PRODUCT_FIELDS)}, on_hold, sold, updated_at FROM products ORDER BY platform, name").fetchall()
     return [dict(r) | {"active": bool(r["active"])} for r in rows]
 
 
@@ -1135,6 +1135,7 @@ def place_order(body: OrderIn, user: dict = Depends(require_approved)):
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (order_id, i, p["sku"], p["name"], p["platform"], p["region"], p["lead_time"], p["price_pence"], p["cost_pence"], q),
             )
+        db.move_order_stock(conn, order_id, "pending")
         order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=False)[0]
     log.info("order %s placed by %s (%s lines, %s pence)", order_ref(order_id), user["email"], len(qty), total)
     mail.notify_new_order(order, user["email"])
@@ -1175,6 +1176,7 @@ def update_order(order_id: int, body: OrderUpdateIn, admin: dict = Depends(requi
             raise HTTPException(404, "Order not found")
         conn.execute("UPDATE orders SET status = ?, staff_note = ?, updated_at = ?, updated_by = ? WHERE id = ?",
                      (body.status, body.staff_note.strip(), int(time.time()), admin["email"], order_id))
+        db.move_order_stock(conn, order_id, body.status)
         order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=True)[0]
     if body.status != row["status"] and body.status in ("confirmed", "shipped", "delivered", "cancelled"):
         mail.order_status(order)
