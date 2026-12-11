@@ -4,7 +4,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -73,7 +72,9 @@ const GEAR_MODELS = [
 ];
 
 // Textures ship as separate files beside each .gltf (not embedded), because the site's security policy blocks the
-// blob: URLs three.js uses for embedded images. Simplified meshes ship without normals; rebuild them here, keeping
+// blob: URLs three.js uses for embedded images. Geometry is quantized rather than meshopt-compressed for the same
+// reason: the meshopt decoder needs WebAssembly, which the policy does not allow.
+// Simplified meshes ship without normals; rebuild them here, keeping
 // edges sharper than 40 degrees crisp.
 function prepare(object) {
   object.traverse((o) => {
@@ -126,7 +127,7 @@ export default function GearScene({ onReady }) {
     const rig = new THREE.Group();
     scene.add(rig);
     const items = [];
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const loader = new GLTFLoader();
     let alive = true;
     Promise.allSettled(GEAR_MODELS.map((m) => loader.loadAsync(m.url).then((g) => {
       if (!alive) return;
