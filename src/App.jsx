@@ -58,7 +58,7 @@ function Marquee({ items, reverse, className = '' }) {
   const row = [...half, ...half];
   return (
     <div className={`marquee ${reverse ? 'is-reverse' : ''} ${className}`} aria-hidden="true">
-      <div className="marquee__track" style={{ animationDuration: `${30 * REPEAT}s` }}>
+      <div className="marquee__track" style={{ animationDuration: `${18 * REPEAT}s` }}>
         {row.map((t, i) => (<span key={i}>{t}<i>✦</i></span>))}
       </div>
     </div>

@@ -452,7 +452,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 }
 .marquee__track { display: flex; width: max-content; animation: marquee 30s linear infinite; }
 .marquee.is-reverse .marquee__track { animation-direction: reverse; }
-.marquee span { display: inline-flex; align-items: center; gap: 0.5em; padding-right: 0.5em; font-size: clamp(40px, 7vw, 110px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
+.marquee span { display: inline-flex; align-items: center; gap: 0.5em; padding-right: 0.5em; font-size: clamp(28px, 3.6vw, 58px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
 .marquee i { font-style: normal; color: var(--blue); font-size: 0.4em; }
 .marquee--outline span { color: transparent; -webkit-text-stroke: 1px rgba(10,14,22,0.35); }
 .marquee--brands {
