@@ -567,6 +567,8 @@ export default function Dashboard({ role }) {
   // Customer cart: shared by the sidebar button, the catalogue and the cart panel.
   const [cart, setCart] = useCart(role === 'customer' ? me?.email : null);
   const [cartOpen, setCartOpen] = useState(false);
+  // phones: stats cards above a list fold away behind a button in the header; the choice carries between pages
+  const [figures, setFigures] = useState(false);
   const [toast, setToast] = useState(null);
   const [announce, setAnnounce] = useState('');
   const [before, setBefore] = useState({});
@@ -624,6 +626,8 @@ export default function Dashboard({ role }) {
 
   const items = NAV[role];
   const current = items.find(([k]) => k === tab) || items[0];
+  // pages with stats cards above a list (not the overviews, where the figures are the content)
+  const foldsStats = tab === 'invoices' || (tab === 'wholesale' && role === 'admin');
   const firstName = (me.name || me.email.split('@')[0]).split(/[ .]/)[0];
 
   return (
@@ -676,8 +680,12 @@ export default function Dashboard({ role }) {
             <h1>{current[1]}</h1>
           </div>
           <span className={`pt-role pt-role--${role === 'admin' ? 'admin' : 'approved'}`}>{role === 'admin' ? 'Staff' : 'Trade account'}</span>
+          {foldsStats && (
+            <button type="button" className={`pt-statsbtn${figures ? ' is-on' : ''}`} onClick={() => setFigures((f) => !f)} aria-pressed={figures}
+              aria-label={figures ? 'Hide the figures' : 'Show the figures'} title={figures ? 'Hide the figures' : 'Show the figures'}><Icon name="stats" /></button>
+          )}
         </header>
-        <div className="pt-content" key={tab}>
+        <div className={`pt-content${foldsStats ? ' has-fold' : ''}${foldsStats && figures ? ' show-stats' : ''}`} key={tab}>
           {tab === 'overview' ? (role === 'admin' ? <AdminOverview /> : <CustomerOverview go={go} />)
             : tab === 'customers' ? <Applications />
             : tab === 'messages' ? <Messages onCount={refreshCount} />
