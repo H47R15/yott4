@@ -38,6 +38,8 @@ const SignaturePad = forwardRef(function SignaturePad({ onChange, rotated = fals
   const strokes = useRef([]);
   const drawing = useRef(null);
   const size = useRef({ w: 0, h: 0, dpr: 1 });
+  const off = useRef(disabled);
+  useEffect(() => { off.current = disabled; }, [disabled]);
 
   const redraw = () => {
     const { w, h, dpr } = size.current;
@@ -66,7 +68,12 @@ const SignaturePad = forwardRef(function SignaturePad({ onChange, rotated = fals
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    return () => ro.disconnect();
+    // touch-action: none (in the CSS) keeps the page still while drawing; older iOS Safari also needs the
+    // touch events themselves cancelled, which React can't do (its touch listeners are passive).
+    const hold = (e) => { if (!off.current && e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchstart', hold, { passive: false });
+    el.addEventListener('touchmove', hold, { passive: false });
+    return () => { ro.disconnect(); el.removeEventListener('touchstart', hold); el.removeEventListener('touchmove', hold); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const point = (e) => {
@@ -79,6 +86,9 @@ const SignaturePad = forwardRef(function SignaturePad({ onChange, rotated = fals
   const down = (e) => {
     if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
+    // Starting to sign closes the on-screen keyboard, so the whole pad is in view.
+    const active = document.activeElement;
+    if (active && active !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) active.blur();
     try { canvas.current.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
     drawing.current = e.pointerId;
     strokes.current = [...strokes.current, [point(e)]];

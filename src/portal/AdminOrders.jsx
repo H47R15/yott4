@@ -82,14 +82,14 @@ export default function AdminOrders({ onCount }) {
                     <strong>{o.ref} · {o.company || o.email}</strong>
                     <span>{[`${o.items.length} product${o.items.length === 1 ? '' : 's'}`, `${o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('en-GB')} units`, o.contact].filter(Boolean).join(' · ')}</span>
                   </div>
-                  <span className="pt-app-row__meta">{money(o.total_pence)}<br />{fmtDate(o.created_at)}</span>
+                  <span className="pt-app-row__meta"><span>{money(o.total_pence)}</span><span>{fmtDate(o.created_at)}</span></span>
                   <OrderStatus status={o.status} />
                 </button>
                 {open === o.id && (
                   <div className="pt-app-row__body">
                     <dl className="pt-summary pt-summary--3">
                       <div><dt>Customer</dt><dd>{o.company || 'No company'}<br />{o.contact}</dd></div>
-                      <div><dt>Email</dt><dd><a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your Yott4 order ${o.ref}`)}`}>{o.email}</a></dd></div>
+                      <div><dt>Email</dt><dd><a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your Yotta order ${o.ref}`)}`}>{o.email}</a></dd></div>
                       <div><dt>Phone</dt><dd>{o.phone ? <a href={`tel:${o.phone}`}>{o.phone}</a> : 'Not given'}</dd></div>
                       <div><dt>Order total (SRP)</dt><dd>{money(o.total_pence)}</dd></div>
                       <div><dt>Cost at WSP</dt><dd>{c == null ? 'WSP missing on some lines' : money(c)}</dd></div>

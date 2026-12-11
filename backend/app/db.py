@@ -3,6 +3,7 @@
 Schema changes are numbered migrations tracked with PRAGMA user_version,
 so the server upgrades its own database on start.
 """
+import secrets
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -227,7 +228,7 @@ MIGRATIONS = [
     CREATE TRIGGER agreements_locked BEFORE UPDATE ON agreements
         BEGIN SELECT RAISE(ABORT, 'Signed agreements cannot be changed'); END;
     """,
-    # 8: what the company register (EU VIES for Yott4) said about the company when it applied
+    # 8: what the company register (EU VIES for Yotta) said about the company when it applied
     """
     ALTER TABLE applications ADD COLUMN register_json TEXT NOT NULL DEFAULT '';
     """,
@@ -321,7 +322,78 @@ MIGRATIONS = [
     ALTER TABLE sign_links ADD COLUMN terms_version TEXT NOT NULL DEFAULT '';
     ALTER TABLE sign_links ADD COLUMN terms_sha256 TEXT NOT NULL DEFAULT '';
     """,
+    # 14: random agreement references (Y4-TA-XXXXXXX), so customers can't count our agreements.
+    # Kept apart from agreements because signed agreements can't be updated.
+    """
+    CREATE TABLE agreement_refs (
+        agreement_id INTEGER PRIMARY KEY REFERENCES agreements(id),
+        ref          TEXT NOT NULL UNIQUE
+    );
+    CREATE TRIGGER agreement_refs_locked BEFORE UPDATE ON agreement_refs
+        BEGIN SELECT RAISE(ABORT, 'Agreement references cannot be changed'); END;
+    CREATE TRIGGER agreement_refs_no_delete BEFORE DELETE ON agreement_refs
+        BEGIN SELECT RAISE(ABORT, 'Agreement references cannot be deleted'); END;
+    """,
+    # 15: what the signed PDF was built from, frozen at signing: our company settings and the customer's details
+    # (VAT, SDI/PEC, address, the approval time shown as Issued), plus the PDF exactly as emailed. Later edits to
+    # the application or to Settings must not change a contract that is already signed. Kept apart from
+    # agreements (locked); written once, never changed.
+    """
+    CREATE TABLE agreement_snapshots (
+        agreement_id  INTEGER PRIMARY KEY REFERENCES agreements(id),
+        seller_json   TEXT NOT NULL,
+        customer_json TEXT NOT NULL,
+        via_note      TEXT NOT NULL DEFAULT '',
+        created_at    INTEGER NOT NULL
+    );
+    CREATE TRIGGER agreement_snapshots_locked BEFORE UPDATE ON agreement_snapshots
+        BEGIN SELECT RAISE(ABORT, 'Agreement snapshots cannot be changed'); END;
+    CREATE TRIGGER agreement_snapshots_no_delete BEFORE DELETE ON agreement_snapshots
+        BEGIN SELECT RAISE(ABORT, 'Agreement snapshots cannot be deleted'); END;
+    CREATE TABLE agreement_pdfs (
+        agreement_id INTEGER PRIMARY KEY REFERENCES agreements(id),
+        pdf          BLOB NOT NULL,
+        sha256       TEXT NOT NULL,
+        created_at   INTEGER NOT NULL
+    );
+    CREATE TRIGGER agreement_pdfs_locked BEFORE UPDATE ON agreement_pdfs
+        BEGIN SELECT RAISE(ABORT, 'Signed PDFs cannot be changed'); END;
+    CREATE TRIGGER agreement_pdfs_no_delete BEFORE DELETE ON agreement_pdfs
+        BEGIN SELECT RAISE(ABORT, 'Signed PDFs cannot be deleted'); END;
+    """,
 ]
+
+# No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.
+REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+REF_PREFIX = "Y4-TA-"
+
+
+def new_agreement_ref(conn: sqlite3.Connection) -> str:
+    """A reference no agreement uses yet. Save it with save_agreement_ref; the UNIQUE index is the final guard."""
+    for _ in range(25):
+        ref = REF_PREFIX + "".join(secrets.choice(REF_ALPHABET) for _ in range(7))
+        if not conn.execute("SELECT 1 FROM agreement_refs WHERE ref = ?", (ref,)).fetchone():
+            return ref
+    raise RuntimeError("Could not create a unique agreement reference")
+
+
+def save_agreement_ref(conn: sqlite3.Connection, agreement_id: int, ref: str) -> None:
+    conn.execute("INSERT INTO agreement_refs (agreement_id, ref) VALUES (?, ?)", (agreement_id, ref))
+
+
+def agreement_ref(conn: sqlite3.Connection, agreement_id: int) -> str:
+    """The agreement's public reference, created the first time it's asked for. Unique and never changes."""
+    for _ in range(25):
+        row = conn.execute("SELECT ref FROM agreement_refs WHERE agreement_id = ?", (agreement_id,)).fetchone()
+        if row:
+            return row[0]
+        ref = new_agreement_ref(conn)
+        try:
+            conn.execute("INSERT INTO agreement_refs (agreement_id, ref) VALUES (?, ?)", (agreement_id, ref))
+            return ref
+        except sqlite3.IntegrityError:
+            continue  # that code is taken (or another request just made one for this agreement): look again
+    raise RuntimeError("Could not create a unique agreement reference")
 
 
 def connect() -> sqlite3.Connection:
@@ -353,6 +425,11 @@ def migrate() -> None:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         for number, sql in enumerate(MIGRATIONS[version:], start=version + 1):
             conn.executescript(f"BEGIN; {sql} PRAGMA user_version = {number}; COMMIT;")
+        # Agreements signed before references existed get one now.
+        for (agreement_id,) in conn.execute(
+                "SELECT id FROM agreements WHERE id NOT IN (SELECT agreement_id FROM agreement_refs)").fetchall():
+            agreement_ref(conn, agreement_id)
+        conn.commit()
     finally:
         conn.close()
 

@@ -10,6 +10,7 @@ a second, separate checkbox when signing, recorded with its own timestamp in the
 """
 import hashlib
 import html
+import re
 import time
 
 from . import billing, config
@@ -267,8 +268,33 @@ def signature_svg(strokes: list[list[tuple[float, float]]]) -> str:
             f'stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
+def strokes_from_svg(svg: str) -> list[list[tuple[float, float]]]:
+    """The pen strokes back from a stored signature_svg (for redrawing a signed agreement in a PDF).
+    signature_svg keeps every point: the M point, each Q control point and the final L point."""
+    m = re.search(r'<path d="([^"]*)"', svg or "")
+    out = []
+    for part in re.findall(r"M[^M]*", m.group(1) if m else ""):
+        nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", part)]
+        if "l" in part:  # a single dot: "M x y l0.1 0"
+            out.append([(nums[0], nums[1])])
+            continue
+        pts = [(nums[0], nums[1])]
+        qs = re.findall(r"Q([^QL]*)", part)
+        for q in qs:
+            a = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", q)]
+            pts.append((a[0], a[1]))
+        last = re.search(r"L([^QLM]*)", part)
+        if last:
+            a = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", last.group(1))]
+            pts.append((a[0], a[1]))
+        out.append(pts)
+    if not out:
+        raise ValueError("No signature drawn in this agreement")
+    return out
+
+
 def render_signed(s: dict, sig: dict) -> str:
-    """The signed copy, stored as-is. sig: company, name, title, email, signed_at, ip, user_agent, sha256,
+    """The signed copy, stored as-is. sig: company, name, title, email, signed_at, ip, user_agent, sha256, ref,
     specific_approval_at (when the separate art. 1341/1342 box was approved), and optionally svg (the drawn
     signature, from signature_svg) and via_note (where it was drawn)."""
     fmt = "%-d %B %Y at %H:%M:%S UTC"
@@ -298,7 +324,7 @@ specifically approved clauses {_e(clauses)}, on {_e(approved_when)}.</p>""" if a
 {f'<div class="drawn">{sig["svg"]}</div>' if sig.get("svg") else ""}
 <p class="name">{_e(sig['name'])}</p>
 {approval}
-<dl><dt>Name</dt><dd>{_e(sig['name'])}</dd><dt>Position</dt><dd>{_e(sig['title'])}</dd>
+<dl>{f"<dt>Agreement</dt><dd>{_e(sig['ref'])}</dd>" if sig.get("ref") else ""}<dt>Name</dt><dd>{_e(sig['name'])}</dd><dt>Position</dt><dd>{_e(sig['title'])}</dd>
 <dt>Signed in as</dt><dd>{_e(sig['email'])}</dd><dt>Date and time</dt><dd>{_e(when)}</dd>
 {f"<dt>Specific approval (art. 1341, 1342 c.c.)</dt><dd>{_e(approved_when)}</dd>" if approved_at else ""}
 <dt>IP address</dt><dd>{_e(sig['ip'])}</dd><dt>Browser</dt><dd>{_e(sig['user_agent'])}</dd>

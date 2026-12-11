@@ -21,17 +21,20 @@ export default function PhoneSign({ token }) {
   const pad = useRef(null);
 
   useEffect(() => {
-    document.title = 'Sign · Yott4 client portal';
+    document.title = 'Sign · Yotta client portal';
     const root = document.documentElement;
     root.classList.add('ps-lock');
     const mq = window.matchMedia('(orientation: portrait)');
     const fit = () => { setPortrait(mq.matches); setBox({ w: window.innerWidth, h: window.innerHeight }); };
     mq.addEventListener('change', fit);
     window.addEventListener('resize', fit);
+    // iOS Safari changes the visible height as its toolbars show and hide, without always firing resize.
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', fit);
     api.signPage(token)
       .then((d) => { setInfo(d); setState('ready'); })
       .catch((err) => { setError(err.message); setState('gone'); });
-    return () => { root.classList.remove('ps-lock'); mq.removeEventListener('change', fit); window.removeEventListener('resize', fit); };
+    return () => { root.classList.remove('ps-lock'); mq.removeEventListener('change', fit); window.removeEventListener('resize', fit); vv?.removeEventListener('resize', fit); };
   }, [token]);
 
   async function confirm() {

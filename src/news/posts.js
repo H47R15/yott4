@@ -26,7 +26,7 @@ export const POSTS = [
     tags: ['Gaming', 'Future', 'News'],
     body: [
       { p: 'Ordina console, accessori o giochi per PS con noi ora!' },
-      { p: 'Yott4 ha una vasta gamma di giochi per le console PlayStation.' },
+      { p: 'Yotta ha una vasta gamma di giochi per le console PlayStation.' },
       { cta: 'Per ricevere la lista ordini, contattaci!' },
     ],
   },
@@ -52,7 +52,7 @@ export const POSTS = [
         'Sea of Thieves arriverà in versione PC e Xbox One nel 2018;',
         'Infine Tunic, una simpatica e adorabile volpe, sarà la protagonista del gioco presentato durante la conferenza Microsoft e ci accompagnerà nel 2018.',
       ] },
-      { p: 'Si prospetta un anno pieno di novità e noi di Yott4 vi terremo aggiornati!' },
+      { p: 'Si prospetta un anno pieno di novità e noi di Yotta vi terremo aggiornati!' },
       { p: 'Riferimenti: actugaming.net, polygon.com, e3expo.com, vg247.com.', small: true },
     ],
   },

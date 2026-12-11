@@ -21,14 +21,14 @@
     "line2Em": "giochi",
     "line2Rest": " che",
     "line3": "ami",
-    "lede": "Yott4 fornisce videogiochi all'ingrosso a negozi e rivenditori online. Teniamo noi lo stock, tu ordini ciò che ti serve e noi lo spediamo in fretta, su richiesta.",
+    "lede": "Yotta fornisce videogiochi all'ingrosso a negozi e rivenditori online. Teniamo noi lo stock, tu ordini ciò che ti serve e noi lo spediamo in fretta, su richiesta.",
     "ctaPrimary": "Inizia a ordinare",
     "ctaSecondary": "I nostri servizi",
     "scroll": "Scorri"
   },
   "notFound": {
-    "docTitle": "Pagina non trovata · Yott4",
-    "home": "Home Yott4",
+    "docTitle": "Pagina non trovata · Yotta",
+    "home": "Home Yotta",
     "portal": "Area clienti",
     "eyebrow": "Errore 404",
     "eyebrowDoc": "Non su questo account",
@@ -63,8 +63,8 @@
     }
   },
   "login": {
-    "docTitle": "Accedi · Yott4",
-    "home": "Home Yott4",
+    "docTitle": "Accedi · Yotta",
+    "home": "Home Yotta",
     "back": "← Torna al sito",
     "eyebrow": "Area clienti",
     "title1": "Felice di",
@@ -76,7 +76,7 @@
       "trade": "Account professionali"
     },
     "signIn": "Accedi",
-    "sub": "Benvenuto nell'area clienti Yott4.",
+    "sub": "Benvenuto nell'area clienti Yotta.",
     "google": "Accedi con Google",
     "googleOff": "L'accesso con Google è temporaneamente disattivato. Per ora usa la tua email.",
     "or": "oppure usa la tua email",
@@ -98,18 +98,22 @@
     "devNeedsEmail": "Modalità sviluppo: inserisci prima un'email, poi premi il pulsante Google",
     "doneTitle": "Accesso eseguito",
     "doneSub": "Apertura della dashboard…",
-    "help": "Serve aiuto?"
+    "help": "Serve aiuto?",
+    "sending": "Invio in corso…",
+    "verifying": "Verifica in corso…",
+    "resent": "Ti abbiamo inviato un nuovo codice.",
+    "legal": "© {{year}} Yotta · P.IVA IT11210021215 · Tutti i diritti riservati."
   },
   "footer": {
-    "x": "Yott4 su X",
-    "facebook": "Yott4 su Facebook",
+    "x": "Yotta su X",
+    "facebook": "Yotta su Facebook",
     "eyebrow": "Videogiochi all'ingrosso · Napoli, Italia",
     "title1": "Dicci cosa vendi.",
     "title2": "Ti mandiamo i",
     "country": "Italia",
     "titleEm": "prezzi",
     "apply": "Richiedi un account",
-    "home": "Home Yott4",
+    "home": "Home Yotta",
     "about": "Grossista B2B di videogiochi. Merce a magazzino, spedita su richiesta a negozi e rivenditori online.",
     "company": "Sito",
     "contact": "Contatti",
@@ -120,14 +124,14 @@
   },
   "news": {
     "home": "Home",
-    "eyebrow": "Novità Yott4",
+    "eyebrow": "Novità Yotta",
     "lede": "Aggiornamenti, nuovi arrivi e cosa succede nel mondo dei videogiochi.",
     "back": "Tutte le news",
     "more": "Altre news",
     "notFound": "Articolo non trovato",
     "all": "Tutte le news",
     "teaserTitle": "Le ultime da",
-    "teaserEm": "Yott4."
+    "teaserEm": "Yotta."
   },
   "games": {
     "eyebrow": "Nuove uscite",

@@ -1,4 +1,4 @@
-"""Yott4 API (FastAPI + SQLite).
+"""Yotta API (FastAPI + SQLite).
 
 Who gets in where is decided here, never in the browser:
   staff    = Google account verified by Google as @STAFF_DOMAIN       -> role "admin"
@@ -42,7 +42,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Yott4 API",
+    title="Yotta API",
     lifespan=lifespan,
     docs_url="/api/docs" if config.DEV_AUTH else None,
     redoc_url=None,
@@ -542,8 +542,9 @@ def list_applications(status: str = "pending", _: dict = Depends(require_admin))
             d["documents"] = _docs(conn, d["user_id"])
             d["missing"] = kyc.missing(d["business_form"], bool(d["vat_number"]), {x["kind"] for x in d["documents"]}) \
                 if d["business_form"] in kyc.FORMS else []
-            sig = conn.execute("SELECT id, terms_version, signer_name, signer_title, signed_at FROM agreements WHERE user_id = ? "
-                               "ORDER BY signed_at DESC LIMIT 1", (d["user_id"],)).fetchone()
+            sig = conn.execute("SELECT r.ref AS id, a.terms_version, a.signer_name, a.signer_title, a.signed_at FROM agreements a "
+                               "JOIN agreement_refs r ON r.agreement_id = a.id WHERE a.user_id = ? "
+                               "ORDER BY a.signed_at DESC LIMIT 1", (d["user_id"],)).fetchone()
             d["agreement"] = dict(sig) if sig else None
             d["form_label"] = kyc.FORMS.get(d["business_form"], {}).get("label", "Not given (older application)")
             d["register"] = json.loads(d.pop("register_json") or "null")
@@ -690,7 +691,8 @@ def get_terms(user: dict = Depends(_approved_customer)):
         app_row = conn.execute("SELECT company_name, contact_name, job_title FROM applications WHERE user_id = ?",
                                (user["id"],)).fetchone()
         signed = [dict(r) for r in conn.execute(
-            "SELECT id, terms_version, signer_name, signed_at FROM agreements WHERE user_id = ? ORDER BY signed_at DESC", (user["id"],))]
+            "SELECT r.ref AS id, a.terms_version, a.signer_name, a.signed_at FROM agreements a "
+            "JOIN agreement_refs r ON r.agreement_id = a.id WHERE a.user_id = ? ORDER BY a.signed_at DESC", (user["id"],))]
     return {**terms.as_json(s), "company": app_row["company_name"] if app_row else "",
             "name": app_row["contact_name"] if app_row else user["name"], "title": app_row["job_title"] if app_row else "",
             "signed": user["terms_version"] == terms.VERSION, "agreements": signed}
@@ -704,28 +706,43 @@ def _record_agreement(conn, user_id: int, email: str, name: str, title: str, str
     """Store the signed copy (immutable) and unlock the portal. Returns (agreement id, company, sig, settings)."""
     now = int(time.time())
     s = billing.load_settings(conn)
-    app_row = conn.execute("SELECT company_name FROM applications WHERE user_id = ?", (user_id,)).fetchone()
+    app_row = conn.execute("SELECT company_name, company_number, address, city, postcode, country, vat_number, sdi_code, "
+                           "reviewed_at FROM applications WHERE user_id = ?", (user_id,)).fetchone()
     company = app_row["company_name"] if app_row else email
     sig = {"company": company, "name": name.strip(), "title": title.strip(), "email": email, "signed_at": now,
            "ip": ip, "user_agent": user_agent[:300], "sha256": terms.fingerprint(s),
-           "specific_approval_at": specific_approval_at, "svg": terms.signature_svg(strokes), "via_note": via_note}
+           "specific_approval_at": specific_approval_at, "svg": terms.signature_svg(strokes), "via_note": via_note,
+           "customer": contract_pdf.customer(app_row), "ref": db.new_agreement_ref(conn)}
     cur = conn.execute(
         """INSERT INTO agreements (user_id, terms_version, terms_sha256, document_html, company_name, signer_name, signer_title,
            signer_email, signed_at, ip, user_agent, signature_svg, signature_via, specific_approval_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (user_id, terms.VERSION, sig["sha256"], terms.render_signed(s, sig), company, sig["name"], sig["title"], email,
          now, ip, sig["user_agent"], sig["svg"], via, specific_approval_at))
+    db.save_agreement_ref(conn, cur.lastrowid, sig["ref"])
+    # What the PDF is built from, frozen now: a later review (which moves reviewed_at), an edited application or
+    # new Settings must not change the parties block of a contract already signed.
+    conn.execute("INSERT INTO agreement_snapshots (agreement_id, seller_json, customer_json, via_note, created_at) "
+                 "VALUES (?, ?, ?, ?, ?)", (cur.lastrowid, json.dumps(s), json.dumps(sig["customer"]), via_note, now))
     conn.execute("UPDATE users SET terms_version = ? WHERE id = ?", (terms.VERSION, user_id))
     return cur.lastrowid, company, sig, s
 
 
-def _contract_pdf(settings: dict, sig: dict, strokes) -> bytes | None:
-    """The PDF for the email. If it can't be made, the email still goes, with the link to the signed copy."""
+def _contract_pdf(agreement_id: int, settings: dict, sig: dict, strokes) -> bytes | None:
+    """The PDF for the email, kept exactly as sent so it can be re-sent without rebuilding. If it can't be made,
+    the email still goes, with the link to the signed copy."""
     try:
-        return contract_pdf.build(settings, sig, strokes)
+        pdf = contract_pdf.build(settings, sig, strokes, sig["ref"], sig.get("customer"))
     except Exception:
         log.exception("signed contract PDF failed")
         return None
+    try:
+        with db.session() as conn:
+            conn.execute("INSERT INTO agreement_pdfs (agreement_id, pdf, sha256, created_at) VALUES (?, ?, ?, ?)",
+                         (agreement_id, pdf, hashlib.sha256(pdf).hexdigest(), int(time.time())))
+    except Exception:
+        log.exception("could not store the signed contract PDF for agreement %s", agreement_id)
+    return pdf
 
 
 SIGN_LINK_TTL = 15 * 60
@@ -811,7 +828,7 @@ def phone_link_status(link_id: int, user: dict = Depends(_approved_customer)):
     if not row:
         raise HTTPException(404, "Link not found")
     if row["agreement_id"]:
-        return {"status": "complete", "agreement": row["agreement_id"], "redirect": "/account"}
+        return {"status": "complete", "redirect": "/account"}
     if row["used_at"] or row["expires_at"] < time.time():
         return {"status": "expired"}
     return {"status": "waiting", "expires_at": row["expires_at"]}
@@ -873,7 +890,7 @@ def phone_sign(token: str, body: PhoneSignature, request: Request):
             f"Phone (scanned from the terms page opened on IP {link['desktop_ip']}, {link['desktop_user_agent']})", now)
         conn.execute("UPDATE sign_links SET agreement_id = ? WHERE id = ?", (agreement_id, link["id"]))
     log.info("terms %s signed on phone by user %s", terms.VERSION, link["user_id"])
-    mail.terms_signed(link["email"], company, link["signer_name"], agreement_id, _contract_pdf(settings, sig, strokes))
+    mail.terms_signed(link["email"], company, link["signer_name"], sig["ref"], _contract_pdf(agreement_id, settings, sig, strokes))
     return {"ok": True}
 
 
@@ -902,17 +919,21 @@ def sign_terms(body: SignIn, request: Request, user: dict = Depends(_approved_cu
             conn, user["id"], user["email"], body.name, body.title, strokes, client_ip(request),
             request.headers.get("user-agent", ""), "screen", "This computer", now)
     log.info("terms %s signed by user %s", terms.VERSION, user["id"])
-    mail.terms_signed(user["email"], company, body.name.strip(), agreement_id, _contract_pdf(settings, sig, strokes))
-    return {"ok": True, "redirect": "/account", "agreement": agreement_id}
+    mail.terms_signed(user["email"], company, body.name.strip(), sig["ref"], _contract_pdf(agreement_id, settings, sig, strokes))
+    return {"ok": True, "redirect": "/account", "agreement": sig["ref"]}
 
 
-@app.get("/api/documents/agreement/{agreement_id}")
-def agreement_document(agreement_id: int, request: Request):
+@app.get("/api/documents/agreement/{key}")
+def agreement_document(key: str, request: Request):
     user = _doc_user(request)
     if not user:
         return _html(SIGN_IN_PAGE, 401)
     with db.session() as conn:
-        row = conn.execute("SELECT user_id, document_html FROM agreements WHERE id = ?", (agreement_id,)).fetchone()
+        if key.isdigit():  # links in emails sent before references existed
+            row = conn.execute("SELECT user_id, document_html FROM agreements WHERE id = ?", (int(key),)).fetchone()
+        else:
+            row = conn.execute("SELECT a.user_id, a.document_html FROM agreements a JOIN agreement_refs r ON r.agreement_id = a.id "
+                               "WHERE r.ref = ?", (key.strip().upper()[:20],)).fetchone()
     if not row or (user["role"] != "admin" and row["user_id"] != user["id"]):
         return _doc_missing("agreement")
     return _html(row["document_html"])

@@ -21,14 +21,14 @@
     "line2Em": "games",
     "line2Rest": " people",
     "line3": "love",
-    "lede": "Yott4 supplies video games wholesale to shops and online retailers. We hold the stock, you order what you need, and we ship it fast, on demand.",
+    "lede": "Yotta supplies video games wholesale to shops and online retailers. We hold the stock, you order what you need, and we ship it fast, on demand.",
     "ctaPrimary": "Start ordering",
     "ctaSecondary": "Our services",
     "scroll": "Scroll"
   },
   "notFound": {
-    "docTitle": "Not found · Yott4",
-    "home": "Yott4 home",
+    "docTitle": "Not found · Yotta",
+    "home": "Yotta home",
     "portal": "Client portal",
     "eyebrow": "Error 404",
     "eyebrowDoc": "Not on this account",
@@ -63,8 +63,8 @@
     }
   },
   "login": {
-    "docTitle": "Sign in · Yott4",
-    "home": "Yott4 home",
+    "docTitle": "Sign in · Yotta",
+    "home": "Yotta home",
     "back": "← Back to site",
     "eyebrow": "Client portal",
     "title1": "Welcome",
@@ -76,7 +76,7 @@
       "trade": "Trade accounts"
     },
     "signIn": "Sign in",
-    "sub": "Welcome to the Yott4 client portal.",
+    "sub": "Welcome to the Yotta client portal.",
     "google": "Sign in with Google",
     "googleOff": "Google sign-in is temporarily disabled. Please use your email for now.",
     "or": "or use your email",
@@ -98,18 +98,22 @@
     "devNeedsEmail": "Dev mode: type an email first, then press the Google button",
     "doneTitle": "You're in",
     "doneSub": "Opening your dashboard…",
-    "help": "Need help?"
+    "help": "Need help?",
+    "sending": "Sending…",
+    "verifying": "Checking…",
+    "resent": "A new code is on its way.",
+    "legal": "© {{year}} Yotta · P.IVA IT11210021215 · All rights reserved."
   },
   "footer": {
-    "x": "Yott4 on X",
-    "facebook": "Yott4 on Facebook",
+    "x": "Yotta on X",
+    "facebook": "Yotta on Facebook",
     "eyebrow": "Wholesale video games · Napoli, Italy",
     "title1": "Tell us what you sell.",
     "title2": "We will send you",
     "country": "Italy",
     "titleEm": "prices",
     "apply": "Apply for an account",
-    "home": "Yott4 home",
+    "home": "Yotta home",
     "about": "B2B video games wholesaler. Stock held in our warehouse and shipped on demand to shops and online retailers.",
     "company": "Site",
     "contact": "Contact",
@@ -120,14 +124,14 @@
   },
   "news": {
     "home": "Home",
-    "eyebrow": "Yott4 news",
+    "eyebrow": "Yotta news",
     "lede": "Updates, new stock and what is happening in the games industry.",
     "back": "All news",
     "more": "More news",
     "notFound": "Article not found",
     "all": "All news",
     "teaserTitle": "Latest from",
-    "teaserEm": "Yott4."
+    "teaserEm": "Yotta."
   },
   "games": {
     "eyebrow": "New releases",

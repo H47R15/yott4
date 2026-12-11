@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time server setup for Yott4, same layout as Green Links. Safe to run again.
+# One-time server setup for Yotta, same layout as Green Links. Safe to run again.
 # Run from your Mac:  ssh yott4 'bash -s' < scripts/server/setup.sh
 #
 # How deploys work:
@@ -46,7 +46,7 @@ install -d -m 750 -o root -g yott4-api /etc/yott4
 if [ ! -f /etc/yott4/api.env ]; then
   umask 027
   cat > /etc/yott4/api.env <<EOF
-# Yott4 API settings. Readable by root and the yott4-api service only.
+# Yotta API settings. Readable by root and the yott4-api service only.
 SESSION_SECRET=$(openssl rand -hex 32)
 DB_PATH=/var/lib/yott4/yott4.db
 STAFF_DOMAIN=yott4.com
@@ -151,7 +151,7 @@ chmod 755 /usr/local/bin/yott4-pull /usr/local/bin/yott4-api-pull /usr/local/bin
 # systemd units
 cat > /etc/systemd/system/yott4-pull.service <<'EOF'
 [Unit]
-Description=Pull latest Yott4 site build and API from GitHub
+Description=Pull latest Yotta site build and API from GitHub
 After=network-online.target
 Wants=network-online.target
 
@@ -164,7 +164,7 @@ EOF
 
 cat > /etc/systemd/system/yott4-pull.timer <<'EOF'
 [Unit]
-Description=Pull Yott4 site every minute
+Description=Pull Yotta site every minute
 
 [Timer]
 OnBootSec=30s
@@ -177,7 +177,7 @@ EOF
 
 cat > /etc/systemd/system/yott4-api.service <<'EOF'
 [Unit]
-Description=Yott4 API (FastAPI)
+Description=Yotta API (FastAPI)
 After=network-online.target
 Wants=network-online.target
 ConditionPathExists=/opt/yott4-api/venv/bin/uvicorn
@@ -209,7 +209,7 @@ EOF
 
 cat > /etc/systemd/system/yott4-api-restart.path <<'EOF'
 [Unit]
-Description=Watch for Yott4 API deploys
+Description=Watch for Yotta API deploys
 
 [Path]
 PathChanged=/opt/yott4-api/.deployed
@@ -220,7 +220,7 @@ EOF
 
 cat > /etc/systemd/system/yott4-api-restart.service <<'EOF'
 [Unit]
-Description=Restart Yott4 API after a deploy
+Description=Restart Yotta API after a deploy
 
 [Service]
 Type=oneshot
@@ -229,7 +229,7 @@ EOF
 
 cat > /etc/systemd/system/yott4-db-backup.service <<'EOF'
 [Unit]
-Description=Back up the Yott4 portal database
+Description=Back up the Yotta portal database
 
 [Service]
 Type=oneshot
@@ -239,7 +239,7 @@ EOF
 
 cat > /etc/systemd/system/yott4-db-backup.timer <<'EOF'
 [Unit]
-Description=Nightly Yott4 database backup
+Description=Nightly Yotta database backup
 
 [Timer]
 OnCalendar=*-*-* 02:30:00

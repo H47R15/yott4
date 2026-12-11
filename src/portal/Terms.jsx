@@ -26,6 +26,8 @@ export default function Terms() {
   const [link, setLink] = useState(null);
   const [linkState, setLinkState] = useState('off'); // off | loading | waiting | complete | expired | error
   const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches;
+  // Touch screens (phones, tablets) sign with a finger; the hint says so whatever the width.
+  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
   const newLink = async () => {
     setLinkState('loading');
@@ -69,7 +71,7 @@ export default function Terms() {
   });
 
   useEffect(() => {
-    document.title = 'Wholesale terms · Yott4 client portal';
+    document.title = 'Wholesale terms · Yotta client portal';
     api.me()
       .then((user) => {
         if (user.home !== '/terms') { location.replace(user.home); return; }
@@ -117,7 +119,7 @@ export default function Terms() {
       <div className="grain" aria-hidden="true" />
 
       <header className="pt-login__top pt-welcome__top">
-        <a className="logo" href="/" aria-label="Yott4 home">
+        <a className="logo" href="/" aria-label="Yotta home">
           <LogoMark />
           <span className="logo__text"><small>Client portal</small></span>
         </a>
@@ -168,22 +170,22 @@ export default function Terms() {
                   <legend>Sign for {t.company}</legend>
                   <label className="pt-field">
                     <span>Full name<i aria-hidden="true"> *</i></span>
-                    <input value={name} onChange={(e) => { setName(e.target.value); setError(''); }} autoComplete="name" maxLength={80} />
+                    <input value={name} onChange={(e) => { setName(e.target.value); setError(''); }} autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={80} />
                   </label>
                   <label className="pt-field">
                     <span>Role<i aria-hidden="true"> *</i></span>
-                    <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="e.g. Director" maxLength={60} />
+                    <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="e.g. Director" autoComplete="organization-title" autoCapitalize="words" enterKeyHint="done" maxLength={60} />
                   </label>
                   <div className={`pt-sigrow pt-field--wide ${wide ? '' : 'is-solo'}`}>
                     <div className="pt-sigbox">
                       <div className="pt-sigbox__head">
                         <span>Signature<i aria-hidden="true"> *</i></span>
-                        {strokes.length > 0 && <button type="button" className="pt-link" onClick={clearPad}>Clear</button>}
+                        {strokes.length > 0 && <button type="button" className="pt-link pt-sigbox__clear" onClick={clearPad}>Clear</button>}
                       </div>
                       <div className={`pt-sigbox__paper ${strokes.length ? 'has-ink' : ''}`}>
                         <SignaturePad ref={pad} onChange={onDraw} label={`Signature of ${name || 'the signer'}`} />
                         <span className="pt-sigbox__x" aria-hidden="true">×</span>
-                        {!strokes.length && <span className="pt-sigbox__hint" aria-hidden="true">{wide ? 'Sign here with your mouse or trackpad' : 'Sign here with your finger'}</span>}
+                        {!strokes.length && <span className="pt-sigbox__hint" aria-hidden="true">{touch || !wide ? 'Sign here with your finger' : 'Sign here with your mouse or trackpad'}</span>}
                       </div>
                     </div>
                     {wide && (

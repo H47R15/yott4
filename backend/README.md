@@ -1,4 +1,4 @@
-# Yott4 API
+# Yotta API
 
 FastAPI + SQLite. Handles sign-in for the portal at `/login`.
 
@@ -25,7 +25,7 @@ With `DEV_AUTH=1` (dev only) codes are printed in the API log and a "Dev sign-in
 | `DB_PATH` | Default `/var/lib/yott4/yott4.db` |
 | `GOOGLE_CLIENT_ID` | OAuth Web client ID from Google Cloud, with `https://yott4.com` as an authorised JavaScript origin. Staff login is off until set. |
 | `RESEND_API_KEY` | Sends the customer codes. Without it codes only go to the log. |
-| `MAIL_FROM` | Default `Yott4 <no-reply@yott4.com>` (domain must be verified with the mail provider) |
+| `MAIL_FROM` | Default `Yotta <no-reply@yott4.com>` (domain must be verified with the mail provider). Emails show the company name from Settings (billing) as the sender name, `Yotta` until it is filled in. |
 | `ALLOWED_ORIGINS` | Default `https://yott4.com,https://www.yott4.com` |
 
 Never set `DEV_AUTH` or `COOKIE_SECURE=0` in production.

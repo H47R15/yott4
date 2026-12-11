@@ -57,7 +57,7 @@ function usePageSetup(title, description) {
 
 export function NewsList() {
   const { t } = useTranslation();
-  usePageSetup(`${t('nav.news')} | Yott4`, t('news.lede'));
+  usePageSetup(`${t('nav.news')} | Yotta`, t('news.lede'));
   return (
     <>
       <NewsHeader />
@@ -79,7 +79,7 @@ export function NewsList() {
 export function NewsPost({ slug }) {
   const { t, i18n } = useTranslation();
   const post = postBySlug(slug);
-  usePageSetup(post ? `${post.title} | Yott4` : `${t('news.notFound')} | Yott4`, post?.excerpt);
+  usePageSetup(post ? `${post.title} | Yotta` : `${t('news.notFound')} | Yotta`, post?.excerpt);
   useEffect(() => { window.scrollTo(0, 0); }, [slug]);
 
   if (!post) {

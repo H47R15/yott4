@@ -5,10 +5,11 @@ import { Empty, Icon, fmtDate } from './ui.jsx';
 
 const SECTIONS = [
   {
-    title: 'Company', note: 'Shown on every invoice and in the wholesale terms, as art. 2250 of the Civil Code requires.',
+    title: 'Company', note: 'Shown on every invoice and in the wholesale terms, as art. 2250 of the Civil Code requires. Emails and the website use the trading name.',
     fields: [
-      ['legal_name', 'Registered company name', { req: true, placeholder: 'Yott4 S.r.l.' }],
-      ['trading_name', 'Trading name'],
+      ['legal_name', 'Registered company name', { req: true, placeholder: 'Ditta individuale or S.r.l. name as registered',
+        help: 'Printed only on invoices, pro formas and contracts. Never on the website or in emails.' }],
+      ['trading_name', 'Trading name', { placeholder: 'Yotta', help: 'Shown on the website and as the sender of emails.' }],
       ['company_number', 'REA number', { placeholder: 'NA-1234567' }],
       ['share_capital', 'Share capital', { placeholder: 'e.g. €10,000 fully paid' }],
       ['address', 'Registered office (sede legale)', { area: true, req: true }],
@@ -29,7 +30,8 @@ const SECTIONS = [
     title: 'Bank details', note: 'Printed on pro formas and invoices so customers can pay by transfer. Every change is logged and emailed to b2b@ as a fraud check.',
     bank: true,
     fields: [
-      ['bank_account_name', 'Account holder', { placeholder: 'Yott4 S.r.l.' }],
+      ['bank_account_name', 'Account holder', { placeholder: 'As shown on the bank account',
+        help: 'Printed only on pro formas and invoices. Left out of invoice emails, and masked in the bank-change alert.' }],
       ['bank_name', 'Bank'],
       ['iban', 'IBAN', { placeholder: 'IT60 X054 2811 1010 0000 0123 456', mono: true, wide: true }],
       ['bic', 'BIC / SWIFT', { mono: true }],
@@ -89,9 +91,11 @@ export default function AdminSettings() {
               <label key={k} className={`pt-field ${o.area ? 'pt-field--wide' : o.wide ? 'pt-field--2' : ''}`}>
                 <span>{label}{o.req && <i> *</i>}</span>
                 {o.area
-                  ? <textarea rows={o.req ? 5 : 2} value={form[k] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} placeholder={o.placeholder} />
+                  ? <textarea rows={o.req ? 5 : 2} value={form[k] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} placeholder={o.placeholder}
+                    aria-describedby={o.help ? `set-help-${k}` : undefined} />
                   : <input value={form[k] ?? ''} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} placeholder={o.placeholder}
-                    className={o.mono ? 'pt-mono' : ''} autoComplete="off" spellCheck={false} />}
+                    className={o.mono ? 'pt-mono' : ''} autoComplete="off" spellCheck={false} aria-describedby={o.help ? `set-help-${k}` : undefined} />}
+                {o.help && <small id={`set-help-${k}`} className="pt-field__help">{o.help}</small>}
               </label>
             ))}
           </div>
@@ -107,15 +111,15 @@ export default function AdminSettings() {
       <section className="pt-panel">
         <header><h3>Change log</h3><span className="pt-chip">Last 30</span></header>
         {!data.audit.length ? <p className="pt-note pt-note--plain">No changes yet.</p> : (
-          <div className="pt-table" role="table">
+          <div className="pt-table pt-table--stack" role="table">
             <div className="pt-tr pt-tr--audit pt-th" role="row"><span>Setting</span><span>From</span><span>To</span><span>By</span><span>When</span></div>
             {data.audit.map((a, i) => (
               <div className="pt-tr pt-tr--audit" role="row" key={i}>
                 <span className="pt-td-main">{LABEL[a.key] || a.key}</span>
-                <span title={a.old_value}>{a.old_value || 'Empty'}</span>
-                <span title={a.new_value}>{a.new_value || 'Empty'}</span>
-                <span>{a.changed_by}</span>
-                <span>{fmtDate(a.changed_at)}</span>
+                <span data-label="From" title={a.old_value}>{a.old_value || 'Empty'}</span>
+                <span data-label="To" title={a.new_value}>{a.new_value || 'Empty'}</span>
+                <span data-label="By">{a.changed_by}</span>
+                <span data-label="When">{fmtDate(a.changed_at)}</span>
               </div>
             ))}
           </div>

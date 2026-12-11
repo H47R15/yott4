@@ -103,7 +103,7 @@ export default function AdminInvoices() {
               <article key={i.id} className={`pt-app-row ${open === i.id ? 'is-open' : ''}`}>
                 <button className="pt-app-row__head" onClick={() => { setOpen(open === i.id ? null : i.id); setReason(''); setPaid(iso(new Date())); }} aria-expanded={open === i.id}>
                   <div><strong>{i.number} · {i.customer}</strong><span>{i.kind === 'credit' ? `Credits ${i.credits_number}` : i.order_ref} · {TREAT[i.vat_treatment]} · supplied {nice(i.supply_date)}</span></div>
-                  <span className="pt-app-row__meta">{money(i.gross_pence)}<br />{nice(i.issue_date)}</span>
+                  <span className="pt-app-row__meta"><span>{money(i.gross_pence)}</span><span>{nice(i.issue_date)}</span></span>
                   <i className={`pt-role pt-role--${i.kind === 'credit' ? 'rejected' : i.status === 'paid' ? 'approved' : i.status === 'credited' ? 'new' : i.due_date < iso(new Date()) ? 'rejected' : 'pending'}`}>
                     {i.kind === 'credit' ? 'Credit note' : i.status === 'paid' ? 'Paid' : i.status === 'credited' ? 'Credited' : i.due_date < iso(new Date()) ? 'Overdue' : 'Unpaid'}
                   </i>

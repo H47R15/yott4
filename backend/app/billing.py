@@ -21,9 +21,17 @@ from . import companies, config
 
 STANDARD_RATE_BP = 2200  # 22.00% Italian standard IVA rate, in basis points
 
+# legal_name is the registered name of the business (for a ditta individuale it includes the owner's own name and
+# surname). It is printed ONLY on invoices, credit notes, pro formas, the contract PDF, the signed terms copy, the
+# terms text shown to a signed-in customer and admin exports. Everything public uses trading_name instead: the
+# website, /api/config and every other unauthenticated endpoint, email sender names, bodies, sign-offs and footers
+# (use public_line() there, never company_line()), page titles and meta tags. Attachments such as the contract PDF
+# and invoices may contain it. bank_account_name follows the same rule, because the account holder of a ditta
+# individuale is usually the registered or owner's own name: it is printed on pro formas and invoices only, never in a
+# customer email (invoice_issued leaves it out), and the staff-only bank-change alert shows it masked (mail._mask_name).
 DEFAULTS = {
-    "legal_name": "Yott4",
-    "trading_name": "Yott4",
+    "legal_name": "Yotta",
+    "trading_name": "Yotta",
     "address": "Corso Bruno Buozzi 170\n80147 Napoli NA\nItaly",
     "vat_number": "",
     "tax_code": "",
@@ -239,7 +247,8 @@ def _e(v) -> str:
 
 
 def company_line(s: dict) -> str:
-    """The details an Italian company must show (art. 2250 c.c.), in one line."""
+    """The details an Italian company must show (art. 2250 c.c.), in one line. Contains the legal name, so it is
+    for invoices, pro formas and contracts only; emails and anything public use public_line()."""
     parts = [s["legal_name"]]
     if s.get("vat_number"):
         parts.append(f"P.IVA {s['vat_number']}")
@@ -252,6 +261,16 @@ def company_line(s: dict) -> str:
     parts.append(f"Registered office: {s['address'].replace(chr(10), ', ')}")
     if s.get("pec"):
         parts.append(f"PEC {s['pec']}")
+    return " · ".join(parts)
+
+
+def public_line(s: dict) -> str:
+    """The company details for emails and other public text: trading name, Partita IVA and registered office.
+    Never the legal name (see DEFAULTS)."""
+    parts = [s.get("trading_name", "").strip() or DEFAULTS["trading_name"]]
+    if s.get("vat_number"):
+        parts.append(f"P.IVA {s['vat_number']}")
+    parts.append(f"Registered office: {(s.get('address') or DEFAULTS['address']).replace(chr(10), ', ')}")
     return " · ".join(parts)
 
 
@@ -439,7 +458,7 @@ def intra_eu_csv(rows) -> str:
     return "﻿" + out.getvalue()
 
 
-def summary_csv(frm: str, to: str, v: dict, legal_name: str = "Yott4") -> str:
+def summary_csv(frm: str, to: str, v: dict, legal_name: str = "Yotta") -> str:
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\r\n")
     w.writerow([f"{legal_name}: IVA summary (sales)", f"{frm} to {to}"])
@@ -460,7 +479,7 @@ def summary_csv(frm: str, to: str, v: dict, legal_name: str = "Yott4") -> str:
     return "﻿" + out.getvalue()
 
 
-def documents_zip(rows, extra: dict[str, str], legal_name: str = "Yott4") -> bytes:
+def documents_zip(rows, extra: dict[str, str], legal_name: str = "Yotta") -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for r in rows:

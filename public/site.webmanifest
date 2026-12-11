@@ -1,6 +1,6 @@
 {
-  "name": "Yott4",
-  "short_name": "Yott4",
+  "name": "Yotta",
+  "short_name": "Yotta",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },

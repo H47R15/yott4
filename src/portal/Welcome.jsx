@@ -300,6 +300,7 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
               <label className="pt-field">
                 <span>{italian ? 'Partita IVA' : 'VAT number'}<i aria-hidden="true"> *</i></span>
                 <input name="vat_number" required value={form.vat_number} autoComplete="off" spellCheck={false} autoFocus={italian}
+                  autoCapitalize="characters" autoCorrect="off" enterKeyHint="search"
                   placeholder={italian ? 'IT and 11 digits, e.g. IT01234567890' : `${cc || 'FR'} and your number`}
                   onChange={(e) => setNumber(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (lookup) findCompany(); } }} />
@@ -329,21 +330,24 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
           title={reg?.name ? 'From the EU VIES register' : undefined} />
         <Select label="Business type" name="business_type" form={form} set={set} options={BUSINESS_TYPES} required placeholder="Choose one" />
         {form.business_form === 'overseas' && <Field label="Country of registration" name="country" form={form} set={set} required autoComplete="country-name" minLength={2} />}
-        {fdef?.number_label && <Field label={fdef.number_label} name="company_number" form={form} set={set} required maxLength={20} />}
-        {!viaVat && <Field label="VAT or tax number" name="vat_number" form={form} set={set} placeholder="If registered" maxLength={20} />}
+        {fdef?.number_label && <Field label={fdef.number_label} name="company_number" form={form} set={set} required maxLength={20}
+          autoCapitalize="characters" autoCorrect="off" spellCheck={false} />}
+        {!viaVat && <Field label="VAT or tax number" name="vat_number" form={form} set={set} placeholder="If registered" maxLength={20}
+          autoCapitalize="characters" autoCorrect="off" spellCheck={false} />}
         {italian && <Field label="SDI code or PEC for e-invoices" name="sdi_code" form={form} set={set} required
-          placeholder="7-character codice destinatario, or your PEC address" autoComplete="off" />}
-        <Field label="Website or shop link" name="website" form={form} set={set} placeholder="Optional" inputMode="url" />
+          placeholder="7-character codice destinatario, or your PEC address" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />}
+        <Field label="Website or shop link" name="website" form={form} set={set} placeholder="Optional" inputMode="url" autoComplete="url"
+          autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </fieldset>
 
       <fieldset>
         <legend>Person ordering</legend>
-        <Field label="Full name (as on ID)" name="contact_name" form={form} set={set} required autoComplete="name" minLength={2} />
+        <Field label="Full name (as on ID)" name="contact_name" form={form} set={set} required autoComplete="name" autoCapitalize="words" minLength={2} />
         <Field label={form.business_form === 'it_sole' ? 'Role, e.g. Owner' : 'Role, e.g. Legal representative or Director'} name="job_title" form={form} set={set} required minLength={2} autoComplete="organization-title" />
-        <Field label="Phone" name="phone" form={form} set={set} required type="tel" autoComplete="tel" minLength={6} />
+        <Field label="Phone" name="phone" form={form} set={set} required type="tel" inputMode="tel" autoComplete="tel" minLength={6} />
         <label className="pt-field pt-field--wide">
           <span>Email</span>
-          <input value={email} disabled />
+          <input type="email" value={email} disabled />
         </label>
       </fieldset>
 
@@ -352,8 +356,9 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
         {fromRegister('line1') && <p className="pt-apply__note pt-field--wide">
           From the EU VIES register. If it's wrong, update it with {italian ? 'the Registro delle Imprese' : 'your business register'} first.</p>}
         <Field label="Address" name="address" form={form} set={set} required wide autoComplete="street-address" minLength={3} disabled={fromRegister('line1')} />
-        <Field label={italian ? 'Town (and province)' : 'Town or city'} name="city" form={form} set={set} required autoComplete="address-level2" disabled={fromRegister('city')} />
-        <Field label={italian ? 'CAP' : 'Postcode'} name="postcode" form={form} set={set} required autoComplete="postal-code" minLength={2} maxLength={12} disabled={fromRegister('postcode')} />
+        <Field label={italian ? 'Town (and province)' : 'Town or city'} name="city" form={form} set={set} required autoComplete="address-level2" autoCapitalize="words" disabled={fromRegister('city')} />
+        <Field label={italian ? 'CAP' : 'Postcode'} name="postcode" form={form} set={set} required autoComplete="postal-code" minLength={2} maxLength={12} disabled={fromRegister('postcode')}
+          inputMode={italian ? 'numeric' : undefined} autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
       </fieldset>
 
       <fieldset>
@@ -387,7 +392,7 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       <label className="pt-declare">
         <input type="checkbox" checked={declared} onChange={(e) => { setDeclared(e.target.checked); setError(''); }} />
         <span>I confirm the information and documents are true and complete, that I am authorised to open a trade account for this business,
-          and that we buy for business purposes. I'll tell Yott4 if any of it changes.</span>
+          and that we buy for business purposes. I'll tell Yotta if any of it changes.</span>
       </label>
       </fieldset>
       </>}
@@ -416,7 +421,7 @@ export default function Welcome() {
   });
 
   useEffect(() => {
-    document.title = 'Welcome · Yott4 client portal';
+    document.title = 'Welcome · Yotta client portal';
     api.config().then((c) => { setSiteKey(c.turnstileSiteKey); setLookup(!!c.companyLookup); }).catch(() => {});
     api.me()
       .then((user) => {
@@ -442,7 +447,7 @@ export default function Welcome() {
       <div className="grain" aria-hidden="true" />
 
       <header className="pt-login__top pt-welcome__top">
-        <a className="logo" href="/" aria-label="Yott4 home">
+        <a className="logo" href="/" aria-label="Yotta home">
           <LogoMark />
           <span className="logo__text"><small>Client portal</small></span>
         </a>
@@ -458,7 +463,7 @@ export default function Welcome() {
         <main className="pt-welcome__main">
           <section className="pt-welcome__intro">
             <p className="eyebrow"><span className="dot" /> Trade account</p>
-            <h1 className="pt-welcome__title">Welcome to <em>Yott4</em><b>.</b></h1>
+            <h1 className="pt-welcome__title">Welcome to <em>Yotta</em><b>.</b></h1>
             <p className="pt-login__lede">
               We supply approved trade customers only. Tell us about your business and we'll open
               your account, usually within one working day.

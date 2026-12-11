@@ -34,7 +34,8 @@ ALLOWED_ORIGINS = [
     ).split(",")
     if o.strip()
 ]
-MAIL_FROM = env.get("MAIL_FROM", "Yott4 <no-reply@yott4.com>")
+# The address emails come from. The display name is the company name from the billing settings (mail.sender).
+MAIL_FROM = env.get("MAIL_FROM", "Yotta <no-reply@yott4.com>")
 RESEND_API_KEY = env.get("RESEND_API_KEY", "")
 # Who hears about new trade applications
 ADMIN_NOTIFY = env.get("ADMIN_NOTIFY", "b2b@yott4.com")

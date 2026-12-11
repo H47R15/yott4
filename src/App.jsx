@@ -20,7 +20,7 @@ import { MAP_W, MAP_H, IT_PATH, NEIGHBOUR_PATH, IT_DOTS, HUB_POS, SEA_LABELS, CO
 
 function Logo() {
   return (
-    <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label="Yott4 home">
+    <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label="Yotta home">
       <LogoMark />
       
     </a>
@@ -339,7 +339,7 @@ function Network() {
             <div><strong><Counter to={1} /></strong><span>minimum order: one box</span></div>
           </div>
         </div>
-        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of Italy showing the Yott4 headquarters in Napoli and routes to twelve hubs">
+        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of Italy showing the Yotta headquarters in Napoli and routes to twelve hubs">
           <defs>
             <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#018dff" stopOpacity="0.07" />
@@ -617,7 +617,7 @@ export default function App({ login = false }) {
     root.classList.toggle('is-login', login);
     lockScroll(login);
     if (login) { setLoginMounted(true); return undefined; }
-    document.title = 'Yott4';
+    document.title = 'Yotta';
     const t = setTimeout(() => { setLoginMounted(false); root.classList.remove('login-anim'); }, 900);
     return () => clearTimeout(t);
   }, [login]);

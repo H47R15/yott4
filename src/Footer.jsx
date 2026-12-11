@@ -112,7 +112,8 @@ export default function Footer() {
 
       <div className="footer__bar">
         <p className="footer__legal">
-          <span>© {YEAR} Yott4. {t('footer.rights')}</span>
+          <span>© {YEAR} Yotta. {t('footer.rights')}</span>
+          <span>P.IVA IT11210021215</span>
           <a href="/privacy.html">{t('footer.privacy')}</a>
         </p>
         <Socials />

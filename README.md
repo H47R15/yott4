@@ -1,4 +1,4 @@
-# Yott4 website
+# Yotta website
 
 Vite + React site.
 

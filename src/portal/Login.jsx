@@ -95,6 +95,35 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
   );
 }
 
+// Touch phones: once the keyboard has slid up, bring the focused field back into what is still
+// visible (the login can sit in a fixed overlay, where iOS doesn't always do it). One shared timer,
+// so quick focus changes don't queue several scrolls, and nothing happens when the field is in view.
+let keepTimer = 0;
+function keepInView(e) {
+  const el = e.currentTarget;
+  if (!window.matchMedia('(max-width: 900px) and (pointer: coarse)').matches) return;
+  clearTimeout(keepTimer);
+  keepTimer = setTimeout(() => {
+    if (!el.isConnected || document.activeElement !== el) return;
+    const vv = window.visualViewport;
+    const r = el.getBoundingClientRect();
+    const top = vv ? vv.offsetTop : 0, bottom = top + (vv ? vv.height : window.innerHeight);
+    if (r.top >= top + 16 && r.bottom <= bottom - 16) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 320);
+}
+
+// Primary button: the label never disappears; while busy it reads "Sending..." next to a spinner.
+function SubmitButton({ busy, label, busyLabel }) {
+  return (
+    <button className={`btn pt-btn${busy ? ' is-busy' : ''}`} type="submit" disabled={busy} aria-busy={busy}>
+      {busy
+        ? <><span className="pt-spin" aria-hidden="true" /> {busyLabel}</>
+        : <>{label} <span className="btn__arrow" aria-hidden="true">→</span></>}
+    </button>
+  );
+}
+
 function CodeInput({ value, onChange, onComplete, disabled }) {
   const { t } = useTranslation();
   const refs = useRef([]);
@@ -105,7 +134,8 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
     if (clean.length === 6) onComplete(clean);
     refs.current[Math.min(clean.length, 5)]?.focus();
   };
-  useEffect(() => { refs.current[0]?.focus(); }, []);
+  // First box on arrival, and again after a wrong code clears the row (the inputs were disabled while checking).
+  useEffect(() => { if (!disabled && !value) refs.current[0]?.focus(); }, [disabled, value]);
   return (
     <div className="pt-code" onPaste={(e) => { e.preventDefault(); set(e.clipboardData.getData('text')); }}>
       {digits.map((d, i) => (
@@ -117,6 +147,8 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
           autoCorrect="off"
           spellCheck={false}
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          enterKeyHint={i === 5 ? 'done' : 'next'}
+          onFocus={i === 0 ? keepInView : undefined}
           aria-label={t('login.digit', { n: i + 1 })}
           maxLength={6}
           disabled={disabled}
@@ -148,6 +180,7 @@ export default function Login({ shared = false, active = true }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  const [notice, setNotice] = useState('');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -209,8 +242,8 @@ export default function Login({ shared = false, active = true }) {
   }
 
   async function resend() {
-    setError(''); setBusy(true);
-    try { await api.start(email, await human.getToken()); setCooldown(30); setCode(''); }
+    setError(''); setNotice(''); setBusy(true);
+    try { await api.start(email, await human.getToken()); setCooldown(30); setCode(''); setNotice(t('login.resent')); }
     catch (err) { setError(err.message); }
     setBusy(false);
   }
@@ -222,10 +255,12 @@ export default function Login({ shared = false, active = true }) {
     catch (err) { setError(err.message); setBusy(false); }
   }
 
-  const back = () => { setStep('email'); setError(''); setCode(''); };
+  const back = () => { setStep('email'); setError(''); setNotice(''); setCode(''); };
 
   return (
-    <div className={`pt-login ${shared ? 'pt-login--shared' : ''} ${ready && active ? 'is-in' : ''} ${shared && !active ? 'is-out' : ''}`}>
+    // data-lenis-prevent: on the home page Lenis is stopped while this overlay is open, and a
+    // stopped Lenis cancels every wheel and touchmove it sees, which froze the overlay on phones.
+    <div data-lenis-prevent className={`pt-login ${shared ? 'pt-login--shared' : ''} ${ready && active ? 'is-in' : ''} ${shared && !active ? 'is-out' : ''}`}>
       {!shared && <div className="pt-login__bg" aria-hidden="true"><FilamentFlow /></div>}
       <div className="pt-login__veil" aria-hidden="true" />
       {!shared && <div className="grain" aria-hidden="true" />}
@@ -257,7 +292,7 @@ export default function Login({ shared = false, active = true }) {
           </ul>
         </section>
 
-        <section className="pt-card" aria-live="polite">
+        <section className={`pt-card pt-card--${step}`} aria-live="polite">
           <div className="pt-card__glow" aria-hidden="true" />
 
           {step === 'email' && (
@@ -272,16 +307,18 @@ export default function Login({ shared = false, active = true }) {
               <label className="pt-field">
                 <span>{t('login.email')}</span>
                 <input
-                  type="email" name="email" autoComplete="email" required
+                  type="email" name="email" id="pt-email" autoComplete="email" required
+                  inputMode="email" enterKeyHint="send" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   placeholder={t('login.emailPlaceholder')}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'pt-login-error' : undefined}
                   value={email}
+                  onFocus={keepInView}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                 />
               </label>
-              {error && <p className="pt-error" role="alert">{error}</p>}
-              <button className="btn pt-btn" type="submit" disabled={busy}>
-                {busy ? <span className="pt-spin" /> : <>{t('login.sendCode')} <span className="btn__arrow">→</span></>}
-              </button>
+              {error && <p className="pt-error" id="pt-login-error" role="alert">{error}</p>}
+              <SubmitButton busy={busy} label={t('login.sendCode')} busyLabel={t('login.sending')} />
               <p className="pt-fine">{t('login.fine')}</p>
             </form>
           )}
@@ -303,11 +340,10 @@ export default function Login({ shared = false, active = true }) {
             <form key="code" className="pt-step" onSubmit={(e) => { e.preventDefault(); submitCode(); }}>
               <h2>{t('login.codeTitle')}</h2>
               <p className="pt-card__sub"><Trans i18nKey="login.codeSub" values={{ email: email.trim() }} components={{ b: <b /> }} /></p>
-              <CodeInput value={code} onChange={(v) => { setCode(v); setError(''); }} onComplete={submitCode} disabled={busy} />
+              <CodeInput value={code} onChange={(v) => { setCode(v); setError(''); setNotice(''); }} onComplete={submitCode} disabled={busy} />
               {error && <p className="pt-error" role="alert">{error}</p>}
-              <button className="btn pt-btn" type="submit" disabled={busy}>
-                {busy ? <span className="pt-spin" /> : <>{t('login.verify')} <span className="btn__arrow">→</span></>}
-              </button>
+              {notice && !error && <p className="pt-ok" role="status">{notice}</p>}
+              <SubmitButton busy={busy} label={t('login.verify')} busyLabel={t('login.verifying')} />
               <div className="pt-row">
                 <button className="pt-link" type="button" onClick={back}>{t('login.changeEmail')}</button>
                 <button className="pt-link" type="button" onClick={resend} disabled={busy || cooldown > 0}>
@@ -332,7 +368,7 @@ export default function Login({ shared = false, active = true }) {
       </main>
 
       <footer className="pt-login__foot">
-        <span>© {new Date().getFullYear()} Yott4</span>
+        <span>{t('login.legal', { year: new Date().getFullYear() })}</span>
         <a className="pt-link" href="mailto:b2b@yott4.com">{t('login.help')} b2b@yott4.com</a>
       </footer>
     </div>
