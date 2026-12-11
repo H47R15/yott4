@@ -15,9 +15,10 @@ async function call(method, path, body) {
 export const api = {
   config: () => call('GET', '/api/config'),
   me: () => call('GET', '/api/me'),
-  start: (email) => call('POST', '/api/auth/start', { email }),
+  start: (email, turnstile) => call('POST', '/api/auth/start', { email, turnstile }),
+  nonce: () => call('GET', '/api/auth/nonce'),
   code: (email, code) => call('POST', '/api/auth/code', { email, code }),
-  google: (credential) => call('POST', '/api/auth/google', { credential }),
+  google: (credential, turnstile) => call('POST', '/api/auth/google', { credential, turnstile }),
   dev: (email) => call('POST', '/api/auth/dev', { email }),
   logout: () => call('POST', '/api/auth/logout', {}),
   adminStats: () => call('GET', '/api/admin/stats'),

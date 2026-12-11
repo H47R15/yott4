@@ -87,4 +87,45 @@ def verify_google(credential: str) -> dict | None:
     hosted = str(t.get("hd", "")).lower()
     if is_staff_email(email) and hosted != config.STAFF_DOMAIN:
         return None  # our domain, but not issued by our Workspace: refuse
-    return {"email": email, "name": t.get("name", ""), "staff": is_staff_email(email)}
+    return {"email": email, "name": t.get("name", ""), "staff": is_staff_email(email), "nonce": t.get("nonce", "")}
+
+
+def verify_turnstile(token: str, ip: str, action: str) -> bool:
+    """Cloudflare Turnstile siteverify. Skipped (True) only when no secret is configured."""
+    if not config.TURNSTILE_SECRET:
+        return True
+    if not token or len(token) > 2048:
+        return False
+    try:
+        r = httpx.post(
+            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+            data={"secret": config.TURNSTILE_SECRET, "response": token, "remoteip": ip},
+            timeout=8,
+        )
+        d = r.json()
+    except (httpx.HTTPError, ValueError):
+        return False
+    if d.get("success") is not True:
+        return False
+    if config.DEV_AUTH and (d.get("metadata") or {}).get("result_with_testing_key"):
+        return True  # Cloudflare test keys carry no action/hostname; local dev only
+    return d.get("action") == action and d.get("hostname") in config.ALLOWED_HOSTS
+
+
+def new_nonce() -> tuple[str, str]:
+    """(nonce for Google, signed cookie value). Binds a Google ID token to this browser, once."""
+    nonce = secrets.token_urlsafe(24)
+    exp = int(time.time()) + 600
+    return nonce, f"{nonce}.{exp}.{_hmac(f'nonce:{nonce}:{exp}')}"
+
+
+def check_nonce(cookie: str, token_nonce: str) -> bool:
+    try:
+        nonce, exp, sig = (cookie or "").split(".")
+    except ValueError:
+        return False
+    return (
+        hmac.compare_digest(sig, _hmac(f"nonce:{nonce}:{exp}"))
+        and int(exp) > time.time()
+        and hmac.compare_digest(nonce, token_nonce or "")
+    )

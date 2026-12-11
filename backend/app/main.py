@@ -25,10 +25,11 @@ async def lifespan(_: FastAPI):
     db.migrate()
     db.cleanup()
     log.info(
-        "greenlinks-api ready (staff domain %s, google %s, mail %s%s)",
+        "greenlinks-api ready (staff domain %s, google %s, mail %s, turnstile %s%s)",
         config.STAFF_DOMAIN,
         "on" if config.GOOGLE_CLIENT_ID else "off",
         "resend" if config.RESEND_API_KEY else "log",
+        "on" if config.TURNSTILE_SECRET else "off",
         ", DEV_AUTH" if config.DEV_AUTH else "",
     )
     yield
@@ -56,6 +57,8 @@ async def guard(request: Request, call_next):
             return JSONResponse({"error": "Bad origin"}, status_code=403)
     response = await call_next(request)
     response.headers.setdefault("Cache-Control", "no-store")
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return response
 
 
@@ -96,8 +99,8 @@ def start_session(response: Response, request: Request, email: str, role: str,
         user = conn.execute("SELECT id, status FROM users WHERE email = ?", (email,)).fetchone()
         user_id = user["id"]
         conn.execute(
-            "INSERT INTO sessions (token_hash, user_id, created_at, expires_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?)",
-            (token_hash, user_id, now, now + config.SESSION_TTL[role], client_ip(request),
+            "INSERT INTO sessions (token_hash, user_id, created_at, expires_at, last_seen_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (token_hash, user_id, now, now + config.SESSION_TTL[role], now, client_ip(request),
              request.headers.get("user-agent", "")[:300]),
         )
     response.set_cookie(
@@ -111,16 +114,28 @@ def current_user(request: Request) -> dict:
     token = request.cookies.get(config.COOKIE_NAME)
     if not token:
         raise HTTPException(401, "Not signed in")
+    now = int(time.time())
+    token_hash = security.hash_token(token)
     with db.session() as conn:
         row = conn.execute(
-            """SELECT u.id, u.email, u.role, u.name, u.status FROM sessions s
+            """SELECT u.id, u.email, u.role, u.name, u.status, s.last_seen_at FROM sessions s
                JOIN users u ON u.id = s.user_id
                WHERE s.token_hash = ? AND s.expires_at > ?""",
-            (security.hash_token(token), int(time.time())),
+            (token_hash, now),
         ).fetchone()
+        if row and now - row["last_seen_at"] > config.SESSION_IDLE[row["role"]]:
+            conn.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+            row = None
+        elif row and now - row["last_seen_at"] > 60:
+            conn.execute("UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?", (now, token_hash))
     if not row:
         raise HTTPException(401, "Not signed in")
     return dict(row)
+
+
+def require_human(token: str, request: Request, action: str) -> None:
+    if not security.verify_turnstile(token, client_ip(request), action):
+        raise HTTPException(403, "Please complete the security check and try again")
 
 
 def require_admin(user: dict = Depends(current_user)) -> dict:
@@ -154,7 +169,17 @@ def get_config():
         "googleClientId": config.GOOGLE_CLIENT_ID or None,
         "staffDomain": config.STAFF_DOMAIN,
         "devAuth": config.DEV_AUTH,
+        "turnstileSiteKey": config.TURNSTILE_SITE_KEY or None,
     }
+
+
+@app.get("/api/auth/nonce")
+def auth_nonce(response: Response):
+    """One-time nonce for Google sign-in, tied to this browser by a signed cookie."""
+    nonce, cookie = security.new_nonce()
+    response.set_cookie(config.NONCE_COOKIE, cookie, max_age=600, path="/", httponly=True,
+                        secure=config.COOKIE_SECURE, samesite="strict")
+    return {"nonce": nonce}
 
 
 @app.get("/api/me")
@@ -166,16 +191,18 @@ def me(user: dict = Depends(current_user)):
 # ───────────── auth ─────────────
 
 class EmailIn(BaseModel):
-    email: str
+    email: str = Field(max_length=320)
+    turnstile: str = ""
 
 
 class CodeIn(BaseModel):
-    email: str
-    code: str
+    email: str = Field(max_length=320)
+    code: str = Field(max_length=12)
 
 
 class GoogleIn(BaseModel):
-    credential: str
+    credential: str = Field(max_length=4096)
+    turnstile: str = ""
 
 
 @app.post("/api/auth/start")
@@ -187,6 +214,7 @@ def auth_start(body: EmailIn, request: Request):
     if is_staff_email(email):
         return {"method": "google"}
 
+    require_human(body.turnstile, request, "login")
     too_many(rate_limited(f"ip:{client_ip(request)}", 20, 3600), rate_limited(f"em:{email}", 5, 3600))
     now = int(time.time())
     with db.session() as conn:
@@ -242,12 +270,17 @@ def auth_google(body: GoogleIn, request: Request, response: Response):
     if not config.GOOGLE_CLIENT_ID:
         raise HTTPException(503, "Google sign-in is not set up yet")
     too_many(rate_limited(f"gip:{client_ip(request)}", 30, 3600))
+    require_human(body.turnstile, request, "login")
     try:
         user = security.verify_google(body.credential)
     except RuntimeError:
         raise HTTPException(502, "Couldn't reach Google. Try again.")
     if not user:
         raise HTTPException(403, "Google couldn't verify that account. Try again.")
+    # Replay protection: the token must carry the nonce we issued to this browser, used once.
+    if not security.check_nonce(request.cookies.get(config.NONCE_COOKIE, ""), user["nonce"]):
+        raise HTTPException(403, "Sign-in expired. Please try again.")
+    response.delete_cookie(config.NONCE_COOKIE, path="/", secure=config.COOKIE_SECURE, httponly=True, samesite="strict")
     role = "admin" if user["staff"] else "customer"
     return start_session(response, request, user["email"], role, user["name"], provider="google")
 
@@ -258,7 +291,7 @@ def logout(request: Request, response: Response):
     if token:
         with db.session() as conn:
             conn.execute("DELETE FROM sessions WHERE token_hash = ?", (security.hash_token(token),))
-    response.delete_cookie(config.COOKIE_NAME, path="/")
+    response.delete_cookie(config.COOKIE_NAME, path="/", secure=config.COOKIE_SECURE, httponly=True, samesite="lax")
     return {"ok": True}
 
 
@@ -320,9 +353,10 @@ class ApplicationIn(BaseModel):
     monthly_volume: str = Field(default="", max_length=40)
     interests: str = Field(default="", max_length=200)
     message: str = Field(default="", max_length=1000)
+    turnstile: str = Field(default="", exclude=True)
 
 
-APP_FIELDS = list(ApplicationIn.model_fields)
+APP_FIELDS = [f for f in ApplicationIn.model_fields if f != "turnstile"]
 
 
 @app.exception_handler(RequestValidationError)
@@ -340,7 +374,9 @@ def get_application(user: dict = Depends(require_customer)):
 
 
 @app.post("/api/application")
-def submit_application(body: ApplicationIn, user: dict = Depends(require_customer)):
+def submit_application(body: ApplicationIn, request: Request, user: dict = Depends(require_customer)):
+    require_human(body.turnstile, request, "application")
+    too_many(rate_limited(f"app:{user['id']}", 10, 3600))
     if user["status"] == "approved":
         raise HTTPException(400, "Your account is already approved")
     if body.business_type not in BUSINESS_TYPES:

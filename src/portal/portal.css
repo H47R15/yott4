@@ -340,3 +340,7 @@
   .pt-summary--3 { grid-template-columns: 1fr; }
   .pt-summary .is-wide { grid-column: auto; }
 }
+
+/* Turnstile: takes no space until Cloudflare asks for a click */
+.pt-ts { display: flex; justify-content: center; }
+.pt-ts:empty, .pt-ts:not(:has(iframe[style*="visibility: visible"])) { min-height: 0; }

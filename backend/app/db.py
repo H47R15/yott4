@@ -79,6 +79,11 @@ MIGRATIONS = [
         updated_at  INTEGER NOT NULL
     );
     """,
+    # 3: idle timeout tracking
+    """
+    ALTER TABLE sessions ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0;
+    UPDATE sessions SET last_seen_at = created_at;
+    """,
 ]
 
 

@@ -43,8 +43,16 @@ SITE_URL = env.get("SITE_URL", "https://greenlinksltd.co.uk")
 CODE_TTL = 10 * 60
 CODE_ATTEMPTS = 5
 CODE_RESEND_AFTER = 30
+TURNSTILE_SITE_KEY = env.get("TURNSTILE_SITE_KEY", "")
+TURNSTILE_SECRET = env.get("TURNSTILE_SECRET", "")
+
+# Absolute lifetime and idle timeout per role (seconds)
 SESSION_TTL = {"admin": 12 * 3600, "customer": 7 * 24 * 3600}
-COOKIE_NAME = "gl_session"
+SESSION_IDLE = {"admin": 60 * 60, "customer": 3 * 24 * 3600}
+# __Host- prefix: browser enforces Secure, Path=/ and no Domain (no subdomain can set or read it)
+COOKIE_NAME = "__Host-gl_session" if COOKIE_SECURE else "gl_session"
+NONCE_COOKIE = "__Host-gl_nonce" if COOKIE_SECURE else "gl_nonce"
+ALLOWED_HOSTS = [o.split("://", 1)[-1] for o in ALLOWED_ORIGINS]
 
 if len(SESSION_SECRET) < 32:
     raise SystemExit("SESSION_SECRET must be set (32+ characters). Refusing to start.")

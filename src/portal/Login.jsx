@@ -3,6 +3,7 @@ import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
 import { api, panelFor } from './api.js';
 import { navigate } from '../router.js';
+import { useTurnstile } from './turnstile.js';
 import './portal.css';
 
 function loadGoogle() {
@@ -28,17 +29,19 @@ const G_LOGO = (
 
 // Google's official button when a client ID is configured; otherwise a matching
 // placeholder (in local dev it signs in as the typed email to simulate Google).
-function GoogleButton({ clientId, devAuth, hint, onCredential, onDev, onError, disabled }) {
+function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, onError, disabled }) {
   const slot = useRef(null);
   const cb = useRef(onCredential);
   cb.current = onCredential;
   useEffect(() => {
     if (!clientId) return undefined;
     let cancelled = false;
-    loadGoogle().then(() => {
+    // A fresh one-time nonce per attempt: the API rejects Google tokens without it (replay protection).
+    Promise.all([loadGoogle(), api.nonce()]).then(([, { nonce }]) => {
       if (cancelled || !slot.current) return;
       window.google.accounts.id.initialize({
         client_id: clientId,
+        nonce,
         login_hint: hint || undefined,
         ux_mode: 'popup',
         callback: ({ credential }) => cb.current(credential),
@@ -50,7 +53,7 @@ function GoogleButton({ clientId, devAuth, hint, onCredential, onDev, onError, d
       });
     }).catch((e) => onError(e.message));
     return () => { cancelled = true; };
-  }, [clientId, hint, onError]);
+  }, [clientId, hint, attempt, onError]);
 
   if (clientId) return <div className="pt-google" ref={slot} />;
   return (
@@ -102,7 +105,9 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
 }
 
 export default function Login({ shared = false, active = true }) {
-  const [cfg, setCfg] = useState({ googleClientId: null, devAuth: false });
+  const [cfg, setCfg] = useState({ googleClientId: null, devAuth: false, turnstileSiteKey: null });
+  const [attempt, setAttempt] = useState(0);
+  const human = useTurnstile(cfg.turnstileSiteKey, 'login');
   const [step, setStep] = useState('email'); // email | google | code | done
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -145,8 +150,8 @@ export default function Login({ shared = false, active = true }) {
 
   const onGoogle = async (credential) => {
     setError(''); setBusy(true);
-    try { finish((await api.google(credential)).redirect); }
-    catch (e) { setError(e.message); setBusy(false); }
+    try { finish((await api.google(credential, await human.getToken())).redirect); }
+    catch (e) { setError(e.message); setBusy(false); setAttempt((a) => a + 1); }
   };
   const showError = useCallback((msg) => setError(msg), []);
 
@@ -154,7 +159,7 @@ export default function Login({ shared = false, active = true }) {
     e.preventDefault();
     setError(''); setBusy(true);
     try {
-      const { method } = await api.start(email);
+      const { method } = await api.start(email, await human.getToken());
       setCode('');
       if (method === 'code') setCooldown(30);
       setStep(method === 'google' ? 'google' : 'code');
@@ -171,7 +176,7 @@ export default function Login({ shared = false, active = true }) {
 
   async function resend() {
     setError(''); setBusy(true);
-    try { await api.start(email); setCooldown(30); setCode(''); }
+    try { await api.start(email, await human.getToken()); setCooldown(30); setCode(''); }
     catch (err) { setError(err.message); }
     setBusy(false);
   }
@@ -225,7 +230,7 @@ export default function Login({ shared = false, active = true }) {
               <h2>Sign in</h2>
               <p className="pt-card__sub">Welcome to the Green Links client portal.</p>
               <GoogleButton
-                clientId={cfg.googleClientId} devAuth={cfg.devAuth} disabled={busy}
+                clientId={cfg.googleClientId} devAuth={cfg.devAuth} disabled={busy} attempt={attempt}
                 onCredential={onGoogle} onDev={devLogin} onError={showError}
               />
               <div className="pt-or"><span>or use your email</span></div>
@@ -251,7 +256,7 @@ export default function Login({ shared = false, active = true }) {
               <h2>Continue with Google</h2>
               <p className="pt-card__sub"><b>{email.trim()}</b> signs in with Google.</p>
               <GoogleButton
-                clientId={cfg.googleClientId} devAuth={cfg.devAuth} hint={email.trim()} disabled={busy}
+                clientId={cfg.googleClientId} devAuth={cfg.devAuth} hint={email.trim()} disabled={busy} attempt={attempt}
                 onCredential={onGoogle} onDev={devLogin} onError={showError}
               />
               {error && <p className="pt-error" role="alert">{error}</p>}
@@ -276,6 +281,8 @@ export default function Login({ shared = false, active = true }) {
               </div>
             </form>
           )}
+
+          <div className="pt-ts" ref={human.box} />
 
           {step === 'done' && (
             <div key="done" className="pt-step pt-done">

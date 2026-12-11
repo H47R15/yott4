@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
 import { api, panelFor } from './api.js';
+import { useTurnstile } from './turnstile.js';
 import './portal.css';
 
 const BUSINESS_TYPES = ['Independent retailer', 'Online retailer', 'Retail chain', 'Distributor or wholesaler', 'Marketplace seller', 'Other'];
@@ -37,7 +38,8 @@ function Select({ label, name, form, set, options, required, placeholder }) {
   );
 }
 
-function ApplicationForm({ initial, email, onDone }) {
+function ApplicationForm({ initial, email, siteKey, onDone }) {
+  const human = useTurnstile(siteKey, 'application');
   const [form, setForm] = useState({ ...EMPTY, ...initial });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -49,7 +51,7 @@ function ApplicationForm({ initial, email, onDone }) {
     e.preventDefault();
     if (!e.currentTarget.checkValidity()) { e.currentTarget.reportValidity(); return; }
     setBusy(true);
-    try { await api.submitApplication(form); onDone(); }
+    try { await api.submitApplication({ ...form, turnstile: await human.getToken() }); onDone(); }
     catch (err) { setError(err.message); setBusy(false); }
   }
 
@@ -95,6 +97,7 @@ function ApplicationForm({ initial, email, onDone }) {
         </label>
       </fieldset>
 
+      <div className="pt-ts" ref={human.box} />
       {error && <p className="pt-error" role="alert">{error}</p>}
       <button className="btn pt-btn" type="submit" disabled={busy}>
         {busy ? <span className="pt-spin" /> : <>Submit application <span className="btn__arrow">→</span></>}
@@ -108,6 +111,7 @@ export default function Welcome() {
   const [data, setData] = useState(null);
   const [editing, setEditing] = useState(false);
   const [ready, setReady] = useState(false);
+  const [siteKey, setSiteKey] = useState(null);
 
   const load = () => api.application().then((d) => {
     if (d.status === 'approved') { location.replace('/account'); return; }
@@ -117,6 +121,7 @@ export default function Welcome() {
 
   useEffect(() => {
     document.title = 'Welcome · Green Links client portal';
+    api.config().then((c) => setSiteKey(c.turnstileSiteKey)).catch(() => {});
     api.me()
       .then((user) => {
         if (user.role !== 'customer' || user.status === 'approved') { location.replace(user.home || panelFor(user.role, user.status)); return; }
@@ -178,6 +183,7 @@ export default function Welcome() {
                 <ApplicationForm
                   initial={app ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, app[k] ?? ''])) : { contact_name: me?.name || '' }}
                   email={me?.email}
+                  siteKey={siteKey}
                   onDone={() => load()}
                 />
               </div>
