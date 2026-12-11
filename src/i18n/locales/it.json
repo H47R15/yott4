@@ -44,10 +44,22 @@
     "toPortal": "Torna alla tua area clienti",
     "portalSignIn": "Accedi all'area clienti",
     "doc": {
-      "agreement": ["la copia firmata", "documento firmato"],
-      "invoice": ["la fattura", "documento"],
-      "proforma": ["la fattura proforma", "documento"],
-      "kyc": ["il documento", "documento"]
+      "agreement": [
+        "la copia firmata",
+        "documento firmato"
+      ],
+      "invoice": [
+        "la fattura",
+        "documento"
+      ],
+      "proforma": [
+        "la fattura proforma",
+        "documento"
+      ],
+      "kyc": [
+        "il documento",
+        "documento"
+      ]
     }
   },
   "login": {
@@ -90,7 +102,21 @@
   },
   "footer": {
     "x": "Yott4 su X",
-    "facebook": "Yott4 su Facebook"
+    "facebook": "Yott4 su Facebook",
+    "eyebrow": "Videogiochi all'ingrosso · Napoli, Italia",
+    "title1": "Dicci cosa vendi.",
+    "title2": "Ti mandiamo i",
+    "country": "Italia",
+    "titleEm": "prezzi",
+    "apply": "Richiedi un account",
+    "home": "Home Yott4",
+    "about": "Grossista B2B di videogiochi. Merce a magazzino, spedita su richiesta a negozi e rivenditori online.",
+    "company": "Sito",
+    "contact": "Contatti",
+    "office": "Sede legale",
+    "privacy": "Privacy",
+    "rights": "Tutti i diritti riservati.",
+    "top": "Torna su"
   },
   "news": {
     "home": "Home",
@@ -102,5 +128,36 @@
     "all": "Tutte le news",
     "teaserTitle": "Le ultime da",
     "teaserEm": "Yott4."
+  },
+  "games": {
+    "eyebrow": "Nuove uscite",
+    "title1": "Le novità,",
+    "titleEm": "sul tuo scaffale",
+    "title2": "dal day one.",
+    "lede": "I nuovi titoli restano nel nostro magazzino fino alla data di uscita, poi partono insieme verso tutti i rivenditori, così puoi vendere dal day one. I titoli già usciti partono dal magazzino su richiesta.",
+    "held": "In magazzino",
+    "streetDate": "Data di uscita",
+    "out": "Ai rivenditori",
+    "boardTitle": "Il percorso di un'uscita",
+    "boardNote": "3 fasi",
+    "stages": {
+      "pre": {
+        "title": "Preordine",
+        "copy": "Prenota le tue quantità dei titoli in arrivo prima del lancio.",
+        "status": "Prima del lancio"
+      },
+      "street": {
+        "title": "Data di uscita",
+        "copy": "La merce prenotata lascia il nostro magazzino verso tutti i rivenditori nello stesso momento.",
+        "status": "Day one"
+      },
+      "stock": {
+        "title": "Catalogo",
+        "copy": "I titoli già usciti restano nel nostro magazzino e partono su richiesta.",
+        "status": "Disponibile"
+      }
+    },
+    "platforms": "Piattaforme",
+    "cta": "Richiedi il listino"
   }
 }

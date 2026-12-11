@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import LogoMark from './LogoMark.jsx';
 import { scrollTo } from './scroll.js';
@@ -26,19 +27,100 @@ function Socials() {
   );
 }
 
-const toTop = (e) => { e.preventDefault(); scrollTo('#top'); };
+const YEAR = new Date().getFullYear();
+
+const COMPANY = [
+  { key: 'divisions', hash: '#divisions' },
+  { key: 'network', hash: '#network' },
+  { key: 'games', hash: '#games' },
+  { key: 'process', hash: '#process' },
+];
 
 export default function Footer() {
+  const { t } = useTranslation();
   const home = location.pathname === '/';
+  const ref = useRef(null);
+
+  // The floating header is light glass made for white pages. While the ink footer sits behind it,
+  // flag the page so the header turns opaque and its logo and links keep their contrast.
+  useEffect(() => {
+    const root = document.documentElement;
+    let io;
+    const watch = () => {
+      io?.disconnect();
+      const band = Math.max(0, window.innerHeight - 96); // watch the top 96px, where the header floats
+      io = new IntersectionObserver(([e]) => root.classList.toggle('nav-over-dark', e.isIntersecting), { rootMargin: `0px 0px -${band}px 0px` });
+      io.observe(ref.current);
+    };
+    watch();
+    window.addEventListener('resize', watch);
+    return () => { io?.disconnect(); window.removeEventListener('resize', watch); root.classList.remove('nav-over-dark'); };
+  }, []);
+
+  // On the home page section links glide; elsewhere they are plain links back to the home page.
+  const section = (hash) => ({
+    href: home ? hash : `/${hash}`,
+    onClick: home ? (e) => { e.preventDefault(); scrollTo(hash); } : undefined,
+  });
+  const toTop = (e) => {
+    e?.preventDefault();
+    if (home) { scrollTo('#top'); return; }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
   return (
-    <footer className="footer">
-      <a className="logo" href="/" onClick={home ? toTop : undefined} aria-label="Yott4 home"><LogoMark /></a>
-      <address className="footer__legal">
-        <span>© {new Date().getFullYear()} Yott4. All rights reserved.</span>
-        <span>Registered office: Corso Bruno Buozzi 170, 80147 Napoli, Italy</span>
-      </address>
-      <div className="footer__links"><a href="mailto:b2b@yott4.com">b2b@yott4.com</a><a href="/news">News</a><a href="/privacy.html">Privacy</a><a href="#top" onClick={toTop}>Back to top ↑</a></div>
-      <Socials />
+    <footer ref={ref} className={home ? 'footer footer--home' : 'footer'}>
+      {/* The closing call sits on the news pages only: on the home page the contact section right above already says it. */}
+      {!home && (
+        <div className="footer__lead">
+          <div className="footer__pitch">
+            <p className="footer__eyebrow">{t('footer.eyebrow')}</p>
+            <h2 className="footer__title"><span>{t('footer.title1')}</span> {t('footer.title2')} <em>{t('footer.titleEm')}</em>.</h2>
+          </div>
+          <div className="footer__actions">
+            <a className="btn" {...section('#contact')}>{t('nav.quote')} <span className="btn__arrow" aria-hidden="true">→</span></a>
+            <a className="btn btn--ghost" href="/login">{t('footer.apply')}</a>
+          </div>
+        </div>
+      )}
+
+      <div className="footer__grid">
+        <div className="footer__brand">
+          <a className="logo" href="/" onClick={home ? toTop : undefined} aria-label={t('footer.home')}><LogoMark /></a>
+          <p>{t('footer.about')}</p>
+        </div>
+
+        <nav className="footer__col" aria-labelledby="footer-company">
+          <h3 id="footer-company">{t('footer.company')}</h3>
+          <ul>
+            {COMPANY.map((l) => <li key={l.key}><a {...section(l.hash)}>{t(`nav.${l.key}`)}</a></li>)}
+            <li><a href="/news">{t('nav.news')}</a></li>
+            <li className="is-gap"><a href="/login">{t('nav.signIn')}</a></li>
+          </ul>
+        </nav>
+
+        <div className="footer__col footer__col--contact">
+          <h3>{t('footer.contact')}</h3>
+          <a className="footer__mail" href="mailto:b2b@yott4.com">b2b@yott4.com</a>
+          <address>
+            <span>{t('footer.office')}</span>
+            Corso Bruno Buozzi 170<br />80147 Napoli, {t('footer.country')}
+          </address>
+        </div>
+      </div>
+
+      <div className="footer__bar">
+        <p className="footer__legal">
+          <span>© {YEAR} Yott4. {t('footer.rights')}</span>
+          <a href="/privacy.html">{t('footer.privacy')}</a>
+        </p>
+        <Socials />
+        <a className="footer__top" href="#top" onClick={toTop}>
+          {t('footer.top')}
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+        </a>
+      </div>
     </footer>
   );
 }

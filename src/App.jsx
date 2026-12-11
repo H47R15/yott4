@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import LogoMark from './LogoMark.jsx';
 import FilamentFlow from './horizonx/FilamentFlow.jsx';
-import PixelBeams from './horizonx/PixelBeams.jsx';
-import { startScroll, scrollTo, lockScroll } from './scroll.js';
+import LaunchRipples from './fx/LaunchRipples.jsx';
+import { startScroll, scrollTo, jumpTo, lockScroll } from './scroll.js';
 import { useTurnstile } from './portal/turnstile.js';
 import { navigate } from './router.js';
 import { useTranslation } from 'react-i18next';
@@ -94,24 +94,6 @@ function BrandMarquee() {
   );
 }
 
-function Tilt({ children, className = '' }) {
-  const ref = useRef(null);
-  const onMove = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    ref.current.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`);
-    ref.current.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`);
-    ref.current.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`);
-    ref.current.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`);
-  };
-  const onLeave = () => {
-    ref.current.style.setProperty('--rx', '0deg');
-    ref.current.style.setProperty('--ry', '0deg');
-  };
-  return <div ref={ref} className={`tilt ${className}`} onPointerMove={onMove} onPointerLeave={onLeave}>{children}</div>;
-}
-
 /* ───────────────────────── loader + cursor ───────────────────────── */
 
 function Loader({ onReveal }) {
@@ -150,7 +132,7 @@ function Cursor() {
     if (window.matchMedia('(pointer: coarse)').matches) return;
     let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, raf;
     const move = (e) => { x = e.clientX; y = e.clientY; };
-    const over = (e) => ref.current?.classList.toggle('is-hover', !!e.target.closest('a,button,.tilt'));
+    const over = (e) => ref.current?.classList.toggle('is-hover', !!e.target.closest('a,button'));
     const loop = () => {
       cx += (x - cx) * 0.16; cy += (y - cy) * 0.16;
       if (ref.current) ref.current.style.transform = `translate3d(${cx}px,${cy}px,0)`;
@@ -437,41 +419,63 @@ function Network() {
   );
 }
 
-const RELEASES = [
-  { title: 'Neon Harbor', meta: 'Collector’s Edition · PS5 / Xbox', hue: 207 },
-  { title: 'Iron Bloom', meta: 'Standard + Steelbook · Switch 2', hue: 34 },
-  { title: 'Skyline Rush', meta: 'Standard Edition · PC', hue: 222 },
-];
+// How a release moves through the warehouse. Copy lives in the "games" block of the locale files.
+const STAGES = ['pre', 'street', 'stock'];
+const PLATFORMS = ['PlayStation 5', 'Xbox Series X|S', 'Nintendo Switch 2', 'PC'];
 
 function Games() {
+  const { t } = useTranslation();
   return (
     <section className="games" id="games">
-      <div className="games__bg"><PixelBeams /></div>
-      <Marquee className="marquee--outline" items={['Launch day', 'Street date', 'Pre-orders', 'Collector editions']} />
+      <div className="games__bg"><LaunchRipples /></div>
       <div className="games__inner">
-        <div className="games__copy" data-reveal>
-          <p className="eyebrow">( 06 ) Video games</p>
-          <h2 className="display">Launch day,<br /><em>everywhere</em> at once.</h2>
-          <p className="muted">
-            We hold new releases under lock until street date, then ship them to every reseller at the
-            same moment, so your shelves are full on day one. Standard, special and collector’s editions.
-          </p>
-          <div className="platforms">
-            {['PlayStation 5', 'Xbox Series X|S', 'Nintendo Switch 2', 'PC'].map((p) => <span key={p}>{p}</span>)}
-          </div>
+        <header className="games__head" data-reveal>
+          <p className="eyebrow">( 06 ) {t('games.eyebrow')}</p>
+          <h2 className="display">{t('games.title1')} <em>{t('games.titleEm')}</em> {t('games.title2')}</h2>
+          <p className="muted">{t('games.lede')}</p>
+        </header>
+
+        <div className="games__gate" data-reveal aria-hidden="true">
+          <span className="games__gate-side">
+            <span className="games__gate-label">{t('games.held')}</span>
+            <span className="games__gate-line games__gate-line--held" />
+          </span>
+          <span className="games__gate-mark">
+            <i data-ripple-origin />
+            <b>{t('games.streetDate')}</b>
+          </span>
+          <span className="games__gate-side">
+            <span className="games__gate-line games__gate-line--out" />
+            <span className="games__gate-label games__gate-label--out">{t('games.out')}</span>
+          </span>
         </div>
-        <div className="games__cards">
-          {RELEASES.map((r, i) => (
-            <div key={r.title} data-reveal style={{ '--delay': `${i * 0.12}s` }}>
-              <Tilt className="release">
-                <div className="release__cover" style={{ '--h': r.hue }}>
-                  <span className="release__badge">In stock</span>
-                  <span className="release__title">{r.title}</span>
-                </div>
-                <p className="release__meta">{r.meta}</p>
-              </Tilt>
+
+        <div className="games__board" data-reveal>
+          <div className="games__board-head">
+            <span>{t('games.boardTitle')}</span>
+            <span>{t('games.boardNote')}</span>
+          </div>
+          <ol className="games__rows">
+            {STAGES.map((k, i) => (
+              <li className="release" key={k}>
+                <span className="release__no" aria-hidden="true">0{i + 1}</span>
+                <span className="release__title">{t(`games.stages.${k}.title`)}</span>
+                <span className="release__copy">{t(`games.stages.${k}.copy`)}</span>
+                <span className={`release__badge release__badge--${k}`}>{t(`games.stages.${k}.status`)}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="games__board-foot">
+            <div>
+              <span className="games__label" id="games-platforms">{t('games.platforms')}</span>
+              <ul className="platforms" aria-labelledby="games-platforms">
+                {PLATFORMS.map((p) => <li key={p}>{p}</li>)}
+              </ul>
             </div>
-          ))}
+            <a className="btn btn--ghost btn--small" href="#contact" onClick={(e) => { e.preventDefault(); scrollTo('#contact'); }}>
+              {t('games.cta')} <span className="btn__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -586,7 +590,6 @@ function Contact() {
           )}
         </form>
       </div>
-      <Footer />
     </section>
   );
 }
@@ -598,6 +601,14 @@ export default function App({ login = false }) {
   const [loginMounted, setLoginMounted] = useState(login);
   useEffect(() => startScroll(), []);
   useEffect(() => { document.documentElement.classList.toggle('is-ready', ready); }, [ready]);
+
+  // Arriving with a hash (footer links on the news pages point at /#games, /#contact ...):
+  // land on that section once the loader has revealed the page.
+  useEffect(() => {
+    if (!ready || login || location.hash.length < 2) return undefined;
+    const id = requestAnimationFrame(() => jumpTo(location.hash));
+    return () => cancelAnimationFrame(id);
+  }, [ready, login]);
 
   // Home <-> login crossfade. Keep the login mounted while it fades out.
   useEffect(() => {
@@ -630,6 +641,7 @@ export default function App({ login = false }) {
         <NewsTeaser />
         <Contact />
       </main>
+      <Footer />
     </>
   );
 }

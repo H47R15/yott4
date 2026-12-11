@@ -57,6 +57,15 @@ export function scrollTo(target) {
   else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
 }
 
+// Instant jump to a section by hash, for arriving on the page with one in the URL.
+export function jumpTo(hash) {
+  let el = null;
+  try { el = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { /* malformed hash */ }
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: -20, immediate: true, force: true });
+  else el.scrollIntoView();
+}
+
 // Freeze page scrolling (used while the login sits over the hero).
 export function lockScroll(locked) {
   document.documentElement.classList.toggle('scroll-locked', locked);

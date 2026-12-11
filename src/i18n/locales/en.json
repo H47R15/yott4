@@ -44,10 +44,22 @@
     "toPortal": "Back to your portal",
     "portalSignIn": "Client portal sign in",
     "doc": {
-      "agreement": ["signed copy", "signed copy of our terms"],
-      "invoice": ["invoice", "invoice"],
-      "proforma": ["pro forma", "pro forma invoice"],
-      "kyc": ["document", "document"]
+      "agreement": [
+        "signed copy",
+        "signed copy of our terms"
+      ],
+      "invoice": [
+        "invoice",
+        "invoice"
+      ],
+      "proforma": [
+        "pro forma",
+        "pro forma invoice"
+      ],
+      "kyc": [
+        "document",
+        "document"
+      ]
     }
   },
   "login": {
@@ -90,7 +102,21 @@
   },
   "footer": {
     "x": "Yott4 on X",
-    "facebook": "Yott4 on Facebook"
+    "facebook": "Yott4 on Facebook",
+    "eyebrow": "Wholesale video games · Napoli, Italy",
+    "title1": "Tell us what you sell.",
+    "title2": "We will send you",
+    "country": "Italy",
+    "titleEm": "prices",
+    "apply": "Apply for an account",
+    "home": "Yott4 home",
+    "about": "B2B video games wholesaler. Stock held in our warehouse and shipped on demand to shops and online retailers.",
+    "company": "Site",
+    "contact": "Contact",
+    "office": "Registered office",
+    "privacy": "Privacy",
+    "rights": "All rights reserved.",
+    "top": "Back to top"
   },
   "news": {
     "home": "Home",
@@ -102,5 +128,36 @@
     "all": "All news",
     "teaserTitle": "Latest from",
     "teaserEm": "Yott4."
+  },
+  "games": {
+    "eyebrow": "New releases",
+    "title1": "New releases,",
+    "titleEm": "on your shelf",
+    "title2": "for day one.",
+    "lede": "New titles stay in our warehouse until street date, then leave for every reseller together, so you can sell from day one. Earlier releases ship from stock on demand.",
+    "held": "In warehouse",
+    "streetDate": "Street date",
+    "out": "Every reseller",
+    "boardTitle": "How a release moves",
+    "boardNote": "3 stages",
+    "stages": {
+      "pre": {
+        "title": "Pre-order",
+        "copy": "Reserve your quantities of upcoming titles before they launch.",
+        "status": "Before launch"
+      },
+      "street": {
+        "title": "Street date",
+        "copy": "Reserved stock leaves our warehouse for every reseller at the same moment.",
+        "status": "Day one"
+      },
+      "stock": {
+        "title": "Back catalogue",
+        "copy": "Earlier releases stay in our warehouse and ship on demand.",
+        "status": "In stock"
+      }
+    },
+    "platforms": "Platforms",
+    "cta": "Ask for the price list"
   }
 }
