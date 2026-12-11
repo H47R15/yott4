@@ -1227,3 +1227,24 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
   /* order lines card: big totals (e.g. 1.200 units) must not be cut off with an ellipsis */
   .pt-tr--lines .pt-td-main { overflow: visible; text-overflow: clip; }
 }
+
+/* ═════════ Wholesale toolbar: on phones the filter tabs become one menu button and the actions become icons ═════════ */
+.pt-filter { position: relative; display: none; }
+.pt-filter .btn .pt-ico:last-child { width: 14px; height: 14px; margin-left: -2px; opacity: 0.7; }
+.pt-filter .btn.is-set { color: var(--blue-text); box-shadow: inset 0 0 0 1px rgba(1,141,255,0.45); background: rgba(1,141,255,0.07); }
+.pt-filter__menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 190px; display: grid; padding: 6px; border-radius: 16px; background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line), 0 16px 40px -12px rgba(16,24,40,0.28); }
+.pt-filter__menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--ink); font: 500 15px var(--sans); text-align: left; cursor: pointer; }
+.pt-filter__menu button:hover, .pt-filter__menu button.is-on { background: rgba(1,141,255,0.08); }
+.pt-filter__menu .pt-ico { width: 18px; height: 18px; color: var(--blue-text); }
+@media (max-width: 640px) {
+  .pt-phead--tools > .pt-tabs { display: none; }
+  .pt-phead--tools .pt-search { flex: 1 1 100%; }
+  .pt-phead--tools .pt-actions { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  .pt-phead--tools .pt-filter { display: block; margin-right: auto; }
+  .pt-phead--tools .pt-actions > .btn { --h: 44px; flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .pt-phead--tools .pt-actions > .btn .pt-btnlabel { display: none; }
+  .pt-phead--tools .pt-actions .pt-ico { width: 20px; height: 20px; }
+  .pt-phead--tools .pt-filter .btn { --h: 44px; height: 44px; padding: 0 14px; gap: 8px; }
+}
