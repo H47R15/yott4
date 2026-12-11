@@ -337,7 +337,7 @@ h1 b, h2 b, h3 b { font-weight: inherit; }
 .art__stage { position: absolute; left: 50%; top: 50%; width: 440px; height: 420px; margin: -210px 0 0 -220px; }
 .art__label { font: 600 9.5px var(--mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 @media (max-width: 1180px) { .art__stage { scale: 0.82; } }
-@media (max-width: 860px) { .art__stage { scale: 0.56; } .art--cards .art__stage { margin-top: -186px; } }
+@media (max-width: 860px) { .art__stage { scale: 0.56; } .art--cards .art__stage { scale: 0.52; margin-top: -209px; } }
 
 /* art: video games, physical and digital */
 .art--games .art__stage { perspective: 900px; }
@@ -364,6 +364,11 @@ h1 b, h2 b, h3 b { font-weight: inherit; }
 @keyframes gm-state-2 { 0%, 71% { opacity: 0; } 72%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
 
 /* art: consoles, accessories and toys */
+.gear3d { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 1s var(--ease); }
+.gear3d canvas { display: block; width: 100%; height: 100%; }
+.art--gear .art__stage { transition: opacity 0.6s ease; }
+.art--gear.is-3d .gear3d { opacity: 1; }
+.art--gear.is-3d .art__stage { opacity: 0; }
 .art--gear svg { width: 100%; height: 100%; overflow: visible; }
 .art--gear g { transform-box: fill-box; transform-origin: center; }
 .gr-console { animation: gr-float 7s ease-in-out infinite; animation-delay: -2s; }
@@ -397,7 +402,7 @@ h1 b, h2 b, h3 b { font-weight: inherit; }
 
 /* art: gift cards, the store cards we stock */
 .gc {
-  --c: #fff; position: absolute; left: 96px; top: 168px; width: 270px; height: 170px; padding: 18px 20px; border-radius: 16px; overflow: hidden;
+  --c: #fff; position: absolute; left: 96px; top: 248px; width: 270px; height: 170px; padding: 18px 20px; border-radius: 16px; overflow: hidden;
   display: grid; grid-template-rows: 1fr auto; color: var(--c);
   box-shadow: 0 30px 60px -24px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.12);
   animation: gc-shuffle 15s var(--ease) infinite, gc-z 15s steps(1, end) infinite; animation-delay: calc(var(--i) * -3s);
@@ -423,7 +428,7 @@ h1 b, h2 b, h3 b { font-weight: inherit; }
   60% { transform: translate(-14px, -16px) rotate(-3.5deg) scale(0.97); filter: brightness(0.9); }
   80%, 85% { transform: translate(0, 0) rotate(0) scale(1); filter: none; }
   /* lift well clear of the stack before going behind it, then tuck in at the back */
-  92% { transform: translate(36px, -196px) rotate(7deg) scale(0.96); filter: none; }
+  92% { transform: translate(30px, -252px) rotate(5deg) scale(0.91); filter: none; }
   100% { transform: translate(-56px, -64px) rotate(-14deg) scale(0.88); filter: brightness(0.6); }
 }
 /* stacking order jumps (no easing), so the card lifting off always stays above the one moving up to the front */
