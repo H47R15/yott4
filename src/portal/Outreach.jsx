@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { Empty, Icon, ListToolbar, fmtDate, matches } from './ui.jsx';
-import COMPANIES from './outreach-data.js';
 
 const GROUPS = [
   ['distributor', 'Distributors', 'They hold the stock of most big publishers in Italy. Start here.'],
@@ -13,8 +12,9 @@ const GROUPS = [
   ['digital', 'Digital codes and gift cards', 'Official sources for PlayStation, Nintendo and Xbox codes.'],
 ];
 const SHORT = { distributor: 'Distributors', publisher: 'Publishers', 'italian-publisher': 'Italian publishers', accessories: 'Accessories', merchandise: 'Merchandise', digital: 'Digital codes' };
-const FILTERS = [['todo', 'To do'], ['done', 'Done'], ['all', 'All']]
-  .concat(GROUPS.filter(([g]) => COMPANIES.some((c) => c.group === g)).map(([g]) => [g, SHORT[g]]));
+// The list itself comes from the server (/api/admin/outreach, staff only), so it is never in the public bundle.
+const filtersFor = (companies) => [['todo', 'To do'], ['done', 'Done'], ['all', 'All']]
+  .concat(GROUPS.filter(([g]) => companies.some((c) => c.group === g)).map(([g]) => [g, SHORT[g]]));
 
 // General advice before writing to any supplier (the "Before you write" panel).
 const ADVICE = [
@@ -189,6 +189,7 @@ function Item({ c, state, ctx, onSave }) {
 
 export default function Outreach({ me }) {
   const [state, setState] = useState(null);
+  const [COMPANIES, setCompanies] = useState([]);
   const [settings, setSettings] = useState(null);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('todo');
@@ -199,7 +200,9 @@ export default function Outreach({ me }) {
   const pick = (f) => { setFilter(f); setKept(new Set()); };
 
   useEffect(() => {
-    api.outreach().then(setState).catch((e) => { setState({}); setError(e.message); });
+    api.outreach()
+      .then((r) => { setCompanies(Array.isArray(r?.companies) ? r.companies : []); setState(r?.state || {}); })
+      .catch((e) => { setState({}); setError(e.message); });
     api.settings().then((r) => setSettings(r.values || {}), () => setSettings({}));
   }, []);
   const ctx = useMemo(() => contextFrom(settings, me?.name), [settings, me?.name]);
@@ -227,7 +230,7 @@ export default function Outreach({ me }) {
   return (
     <div className="pt-todo">
       <section className="pt-panel pt-todo__top">
-        <ListToolbar q={q} onQ={setQ} placeholder="Search company, email, notes" filters={FILTERS} filter={filter} onFilter={pick}>
+        <ListToolbar q={q} onQ={setQ} placeholder="Search company, email, notes" filters={filtersFor(COMPANIES)} filter={filter} onFilter={pick}>
           <button type="button" className={`btn btn--small btn--ghost${advice ? ' is-set' : ''}`} onClick={() => setAdvice((a) => !a)}
             aria-pressed={advice} aria-label="Before you write" title="Before you write">
             <Icon name="info" /><span className="pt-btnlabel">Before you write</span>
@@ -240,7 +243,7 @@ export default function Outreach({ me }) {
         <div className="pt-todo__progress" role="progressbar" aria-valuemin={0} aria-valuemax={COMPANIES.length} aria-valuenow={doneCount}
           aria-label="Suppliers contacted">
           <strong>{doneCount} of {COMPANIES.length}</strong> contacted
-          <span><i style={{ width: `${(doneCount / COMPANIES.length) * 100}%` }} /></span>
+          <span><i style={{ width: `${COMPANIES.length ? (doneCount / COMPANIES.length) * 100 : 0}%` }} /></span>
         </div>
         {advice && (
           <div className="pt-todo__advice">

@@ -1,5 +1,4 @@
-// Suppliers to contact, researched and checked December 2026. Ticks and notes live on the server (/api/admin/outreach).
-export default [
+[
  {
   "id": "plaion",
   "name": "PLAION Italia (PLAION srl, formerly Koch Media Italia)",

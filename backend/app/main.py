@@ -11,6 +11,7 @@ import re
 import sqlite3
 import time
 from datetime import date
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -1611,13 +1612,29 @@ def set_message_status(message_id: int, body: MessageStatusIn, admin: dict = Dep
 # ───────────── supplier outreach to-do (staff only) ─────────────
 
 OUTREACH_KEY = re.compile(r"^[a-z0-9-]{1,40}$")
+# The supplier list (contacts, ready emails, tips) is staff-only, so it lives here and not in the public site bundle.
+OUTREACH_FILE = Path(__file__).parent / "outreach_data.json"
+_outreach: list[dict] | None = None
+
+
+def outreach_companies() -> list[dict]:
+    global _outreach
+    if _outreach is None:
+        _outreach = json.loads(OUTREACH_FILE.read_text(encoding="utf-8"))
+    return _outreach
+
+
+def _outreach_state(conn) -> dict:
+    rows = conn.execute("SELECT key, done, note, updated_at, updated_by FROM outreach").fetchall()
+    return {r["key"]: {"done": bool(r["done"]), "note": r["note"], "updated_at": r["updated_at"], "updated_by": r["updated_by"]}
+            for r in rows}
 
 
 @app.get("/api/admin/outreach")
 def get_outreach(_: dict = Depends(require_admin)):
     with db.session() as conn:
-        rows = conn.execute("SELECT key, done, note, updated_at, updated_by FROM outreach").fetchall()
-    return {r["key"]: {"done": bool(r["done"]), "note": r["note"], "updated_at": r["updated_at"], "updated_by": r["updated_by"]} for r in rows}
+        state = _outreach_state(conn)
+    return {"companies": outreach_companies(), "state": state}
 
 
 class OutreachIn(BaseModel):
@@ -1627,8 +1644,8 @@ class OutreachIn(BaseModel):
 
 @app.post("/api/admin/outreach/{key}")
 def set_outreach(key: str, body: OutreachIn, admin: dict = Depends(require_admin)):
-    if not OUTREACH_KEY.match(key):
-        raise HTTPException(400, "Unknown item")
+    if not OUTREACH_KEY.match(key) or not any(c["id"] == key for c in outreach_companies()):
+        raise HTTPException(404, "Unknown item")
     now = int(time.time())
     with db.session() as conn:
         conn.execute("INSERT INTO outreach (key, updated_at, updated_by) VALUES (?, ?, ?) ON CONFLICT(key) DO NOTHING",
@@ -1638,7 +1655,7 @@ def set_outreach(key: str, body: OutreachIn, admin: dict = Depends(require_admin
         if body.note is not None:
             conn.execute("UPDATE outreach SET note = ? WHERE key = ?", (body.note.strip(), key))
         conn.execute("UPDATE outreach SET updated_at = ?, updated_by = ? WHERE key = ?", (now, admin["email"], key))
-    return get_outreach(admin)[key]
+        return _outreach_state(conn)[key]
 
 
 # ───────────── business settings (staff only, audited) ─────────────
