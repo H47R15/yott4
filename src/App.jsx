@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import FilamentFlow from './horizonx/FilamentFlow.jsx';
 import PixelBeams from './horizonx/PixelBeams.jsx';
 import { startScroll, scrollTo } from './scroll.js';
@@ -7,16 +7,28 @@ import { MAP_W, MAP_H, UK_PATH, IE_PATH, UK_DOTS, HUB_POS, SHETLAND_PATH, SHETLA
 
 /* ───────────────────────── helpers ───────────────────────── */
 
+/* Linked pair: two interlocked links. The white link is masked where the
+   green one passes over it, so the weave works on any background. */
+function LogoMark({ className = 'logo__mark' }) {
+  const id = useId().replace(/:/g, '');
+  return (
+    <svg className={className} viewBox="1 8 46 32" aria-hidden="true">
+      <mask id={`lm${id}`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="68" height="68">
+        <rect x="-10" y="-10" width="68" height="68" fill="#fff" />
+        <path d="M26.96 12.99A8.5 8.5 0 0 1 26.13 26.63" fill="none" stroke="#000" strokeWidth="8" />
+      </mask>
+      <g fill="none" strokeWidth="5">
+        <rect x="4" y="11" width="26" height="17" rx="8.5" stroke="currentColor" />
+        <rect x="18" y="20" width="26" height="17" rx="8.5" stroke="var(--ink, #e9f2ec)" mask={`url(#lm${id})`} />
+      </g>
+    </svg>
+  );
+}
+
 function Logo() {
   return (
     <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label="Green Links Logistics LTD home">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-          <path d="M13 19.5l-2 2a4.2 4.2 0 0 1-6-6l3.5-3.5a4.2 4.2 0 0 1 6 0" />
-          <path d="M19 12.5l2-2a4.2 4.2 0 0 1 6 6l-3.5 3.5a4.2 4.2 0 0 1-6 0" />
-          <path d="M12.5 19.5l7-7" />
-        </g>
-      </svg>
+      <LogoMark />
       <span className="logo__text">Green Links<small>Logistics LTD</small></span>
     </a>
   );

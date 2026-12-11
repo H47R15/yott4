@@ -76,7 +76,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.04em; }
 .logo__text { display: grid; line-height: 1; }
 .logo__text small { font: 500 9px var(--mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
-.logo svg { width: 28px; height: 28px; color: var(--green); }
+.logo__mark { width: 40px; height: 28px; color: var(--green); flex: none; transition: transform 0.6s var(--ease); }
+.logo:hover .logo__mark { transform: rotate(-8deg) scale(1.06); }
 .nav {
   position: fixed; inset: 16px var(--gutter) auto; z-index: 50;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
