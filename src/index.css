@@ -237,6 +237,8 @@ h1 b, h2 b, h3 b { font-weight: inherit; }
 .hero__title { font-size: clamp(56px, 12.5vw, 210px); font-weight: 700; letter-spacing: -0.04em; word-spacing: 0.04em; line-height: 0.88; margin-bottom: clamp(28px, 5vh, 56px); }
 .hero__title em { padding-right: 0.06em; }
 .hero__title b { color: var(--blue); }
+/* computers: a little more room between the rows so the descender of 'games' clears 'love' */
+@media (min-width: 821px) { .hero__title { line-height: 0.98; } }
 /* The mask leaves room for the serif descenders (g, y, p); the negative margin keeps the line spacing. */
 .line { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.12em; }
 .line > span { display: inline-block; transform: translateY(110%) rotate(4deg); transform-origin: left bottom; transition: transform 1.4s var(--ease); }
