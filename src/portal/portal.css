@@ -1259,3 +1259,12 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
   .pt-period.pt-phead--tools > .pt-filter { width: 100%; }
   .pt-period.pt-phead--tools > .pt-filter .pt-filter__menu { right: 0; }
 }
+
+/* Invoices export cards on phones: a 2×2 grid of tap targets, title only (the descriptions are for the computer view) */
+@media (max-width: 640px) {
+  .pt-exports { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pt-exp { flex-direction: column; gap: 8px; min-height: 92px; padding: 12px; }
+  .pt-exp .pt-ico { margin: 0; width: 20px; height: 20px; }
+  .pt-exp strong { font-size: 13.5px; line-height: 1.3; }
+  .pt-exp small { display: none; }
+}
