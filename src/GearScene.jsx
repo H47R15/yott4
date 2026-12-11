@@ -61,6 +61,17 @@ function switchFinish(object) {
   });
 }
 
+// The DualSense white shell reads far too bright under the scene lights and exposure, and its light bar glows at
+// strength 10; take the shell down to a soft grey-white and keep a gentle glow so it sits with the darker consoles.
+function padFinish(object) {
+  object.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (m.name === 'gamepadMain') { m.emissiveIntensity = 1.5; m.color.multiplyScalar(0.5); }
+    if (m.name === 'GamepadStuff') m.color.multiplyScalar(0.7);
+  });
+}
+
 // Model URLs carry a content hash (?v=) because the CDN lets browsers cache them for hours; the .gltf files stamp
 // their .bin and texture links the same way. Re-stamp both after replacing a model file.
 // size: the model's largest side in scene units, kept to real-world proportions (1 unit is about 16 cm: Xbox Series X
@@ -70,8 +81,8 @@ function switchFinish(object) {
 const GEAR_MODELS = [
   { key: 'xbox', url: '/models/xbox/xbox.gltf?v=d07f15d8', size: 1.9, pos: [-0.8, 0.2, -0.9], tilt: [0.3, 0.6, 0], spin: 0.12, phase: 0 },
   { key: 'switch', url: '/models/switch2.glb?v=70ac7c72', finish: switchFinish, orient: [Math.PI / 2, Math.PI / 2, 0], size: 1.7, pos: [0.42, 1.45, -0.7], tilt: [0.22, -0.2, 0.03], spin: 0.06, phase: 1.4 },
-  { key: 'pad', url: '/models/dualsense/dualsense.gltf?v=165c6c7b', size: 1.0, pos: [-0.2, -1.1, 0.45], tilt: [-0.25, 0.3, 0], spin: 0.22, phase: 2.2 },
-  { key: 'funko', url: '/models/funko/funko.gltf?v=4515571e', size: 1.05, pos: [0.85, -0.55, 0.1], tilt: [0.08, -1.45, 0], swing: 0.22, spin: 0.18, phase: 0.8 },
+  { key: 'pad', url: '/models/dualsense/dualsense.gltf?v=165c6c7b', finish: padFinish, size: 1.0, pos: [-0.2, -1.1, 0.45], tilt: [-0.25, 0.3, 0], spin: 0.22, phase: 2.2 },
+  { key: 'funko', url: '/models/funko/funko.gltf?v=4515571e', size: 1.05, pos: [0.85, -0.55, 0.1], tilt: [0.08, -1.8, 0], swing: 0.22, spin: 0.18, phase: 0.8 },
 ];
 
 // Textures ship as separate files beside each .gltf (not embedded), because the site's security policy blocks the
