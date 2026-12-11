@@ -61,6 +61,8 @@ cat > /etc/ssh/sshd_config.d/10-yott4-hardening.conf <<'EOF'
 PermitRootLogin prohibit-password
 PasswordAuthentication no
 KbdInteractiveAuthentication no
+GSSAPIAuthentication no
+AuthenticationMethods publickey
 PermitEmptyPasswords no
 X11Forwarding no
 AllowTcpForwarding no
