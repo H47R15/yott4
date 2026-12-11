@@ -444,7 +444,7 @@ def order_received(order: dict, email: str, lang: str | None = None) -> None:
     t = _t(lang, "order_received")
     html, text = _order_table(order, lang)
     ref = order["ref"]
-    proforma = f"{config.SITE_URL}/api/documents/proforma/{order['id']}"
+    proforma = f"{config.SITE_URL}/api/documents/proforma/{order['ref']}"
     greeting = _greeting(t, _first_name(email, order.get("contact") or ""))
     safe_send(
         email,

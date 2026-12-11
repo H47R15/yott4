@@ -1281,10 +1281,6 @@ class OrderIn(BaseModel):
     note: str = Field(default="", max_length=1000)
 
 
-def order_ref(order_id: int) -> str:
-    return f"PO-{order_id:05d}"
-
-
 def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
     orders = [dict(r) for r in conn.execute(
         f"""SELECT o.*, u.email, COALESCE(a.company_name, '') AS company, COALESCE(a.contact_name, u.name) AS contact,
@@ -1310,14 +1306,16 @@ def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
                 WHERE removed_at IS NULL AND order_id IN ({','.join('?' * len(ids))}) ORDER BY id""", ids):
         files.setdefault(r["order_id"], []).append(dict(r))
     for o in orders:
-        o["ref"] = order_ref(o["id"])
         # Customers see the files only once we've sent them, and not on a cancelled or reopened order.
         o["files"] = files.get(o["id"], []) if staff or (o["files_sent_at"] and o["status"] in FILES_OPEN) else []
         o["invoice"] = invs.get(o["id"])
         o["items"] = items.get(o["id"], [])
         if not staff:
-            for k in ("staff_note", "updated_by", "email", "phone", "business_address"):
+            # Customers see the random reference only, never the running order id (it would show how many orders we get).
+            for k in ("id", "staff_note", "updated_by", "email", "phone", "business_address"):
                 o.pop(k, None)
+            for f in o["files"]:
+                f.pop("order_id", None)
     return orders
 
 
@@ -1341,8 +1339,8 @@ def _create_order(conn, user_id: int, body: "OrderIn", active_only: bool, by: st
                             if active_only else "A product on this order no longer exists. Refresh and try again.")
     total = sum(rows[i]["price_pence"] * q for i, q in qty.items())
     order_id = conn.execute(
-        "INSERT INTO orders (user_id, note, total_pence, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?)",
-        (user_id, body.note.strip(), total, now, now, by),
+        "INSERT INTO orders (user_id, ref, note, total_pence, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_id, db.new_order_ref(conn), body.note.strip(), total, now, now, by),
     ).lastrowid
     for i, q in qty.items():
         p = rows[i]
@@ -1371,10 +1369,10 @@ def staff_place_order(body: StaffOrderIn, admin: dict = Depends(require_admin)):
             raise HTTPException(409, "Approve this customer before placing an order for them")
         order_id, total, lines = _create_order(conn, body.user_id, body, active_only=False, by=admin["email"])
         order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=False)[0]
-    log.info("order %s placed by %s for %s (%s lines, %s pence)", order_ref(order_id), admin["email"], cust["email"], lines, total)
+    log.info("order %s placed by %s for %s (%s lines, %s pence)", order["ref"], admin["email"], cust["email"], lines, total)
     if body.notify:
         mail.order_received(order, cust["email"])
-    return order
+    return order | {"id": order_id}  # staff work with the id
 
 
 @app.post("/api/orders")
@@ -1385,7 +1383,7 @@ def place_order(body: OrderIn, user: dict = Depends(require_approved)):
     with db.session() as conn:
         order_id, total, lines = _create_order(conn, user["id"], body, active_only=True)
         order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=False)[0]
-    log.info("order %s placed by %s (%s lines, %s pence)", order_ref(order_id), user["email"], lines, total)
+    log.info("order %s placed by %s (%s lines, %s pence)", order["ref"], user["email"], lines, total)
     mail.notify_new_order(order, user["email"])
     mail.order_received(order, user["email"])
     return order
@@ -1428,7 +1426,7 @@ def update_order(order_id: int, body: OrderUpdateIn, admin: dict = Depends(requi
         order = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=True)[0]
     if body.status != row["status"] and body.status in ("confirmed", "shipped", "delivered", "cancelled"):
         mail.order_status(order)
-    log.info("order %s set to %s by %s", order_ref(order_id), body.status, admin["email"])
+    log.info("order %s set to %s by %s", order["ref"], body.status, admin["email"])
     return {"ok": True}
 
 
@@ -1473,7 +1471,7 @@ def set_delivery(order_id: int, body: DeliveryIn, admin: dict = Depends(require_
             raise HTTPException(400, "Choose how to deliver the order")
         conn.execute("UPDATE orders SET delivery_method = ?, delivery_to = ?, updated_at = ?, updated_by = ? WHERE id = ?",
                      (body.method, to, int(time.time()), admin["email"], order_id))
-    log.info("order %s delivery set to %s by %s", order_ref(order_id), body.method, admin["email"])
+    log.info("order %s delivery set to %s by %s", o["ref"], body.method, admin["email"])
     return {"ok": True}
 
 
@@ -1513,7 +1511,7 @@ async def upload_order_file(order_id: int, request: Request, admin: dict = Depen
             (order_id, name, ORDER_FILE_TYPES[ext], len(data), digest, data, int(time.time()), admin["email"]))
         row = conn.execute("SELECT id, order_id, filename, size, uploaded_at, downloads, first_downloaded_at FROM order_files WHERE id = ?",
                            (cur.lastrowid,)).fetchone()
-    log.info("file %s added to order %s by %s (%d bytes, sha256 %s)", name, order_ref(order_id), admin["email"], len(data), digest)
+    log.info("file %s added to order %s by %s (%d bytes, sha256 %s)", name, o["ref"], admin["email"], len(data), digest)
     return dict(row)
 
 
@@ -1522,9 +1520,10 @@ def remove_order_file(order_id: int, file_id: int, admin: dict = Depends(require
     with db.session() as conn:
         n = conn.execute("UPDATE order_files SET removed_at = ? WHERE id = ? AND order_id = ? AND removed_at IS NULL",
                          (int(time.time()), file_id, order_id)).rowcount
+        ref = db.order_ref(conn, order_id)
     if not n:
         raise HTTPException(404, "File not found")
-    log.info("file %s removed from order %s by %s", file_id, order_ref(order_id), admin["email"])
+    log.info("file %s removed from order %s by %s", file_id, ref, admin["email"])
     return {"ok": True}
 
 
@@ -1568,7 +1567,7 @@ def _file_download(rows: list, user: dict, conn, request: Request) -> None:
         conn.execute("UPDATE orders SET status = 'delivered', updated_at = ?, updated_by = ? WHERE id = ?",
                      (now, "customer download", order_id))
         db.move_order_stock(conn, order_id, "delivered")
-        log.info("order %s delivered: the customer downloaded every file", order_ref(order_id))
+        log.info("order %s delivered: the customer downloaded every file", db.order_ref(conn, order_id))
 
 
 FILES_OPEN = ("shipped", "delivered")  # order statuses in which a customer may download sent files
@@ -1601,8 +1600,18 @@ def download_order_file(file_id: int, request: Request):
         "Content-Disposition": _disposition("attachment", row["filename"])})
 
 
-@app.get("/api/documents/order-files/{order_id}")
-def download_all_order_files(order_id: int, request: Request):
+def _order_id_for(conn, key: str) -> int | None:
+    """An order from its reference (Y4-PO-..., or PO-00001 for older orders). A bare number is the order id,
+    from links sent before references existed."""
+    if key.isascii() and key.isdigit() and len(key) < 10:
+        row = conn.execute("SELECT id FROM orders WHERE id = ?", (int(key),)).fetchone()
+    else:
+        row = conn.execute("SELECT id FROM orders WHERE ref = ?", (key.upper(),)).fetchone()
+    return row[0] if row else None
+
+
+@app.get("/api/documents/order-files/{key}")
+def download_all_order_files(key: str, request: Request):
     import io
     import zipfile
     user = _doc_user(request)
@@ -1611,7 +1620,8 @@ def download_all_order_files(order_id: int, request: Request):
     if rate_limited(f"zip:{user['id']}", 20, 3600):  # each zip is built in memory from up to many MB of files
         return _html(TOO_MANY_PAGE, 429)
     with db.session() as conn:
-        if not _file_access(conn, user, order_id):
+        order_id = _order_id_for(conn, key)
+        if order_id is None or not _file_access(conn, user, order_id):
             return _doc_missing("file")
         rows = conn.execute("SELECT id, order_id, filename, data FROM order_files WHERE order_id = ? AND removed_at IS NULL ORDER BY id",
                             (order_id,)).fetchall()
@@ -1630,8 +1640,9 @@ def download_all_order_files(order_id: int, request: Request):
                 seen.add(name.lower())
                 z.writestr(name, r["data"])
         _file_download(rows, user, conn, request)
+        ref = db.order_ref(conn, order_id)
     return Response(buf.getvalue(), media_type="application/zip", headers=DOWNLOAD_HEADERS | {
-        "Content-Disposition": _disposition("attachment", f"{order_ref(order_id)}-files.zip")})
+        "Content-Disposition": _disposition("attachment", f"{ref}-files.zip")})
 
 
 # ───────────── website quote requests ─────────────
@@ -1825,8 +1836,9 @@ def _order_lines(conn, order_id: int) -> list[dict]:
         "SELECT sku, name, platform, region, unit_pence, qty FROM order_items WHERE order_id = ? ORDER BY id", (order_id,))]
 
 
-INVOICE_SELECT = """SELECT i.*, c.number AS credits_number, u.email AS customer_email
-                    FROM invoices i LEFT JOIN invoices c ON c.id = i.credits_invoice_id LEFT JOIN users u ON u.id = i.user_id"""
+INVOICE_SELECT = """SELECT i.*, c.number AS credits_number, u.email AS customer_email, COALESCE(o.ref, '') AS order_ref
+                    FROM invoices i LEFT JOIN invoices c ON c.id = i.credits_invoice_id LEFT JOIN users u ON u.id = i.user_id
+                    LEFT JOIN orders o ON o.id = i.order_id"""
 
 
 def _invoice_row(r) -> dict:
@@ -1835,7 +1847,7 @@ def _invoice_row(r) -> dict:
                               "vat_rate_bp", "net_pence", "vat_pence", "gross_pence", "status", "paid_date", "reason",
                               "credits_number", "created_by")} | {
         "customer": b.get("company") or b.get("contact") or b.get("email"), "email": b.get("email"),
-        "order_ref": order_ref(r["order_id"]) if r["order_id"] else ""}
+        "order_ref": r["order_ref"]}
 
 
 def _check_period(frm: str, to: str) -> tuple[str, str]:
@@ -1918,7 +1930,8 @@ def issue_invoice(order_id: int, body: IssueIn, admin: dict = Depends(require_ad
         net = sum(l["unit_pence"] * l["qty"] for l in lines)
         rate = billing.STANDARD_RATE_BP if treatment == "standard" else 0
         vat = billing.vat_for(net, rate)
-        seq = conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices WHERE kind = 'invoice'").fetchone()[0]
+        seq = max(conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices WHERE kind = 'invoice'").fetchone()[0],
+                  billing.first_seq("invoice"))
         number = billing.number_for("invoice", seq)
         cur = conn.execute(
             """INSERT INTO invoices (kind, seq, number, order_id, user_id, issue_date, supply_date, due_date, vat_treatment, vat_rate_bp,
@@ -1929,7 +1942,7 @@ def issue_invoice(order_id: int, body: IssueIn, admin: dict = Depends(require_ad
              json.dumps(billing.bank_snapshot(s)), int(time.time()), admin["email"]),
         )
         row = conn.execute(f"{INVOICE_SELECT} WHERE i.id = ?", (cur.lastrowid,)).fetchone()
-    log.info("invoice %s issued for %s by %s", number, order_ref(order_id), admin["email"])
+    log.info("invoice %s issued for %s by %s", number, row["order_ref"], admin["email"])
     mail.invoice_issued(_invoice_row(row), json.loads(row["bank_json"]))
     return _invoice_row(row)
 
@@ -2054,17 +2067,18 @@ def _with_default_treatment(conn, orders: list[dict]) -> list[dict]:
     return orders
 
 
-@app.get("/api/documents/proforma/{order_id}")
-def proforma_document(order_id: int, request: Request):
+@app.get("/api/documents/proforma/{key}")
+def proforma_document(key: str, request: Request):
     user = _doc_user(request)
     if not user:
         return _html(SIGN_IN_PAGE, 401)
     with db.session() as conn:
-        o = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+        order_id = _order_id_for(conn, key)
+        o = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone() if order_id is not None else None
         if not o or (user["role"] != "admin" and o["user_id"] != user["id"]):
             return _doc_missing("proforma")
         s = billing.load_settings(conn)
-        lines = _order_lines(conn, order_id)
+        lines = _order_lines(conn, o["id"])
         buyer = _buyer(conn, o["user_id"])
     net = sum(l["unit_pence"] * l["qty"] for l in lines)
     treatment = billing.default_treatment(buyer, s)  # same IVA treatment the invoice would normally get
@@ -2072,8 +2086,8 @@ def proforma_document(order_id: int, request: Request):
     vat = billing.vat_for(net, rate)
     issue = date.fromtimestamp(o["created_at"]).isoformat()
     return _html(billing.render({
-        "kind": "proforma", "number": f"PF-{order_ref(order_id)}", "issue_date": issue, "supply_date": issue,
-        "due_date": "", "order_ref": order_ref(order_id), "seller": billing.seller_snapshot(s), "buyer": buyer,
+        "kind": "proforma", "number": f"PF-{o['ref']}", "issue_date": issue, "supply_date": issue,
+        "due_date": "", "order_ref": o["ref"], "seller": billing.seller_snapshot(s), "buyer": buyer,
         "bank": billing.bank_snapshot(s), "lines": lines, "net": net, "vat": vat, "gross": net + vat, "rate_bp": rate,
         "treatment": treatment, "status": o["status"],
     }))

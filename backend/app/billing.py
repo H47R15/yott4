@@ -167,9 +167,19 @@ def nice_date(iso: str) -> str:
     return date.fromisoformat(iso).strftime("%-d %B %Y") if iso else ""
 
 
+# Invoices are numbered Y4-<year>-<n>, with n starting at 3301 and running on in sequence (never reset, never skipped).
+INVOICE_FIRST_SEQ = 3301
+
+
+def first_seq(kind: str) -> int:
+    return INVOICE_FIRST_SEQ if kind == "invoice" else 1
+
+
 def number_for(kind: str, seq: int) -> str:
     """Italian invoice numbers run in sequence; the year keeps them unique across years."""
-    return f"{'INV' if kind == 'invoice' else 'CN'}-{date.today().year}-{seq:05d}"
+    if kind == "invoice":
+        return f"Y4-{date.today().year}-{seq}"
+    return f"CN-{date.today().year}-{seq:05d}"
 
 
 def is_eu(country: str) -> bool:
@@ -380,7 +390,7 @@ def render(doc: dict) -> str:
 def doc_from_invoice(r) -> dict:
     return {
         "kind": r["kind"], "number": r["number"], "issue_date": r["issue_date"], "supply_date": r["supply_date"],
-        "due_date": r["due_date"], "order_ref": f"PO-{r['order_id']:05d}" if r["order_id"] else "",
+        "due_date": r["due_date"], "order_ref": (r["order_ref"] if "order_ref" in r.keys() else ""),
         "seller": json.loads(r["seller_json"]), "buyer": json.loads(r["buyer_json"]), "bank": json.loads(r["bank_json"]),
         "lines": json.loads(r["lines_json"]), "net": r["net_pence"], "vat": r["vat_pence"], "gross": r["gross_pence"],
         "rate_bp": r["vat_rate_bp"], "treatment": r["vat_treatment"], "status": r["status"], "paid_date": r["paid_date"],
@@ -418,7 +428,7 @@ def ledger_csv(rows) -> str:
         b = json.loads(r["buyer_json"])
         w.writerow([_safe(x) for x in (
             "Invoice" if r["kind"] == "invoice" else "Credit note", r["number"], r["issue_date"], r["supply_date"], r["due_date"],
-            f"PO-{r['order_id']:05d}" if r["order_id"] else "", r["credits_number"] or "", b.get("company") or b.get("contact"),
+            (r["order_ref"] if "order_ref" in r.keys() else ""), r["credits_number"] or "", b.get("company") or b.get("contact"),
             b.get("email"), b.get("vat_number"), b.get("sdi_code"), b.get("country"),
             _treatment_label(r["vat_treatment"], b.get("country", "")),
             f"{r['vat_rate_bp'] / 100:.2f}", f"{r['net_pence'] / 100:.2f}", f"{r['vat_pence'] / 100:.2f}", f"{r['gross_pence'] / 100:.2f}",

@@ -223,7 +223,7 @@ export default function AdminOrders({ onCount }) {
                     <Delivery key={`${o.id}-${o.updated_at}`} order={o} busy={busy} setBusy={setBusy} setError={setError}
                       onDone={(msg) => { setFlash(msg); load(); onCount?.(); }} />
                     <div className="pt-docs">
-                      <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.id)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.staff.orders.proforma')}</a>
+                      <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.ref)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.staff.orders.proforma')}</a>
                       {o.invoice ? (
                         <a className="btn btn--small btn--ghost" href={docUrl.invoice(o.invoice.number)} target="_blank" rel="noreferrer">
                           <Icon name="check" /> {t('portal.staff.orders.invoice', { number: o.invoice.number, status: o.invoice.status === 'paid' ? t('portal.staff.orders.paid') : t('portal.staff.orders.unpaid') })}

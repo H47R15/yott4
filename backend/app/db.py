@@ -406,6 +406,15 @@ MIGRATIONS = [
     # 20: the language customer emails go out in: 'en', 'it' or '' (not known yet, emails default to Italian).
     # Saved from the portal's Accept-Language header (see remember_lang in main.py).
     "ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT '';",
+    # 21: random order references (Y4-PO-XXXXXXX), so customers can't count our orders. Orders placed before this
+    # keep the PO-00001 style number they were given (it's already on their emails and invoices). Set once, never changed.
+    """
+    ALTER TABLE orders ADD COLUMN ref TEXT NOT NULL DEFAULT '';
+    UPDATE orders SET ref = printf('PO-%05d', id);
+    CREATE UNIQUE INDEX orders_ref ON orders (ref) WHERE ref != '';
+    CREATE TRIGGER orders_ref_locked BEFORE UPDATE OF ref ON orders WHEN OLD.ref != '' AND NEW.ref IS NOT OLD.ref
+        BEGIN SELECT RAISE(ABORT, 'Order references cannot be changed'); END;
+    """,
 ]
 
 # No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.
@@ -420,6 +429,23 @@ def new_agreement_ref(conn: sqlite3.Connection) -> str:
         if not conn.execute("SELECT 1 FROM agreement_refs WHERE ref = ?", (ref,)).fetchone():
             return ref
     raise RuntimeError("Could not create a unique agreement reference")
+
+
+ORDER_PREFIX = "Y4-PO-"
+
+
+def new_order_ref(conn: sqlite3.Connection) -> str:
+    """A reference no order uses yet, in the same style as agreements. The UNIQUE index is the final guard."""
+    for _ in range(25):
+        ref = ORDER_PREFIX + "".join(secrets.choice(REF_ALPHABET) for _ in range(7))
+        if not conn.execute("SELECT 1 FROM orders WHERE ref = ?", (ref,)).fetchone():
+            return ref
+    raise RuntimeError("Could not create a unique order reference")
+
+
+def order_ref(conn: sqlite3.Connection, order_id: int) -> str:
+    row = conn.execute("SELECT ref FROM orders WHERE id = ?", (order_id,)).fetchone()
+    return row[0] if row else ""
 
 
 def save_agreement_ref(conn: sqlite3.Connection, agreement_id: int, ref: str) -> None:

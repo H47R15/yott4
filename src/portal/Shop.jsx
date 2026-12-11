@@ -408,7 +408,7 @@ const INV_VIEW = {
 export function MyOrders({ justPlaced }) {
   const { t } = useTranslation();
   const [orders, setOrders] = useState(null);
-  const [open, setOpen] = useState(justPlaced?.id ?? null);
+  const [open, setOpen] = useState(justPlaced?.ref ?? null);
   const [q, setQ] = useState('');
   const [view, setView] = useState('all');
   const shown = (orders || []).filter((o) => ORDER_VIEW[view](o) && matches(o, q));
@@ -431,13 +431,13 @@ export function MyOrders({ justPlaced }) {
       ) : (
         <div className="pt-apps">
           {shown.map((o) => (
-            <article key={o.id} className={`pt-app-row ${open === o.id ? 'is-open' : ''}`}>
-              <button className="pt-app-row__head" onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>
+            <article key={o.ref} className={`pt-app-row ${open === o.ref ? 'is-open' : ''}`}>
+              <button className="pt-app-row__head" onClick={() => setOpen(open === o.ref ? null : o.ref)} aria-expanded={open === o.ref}>
                 <div><strong>{o.ref}</strong><span>{t('portal.shop.common.products', { count: o.items.length })} · {t('portal.shop.common.units', { count: o.items.reduce((s, i) => s + i.qty, 0), n: o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('it-IT', { useGrouping: 'always' }) })}</span></div>
                 <span className="pt-app-row__meta">{money(o.total_pence)}<br />{fmtDate(o.created_at)}</span>
                 <OrderStatus status={o.status} />
               </button>
-              {open === o.id && (
+              {open === o.ref && (
                 <div className="pt-app-row__body">
                   <OrderLines order={o} />
                   {o.note && <p className="pt-note"><b>{t('portal.shop.orders.yourNote')}</b> {o.note}</p>}
@@ -454,7 +454,7 @@ export function MyOrders({ justPlaced }) {
                       </ul>
                       {o.files.length > 1 && (
                         <div className="pt-actions">
-                          <a className="btn btn--small" href={docUrl.orderFiles(o.id)} onClick={refreshSoon}><Icon name="download" /> {t('portal.shop.orders.downloadAll', { count: o.files.length })}</a>
+                          <a className="btn btn--small" href={docUrl.orderFiles(o.ref)} onClick={refreshSoon}><Icon name="download" /> {t('portal.shop.orders.downloadAll', { count: o.files.length })}</a>
                         </div>
                       )}
                     </div>
@@ -463,7 +463,7 @@ export function MyOrders({ justPlaced }) {
                     <p className="pt-note"><b>{t('portal.shop.orders.deliveringTo')}</b> {o.delivery_to.replace(/\n/g, ', ')}</p>
                   )}
                   <div className="pt-docs">
-                    {o.status !== 'cancelled' && <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.id)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.shop.orders.proforma')}</a>}
+                    {o.status !== 'cancelled' && <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.ref)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.shop.orders.proforma')}</a>}
                     {o.invoice && <a className="btn btn--small" href={docUrl.invoice(o.invoice.number)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.shop.orders.invoice', { number: o.invoice.number })}</a>}
                   </div>
                 </div>
@@ -498,7 +498,7 @@ export function CustomerOverview({ go }) {
           ) : (
             <div className="pt-table pt-table--stack" role="table">
               {recent.map((o) => (
-                <div className="pt-tr pt-tr--recent" role="row" key={o.id}>
+                <div className="pt-tr pt-tr--recent" role="row" key={o.ref}>
                   <span className="pt-td-main">{o.ref}<small>{t('portal.shop.common.products', { count: o.items.length })}</small></span>
                   <span data-label={t('portal.shop.overview.placed')}>{fmtDate(o.created_at)}</span>
                   <span className="pt-td-main" data-label={t('portal.shop.common.total')}>{money(o.total_pence)}</span>

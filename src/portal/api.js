@@ -126,9 +126,9 @@ export async function uploadOrderFile(orderId, file) {
 
 export const docUrl = {
   orderFile: (id) => `/api/documents/order-file/${id}`,
-  orderFiles: (orderId) => `/api/documents/order-files/${orderId}`,
+  orderFiles: (ref) => `/api/documents/order-files/${encodeURIComponent(ref)}`,
   invoice: (number) => `/api/documents/invoice/${encodeURIComponent(number)}`,
-  proforma: (orderId) => `/api/documents/proforma/${orderId}`,
+  proforma: (ref) => `/api/documents/proforma/${encodeURIComponent(ref)}`,
   kyc: (id) => `/api/documents/kyc/${id}`,
   agreement: (id) => `/api/documents/agreement/${id}`,
 };
