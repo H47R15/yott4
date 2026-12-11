@@ -7,6 +7,7 @@ import { useTurnstile } from './portal/turnstile.js';
 import { navigate } from './router.js';
 import { useTranslation } from 'react-i18next';
 import { BRAND_LOGOS } from './brandLogos.js';
+const GearScene = lazy(() => import('./GearScene.jsx'));
 import LangSwitch from './i18n/LangSwitch.jsx';
 import Footer from './Footer.jsx';
 import { PostCard } from './news/News.jsx';
@@ -314,9 +315,28 @@ function GamesArt() {
 }
 
 // Consoles, accessories and toys: a console, a controller with live sticks and buttons, a headset and a toy robot.
+// The console models are free to use under CC BY 4.0 as long as their authors are credited (shown under the 3D scene)
+const GEAR_CREDITS = [
+  ['Xbox Series X', 'Abdurhman Aljagthami', 'https://sketchfab.com/3d-models/xbox-series-x-29460c063c7b4046aea8be633f90210e'],
+  ['Nintendo Switch 2', 'Nicolas Pinilla', 'https://sketchfab.com/3d-models/nintendo-switch-2-9e93543e1c844fa59c19a99b8cad91af'],
+  ['DualSense', 'miwaVV', 'https://sketchfab.com/3d-models/dualsense-14a6fa6d7078463380cc72fe0bc5acb0'],
+  ['Funko Pop Vinyl', 'Condo', 'https://sketchfab.com/3d-models/condos-funko-pop-vinyl-f381707cc2514f3daf7fc9e9dbce0c43'],
+];
+
 function GearArt() {
+  // the 3D models (and three.js) load only when this panel gets near the screen; the drawn scene shows until they are ready
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '0px 800px 400px 800px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="art art--gear" aria-hidden="true">
+    <>
+    <div ref={ref} className={`art art--gear${ready ? ' is-3d' : ''}`} aria-hidden="true">
+      {near && <Suspense fallback={null}><GearScene onReady={() => setReady(true)} /></Suspense>}
       <div className="art__stage">
         <svg viewBox="0 0 440 420">
           <defs>
@@ -357,6 +377,15 @@ function GearArt() {
         </svg>
       </div>
     </div>
+    {ready && (
+      <p className="art__credit">
+        3D models, CC BY 4.0:{' '}
+        {GEAR_CREDITS.map(([name, by, url], i) => (
+          <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noreferrer noopener" title={`${name} by ${by} on Sketchfab`}>{by}</a></span>
+        ))}
+      </p>
+    )}
+    </>
   );
 }
 
