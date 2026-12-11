@@ -732,8 +732,11 @@ html.ps-lock, html.ps-lock body { overflow: hidden; overscroll-behavior: none; h
   .pt-login__top-right { gap: 12px; }
   .pt-login__top .pt-link { font-size: 13px; padding: 12px 0; white-space: nowrap; }
   .pt-login__main { padding: 20px 0 24px; gap: 20px; }
-  .pt-login__intro .eyebrow { margin-bottom: 10px; }
+  .pt-login__intro .eyebrow { display: none; }
   .pt-login__title { font-size: clamp(34px, 10.5vw, 44px); margin-bottom: 8px; }
+  /* "Welcome back." on one row on phones */
+  .pt-login__title .line { display: inline-block; vertical-align: top; }
+  .pt-login__title .line + .line { margin-left: 0.24em; }
   .pt-login__lede { font-size: 15px; line-height: 1.45; margin: 0; max-width: 34ch; }
   .pt-card { padding: 22px 18px 20px; border-radius: 22px; }
   .pt-card__glow { display: none; }
