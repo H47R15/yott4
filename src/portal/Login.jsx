@@ -15,7 +15,7 @@ function loadGoogle() {
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = resolve;
-    s.onerror = () => reject(new Error("Couldn't load Google sign-in"));
+    s.onerror = () => reject(Object.assign(new Error("Couldn't load Google sign-in"), { code: 'google-load' }));
     document.head.append(s);
   });
 }
@@ -72,9 +72,9 @@ function GoogleButton({ clientId, devAuth, hint, attempt, onCredential, onDev, o
       ro = new ResizeObserver(fit);
       ro.observe(wrap.current);
       setLive(true);
-    }).catch((e) => onError(e.message));
+    }).catch((e) => onError(e.code === 'google-load' ? t('login.googleLoad') : e.message));
     return () => { cancelled = true; ro?.disconnect(); };
-  }, [clientId, hint, attempt, onError, i18n.resolvedLanguage]);
+  }, [clientId, hint, attempt, onError, i18n.resolvedLanguage, t]);
 
   const face = <>{G_LOGO} {t('login.google')}{devAuth && !clientId && <small>dev</small>}</>;
   if (clientId) {

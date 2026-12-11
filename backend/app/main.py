@@ -22,7 +22,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-from . import billing, companies, config, contract_pdf, db, kyc, mail, security, terms
+from . import billing, companies, config, contract_pdf, db, kyc, mail, messages_it, security, terms
 from .security import is_admin_email, is_staff_email, norm_email, rate_limited
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -56,8 +56,9 @@ app = FastAPI(
 
 
 @app.exception_handler(HTTPException)
-async def http_error(_: Request, exc: HTTPException):
-    return JSONResponse({"error": exc.detail}, status_code=exc.status_code, headers={"Cache-Control": "no-store"})
+async def http_error(request: Request, exc: HTTPException):
+    msg = messages_it.translate(exc.detail, request.headers.get("accept-language"))
+    return JSONResponse({"error": msg}, status_code=exc.status_code, headers={"Cache-Control": "no-store"})
 
 
 @app.middleware("http")
@@ -65,7 +66,8 @@ async def guard(request: Request, call_next):
     # CSRF: session cookies are SameSite=Lax, and every write must come from our own site.
     if request.method == "POST" and not config.DEV_AUTH:
         if request.headers.get("origin") not in config.ALLOWED_ORIGINS:
-            return JSONResponse({"error": "Bad origin"}, status_code=403)
+            return JSONResponse({"error": messages_it.translate("Bad origin", request.headers.get("accept-language"))},
+                                status_code=403)
     response = await call_next(request)
     response.headers.setdefault("Cache-Control", "no-store")
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -100,8 +102,9 @@ class BodyLimit:
         limit = next((n for rx, n in self.LIMITS if rx.match(path)), self.DEFAULT)
         headers = dict(scope.get("headers") or [])
         declared = headers.get(b"content-length")
+        lang = headers.get(b"accept-language", b"").decode("latin-1")
         if declared is not None and (not declared.isdigit() or int(declared) > limit):
-            return await self._too_large(send)
+            return await self._too_large(send, lang)
         seen = 0
 
         async def counted():
@@ -116,13 +119,14 @@ class BodyLimit:
         try:
             await self.app(scope, counted, send)
         except _TooLarge:
-            await self._too_large(send)
+            await self._too_large(send, lang)
 
     @staticmethod
-    async def _too_large(send):
+    async def _too_large(send, lang: str = ""):
         await send({"type": "http.response.start", "status": 413,
                     "headers": [(b"content-type", b"application/json"), (b"cache-control", b"no-store")]})
-        await send({"type": "http.response.body", "body": b'{"error":"That request is too large"}'})
+        body = json.dumps({"error": messages_it.translate("That request is too large", lang)}).encode()
+        await send({"type": "http.response.body", "body": body})
 
 
 class _TooLarge(Exception):
@@ -140,7 +144,8 @@ async def sign_body_cap(request: Request, call_next):
     if request.method == "POST" and (request.url.path.startswith("/api/sign/") or request.url.path == "/api/terms/sign"):
         size = request.headers.get("content-length")
         if not size or not size.isdigit() or int(size) > SIGN_BODY_MAX:
-            return JSONResponse({"error": "The signature is too large"}, status_code=413)
+            return JSONResponse({"error": messages_it.translate("The signature is too large", request.headers.get("accept-language"))},
+                                status_code=413)
     return await call_next(request)
 
 
@@ -155,21 +160,37 @@ def landing(role: str, status: str, terms_version: str = "") -> str:
     return "/account" if terms_version == terms.VERSION else "/terms"
 
 
+def header_lang(request: Request) -> str:
+    """The language the page asked in: 'it' when the Accept-Language header's first language is Italian, 'en' for any
+    other language, '' when there is no header (curl, old pages), so nothing is saved."""
+    accept = request.headers.get("accept-language", "").strip()
+    if not accept:
+        return ""
+    return "it" if messages_it.wants_italian(accept) else "en"
+
+
+def remember_lang(conn, email: str, lang: str) -> None:
+    """Save the language customer emails go out in. Writes only when it changed, never on every request."""
+    if lang:
+        conn.execute("UPDATE users SET lang = ? WHERE email = ? AND lang != ?", (lang, email, lang))
+
+
 def start_session(response: Response, request: Request, email: str, role: str,
                   name: str = "", provider: str = "", picture: str = "") -> dict:
     now = int(time.time())
     token, token_hash = security.new_session_token()
     with db.session() as conn:
         conn.execute(
-            """INSERT INTO users (email, role, name, created_at, last_login_at, status, auth_provider, picture)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """INSERT INTO users (email, role, name, created_at, last_login_at, status, auth_provider, picture, lang)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET role = excluded.role,
                  name = CASE WHEN excluded.name != '' THEN excluded.name ELSE users.name END,
                  status = CASE WHEN excluded.role = 'admin' THEN 'approved' ELSE users.status END,
                  auth_provider = excluded.auth_provider,
                  picture = CASE WHEN excluded.picture != '' THEN excluded.picture ELSE users.picture END,
+                 lang = CASE WHEN excluded.lang != '' THEN excluded.lang ELSE users.lang END,
                  last_login_at = excluded.last_login_at""",
-            (email, role, name, now, now, "approved" if role == "admin" else "new", provider, picture),
+            (email, role, name, now, now, "approved" if role == "admin" else "new", provider, picture, header_lang(request)),
         )
         user = conn.execute("SELECT id, status, terms_version FROM users WHERE email = ?", (email,)).fetchone()
         user_id = user["id"]
@@ -193,7 +214,7 @@ def current_user(request: Request) -> dict:
     token_hash = security.hash_token(token)
     with db.session() as conn:
         row = conn.execute(
-            """SELECT u.id, u.email, u.role, u.name, u.picture, u.status, u.terms_version, s.last_seen_at FROM sessions s
+            """SELECT u.id, u.email, u.role, u.name, u.picture, u.status, u.terms_version, u.lang, s.last_seen_at FROM sessions s
                JOIN users u ON u.id = s.user_id
                WHERE s.token_hash = ? AND s.expires_at > ?""",
             (token_hash, now),
@@ -207,6 +228,10 @@ def current_user(request: Request) -> dict:
             row = None
         elif row and now - row["last_seen_at"] > 60:
             conn.execute("UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?", (now, token_hash))
+        lang = header_lang(request)
+        if row and lang and lang != row["lang"]:
+            remember_lang(conn, row["email"], lang)
+            row = {**dict(row), "lang": lang}
     if not row:
         raise HTTPException(401, "Not signed in")
     return dict(row)
@@ -312,8 +337,11 @@ def auth_start(body: EmailIn, request: Request):
                  expires_at = excluded.expires_at, sent_at = excluded.sent_at, attempts = 0""",
             (email, security.hash_code(email, code), now + config.CODE_TTL, now),
         )
+        # The code email goes out in the page's language; an existing user keeps it for later emails too.
+        lang = header_lang(request)
+        remember_lang(conn, email, lang)
     try:
-        mail.send_code(email, code)
+        mail.send_code(email, code, lang or None)
     except Exception:
         log.exception("sending code failed")
         with db.session() as conn:
@@ -465,10 +493,10 @@ def _docs(conn, user_id: int) -> list[dict]:
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error(_: Request, exc: RequestValidationError):
+async def validation_error(request: Request, exc: RequestValidationError):
     errors = exc.errors()
     field = str(errors[0]["loc"][-1]).replace("_", " ") if errors else "form"
-    return JSONResponse({"error": f"Check the {field} field"}, status_code=422)
+    return JSONResponse({"error": messages_it.field_error(field, request.headers.get("accept-language"))}, status_code=422)
 
 
 @app.get("/api/application")

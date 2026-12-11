@@ -16,7 +16,8 @@
     "news": "News",
     "menuOpen": "Open menu",
     "menuClose": "Close menu",
-    "signInPortal": "Sign in to the client portal"
+    "signInPortal": "Sign in to the client portal",
+    "home": "Yotta home"
   },
   "hero": {
     "eyebrow": "Wholesale · Storage · Fast shipping",
@@ -114,7 +115,8 @@
     "verifying": "Checking…",
     "resent": "A new code is on its way.",
     "expired": "Your session has ended. Please sign in again.",
-    "legal": "© {{year}} Yotta · P.IVA IT11210021215 · All rights reserved."
+    "legal": "© {{year}} Yotta · P.IVA IT11210021215 · All rights reserved.",
+    "googleLoad": "Couldn't load Google sign-in"
   },
   "footer": {
     "x": "Yotta on X",
@@ -175,5 +177,139 @@
     },
     "platforms": "Platforms",
     "cta": "Ask for the price list"
+  },
+  "brands": {
+    "aria": "We supply PlayStation, Nintendo Switch 2, Xbox, PC, Logitech and Funko"
+  },
+  "art": {
+    "band": "Y4 EDITION",
+    "day": "DAY",
+    "one": "ONE",
+    "code": "Digital code",
+    "downloading": "Downloading",
+    "ready": "Ready to play",
+    "credits": "3D models, CC BY 4.0:",
+    "creditTitle": "{{name}} by {{by}} on Sketchfab"
+  },
+  "sell": {
+    "eyebrow": "What we sell",
+    "title1": "One partner.",
+    "titleEm": "Three",
+    "title2": "ranges.",
+    "scroll": "Scroll to move through what we stock"
+  },
+  "divisions": {
+    "games": {
+      "name": "Video games",
+      "copy": "Physical and digital games for PlayStation, Xbox, Nintendo and PC at trade prices, from new releases to the back catalogue, for game shops, chains and online sellers.",
+      "points": [
+        "New releases & pre-orders",
+        "Back catalogue",
+        "Digital download codes",
+        "Collector & special editions"
+      ]
+    },
+    "gear": {
+      "name": "Consoles & toys",
+      "copy": "Consoles, controllers, headsets and the accessories players buy with them, plus gaming toys and collectibles, so your shelves carry more than the games.",
+      "points": [
+        "Consoles & bundles",
+        "Controllers & headsets",
+        "Gaming accessories",
+        "Toys & collectibles"
+      ]
+    },
+    "cards": {
+      "name": "Gift cards",
+      "copy": "Gift, top-up and membership cards for the gaming stores your customers use, in the values they ask for. Physical cards for the till, digital codes for online orders.",
+      "points": [
+        "Gift cards",
+        "Wallet top-ups",
+        "Membership cards",
+        "Physical and digital codes"
+      ]
+    }
+  },
+  "network": {
+    "eyebrow": "Italy network",
+    "title1": "Linked across",
+    "titleEm": "every",
+    "title2": "corner",
+    "title3": "of Italy.",
+    "lede": "Our warehouse is in Napoli. From here, orders reach shops and customers in the north, the south, Sicily and Sardinia, most of them within 24 to 48 hours.",
+    "stats": {
+      "dispatch": "dispatch on in-stock orders",
+      "delivery": "to most of Italy",
+      "accuracy": "order accuracy",
+      "minimum": "minimum order: one box"
+    },
+    "mapAria": "Map of Italy showing the Yotta headquarters in Napoli and routes to twelve hubs",
+    "hq": "HEADQUARTERS",
+    "map": {
+      "tyrrhenian": "TYRRHENIAN SEA",
+      "adriatic": "ADRIATIC SEA",
+      "ionian": "IONIAN SEA",
+      "ligurian": "LIGURIAN SEA",
+      "mediterranean": "MEDITERRANEAN SEA",
+      "france": "FRANCE",
+      "switzerland": "SWITZERLAND",
+      "austria": "AUSTRIA",
+      "slovenia": "SLOVENIA",
+      "croatia": "CROATIA",
+      "corsica": "CORSICA"
+    }
+  },
+  "process": {
+    "eyebrow": "How it works",
+    "title1": "From our warehouse",
+    "title2": "to your",
+    "titleEm": "shelf.",
+    "steps": {
+      "apply": {
+        "title": "Apply",
+        "copy": "Open a trade account with your company and VAT details. We confirm it quickly."
+      },
+      "order": {
+        "title": "Order",
+        "copy": "Pick from our price list, in any quantity, from one box to full pallets."
+      },
+      "pack": {
+        "title": "Pack",
+        "copy": "We pick, check and pack your order in our Napoli warehouse the same day."
+      },
+      "deliver": {
+        "title": "Deliver",
+        "copy": "Tracked shipping to your shop, your warehouse or your customer’s door."
+      }
+    }
+  },
+  "marquee": {
+    "stock": "Stock up",
+    "ship": "Ship faster",
+    "sell": "Sell more"
+  },
+  "contact": {
+    "title1": "Ready to",
+    "titleEm": "order?",
+    "lede": "Tell us what you sell and how much you need. We reply within one business day with prices and availability.",
+    "support": "Support",
+    "b2b": "B2B",
+    "name": "Name",
+    "company": "Company",
+    "optional": "(optional)",
+    "email": "Work email",
+    "need": "What do you need?",
+    "needGames": "Video games",
+    "needGear": "Consoles, accessories & toys",
+    "needCards": "Gift cards",
+    "needAll": "All of it",
+    "more": "Tell us more",
+    "website": "Website",
+    "send": "Send request",
+    "sending": "Sending…",
+    "doneTitle": "Thanks, we’re on it.",
+    "doneSub": "Expect a reply within one business day.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorAlso": "You can also email {{email}}."
   }
 }

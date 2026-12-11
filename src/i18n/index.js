@@ -7,6 +7,15 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './locales/en.json';
 import it from './locales/it.json';
 
+// The customer portal keeps its text in locales/portal/<area>.<lang>.json (e.g. shop.it.json); each file lands
+// under portal.<area>, so a component uses t('portal.shop.addToCart').
+const portalFiles = import.meta.glob('./locales/portal/*.json', { eager: true, import: 'default' });
+const portal = { en: {}, it: {} };
+for (const [path, data] of Object.entries(portalFiles)) {
+  const [, area, lang] = path.match(/\/([\w-]+)\.(en|it)\.json$/) || [];
+  if (area && portal[lang]) portal[lang][area] = data;
+}
+
 export const LANG_KEY = 'yott4.lang';
 
 export const LANGUAGES = [
@@ -18,7 +27,7 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en: { translation: en }, it: { translation: it } },
+    resources: { en: { translation: { ...en, portal: portal.en } }, it: { translation: { ...it, portal: portal.it } } },
     supportedLngs: LANGUAGES.map((l) => l.code),
     nonExplicitSupportedLngs: true, // it-IT, it-CH → it
     load: 'languageOnly',

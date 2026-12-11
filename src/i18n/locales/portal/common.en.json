@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "uploadFailed": "Upload failed. Try again.",
+    "fileTooBig": "That file is over 10 MB. Try a smaller scan or photo.",
+    "orderFileTooBig": "{{name}} is over 10 MB. Zip it or split it into smaller files.",
+    "checkLoad": "Couldn't load the security check",
+    "checkFailed": "Security check failed. Please try again.",
+    "checkTimeout": "Security check timed out. Please try again.",
+    "checkLoading": "Security check is still loading. Try again in a moment."
+  }
+}

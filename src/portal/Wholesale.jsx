@@ -1,5 +1,7 @@
 // Staff wholesale table. WSP (our buying price) is staff only; customers see SRP.
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import i18n from '../i18n/index.js';
 import { api } from './api.js';
 import { Empty, Icon, ListToolbar, Stat, fmtDate, money } from './ui.jsx';
 
@@ -51,11 +53,11 @@ function fromForm(f) {
 }
 
 function checkProduct(p) {
-  if (p.sku && !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,39}$/.test(p.sku)) return 'SKU: letters, numbers and . _ / - only (or leave it empty)';
-  if (p.name.length < 2) return 'Add a product name';
-  if (p.price_pence == null || Number.isNaN(p.price_pence)) return 'Add the SRP (the price customers pay)';
-  if (Number.isNaN(p.cost_pence)) return 'WSP must be a number';
-  if (!Number.isInteger(p.stock) || p.stock < 0) return 'Quantity must be a whole number';
+  if (p.sku && !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,39}$/.test(p.sku)) return i18n.t('portal.shop.ws.errors.sku');
+  if (p.name.length < 2) return i18n.t('portal.shop.ws.errors.name');
+  if (p.price_pence == null || Number.isNaN(p.price_pence)) return i18n.t('portal.shop.ws.errors.srp');
+  if (Number.isNaN(p.cost_pence)) return i18n.t('portal.shop.ws.errors.wsp');
+  if (!Number.isInteger(p.stock) || p.stock < 0) return i18n.t('portal.shop.ws.errors.qty');
   return '';
 }
 
@@ -111,6 +113,7 @@ function downloadCsv(items) {
 }
 
 function ProductForm({ initial, platforms, regions, onSave, onDelete, onCancel }) {
+  const { t } = useTranslation();
   const [f, setF] = useState(initial);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -137,42 +140,42 @@ function ProductForm({ initial, platforms, regions, onSave, onDelete, onCancel }
   return (
     <form className="pt-pform" onSubmit={submit} noValidate>
       <div className="pt-pform__grid">
-        <label className="pt-field pt-pform__name"><span>Product name <i>*</i></span>
-          <input value={f.name} onChange={set('name')} maxLength={160} placeholder="Product name as customers see it" autoFocus={!initial.id} /></label>
-        <label className="pt-field"><span>Platform <small>(optional)</small></span>
-          <input value={f.platform} onChange={set('platform')} maxLength={40} list="pt-plats" placeholder="e.g. PS5" /></label>
-        <label className="pt-field"><span>Region</span>
-          <input value={f.region} onChange={set('region')} maxLength={40} list="pt-regions" placeholder="e.g. EU, PEGI" /></label>
-        <label className="pt-field pt-field--staff"><span>WSP € <small>(our buying price, staff only)</small></span>
+        <label className="pt-field pt-pform__name"><span>{t('portal.shop.ws.form.name')} <i>*</i></span>
+          <input value={f.name} onChange={set('name')} maxLength={160} placeholder={t('portal.shop.ws.form.namePlaceholder')} autoFocus={!initial.id} /></label>
+        <label className="pt-field"><span>{t('portal.shop.ws.form.platform')} <small>{t('portal.shop.ws.form.optional')}</small></span>
+          <input value={f.platform} onChange={set('platform')} maxLength={40} list="pt-plats" placeholder={t('portal.shop.ws.form.platformPlaceholder')} /></label>
+        <label className="pt-field"><span>{t('portal.shop.ws.form.region')}</span>
+          <input value={f.region} onChange={set('region')} maxLength={40} list="pt-regions" placeholder={t('portal.shop.ws.form.regionPlaceholder')} /></label>
+        <label className="pt-field pt-field--staff"><span>WSP € <small>{t('portal.shop.ws.form.wspHint')}</small></span>
           <input value={f.wsp} onChange={set('wsp')} inputMode="decimal" placeholder="0.00" /></label>
-        <label className="pt-field"><span>SRP € <i>*</i> <small>(customers pay)</small></span>
+        <label className="pt-field"><span>SRP € <i>*</i> <small>{t('portal.shop.ws.form.srpHint')}</small></span>
           <input value={f.srp} onChange={set('srp')} inputMode="decimal" placeholder="0.00" /></label>
-        <label className="pt-field"><span>Quantity <small>(free to sell{initial?.on_hold > 0 ? `, ${initial.on_hold} more on hold for orders` : ''})</small></span>
+        <label className="pt-field"><span>{t('portal.shop.ws.form.quantity')} <small>{initial?.on_hold > 0 ? t('portal.shop.ws.form.qtyHintHold', { n: initial.on_hold }) : t('portal.shop.ws.form.qtyHint')}</small></span>
           <input value={f.stock} onChange={set('stock')} inputMode="numeric" placeholder="0" /></label>
-        <label className="pt-field"><span>Delivery time</span>
-          <input value={f.lead_time} onChange={set('lead_time')} maxLength={60} list="pt-leads" placeholder="e.g. 3-5 working days" /></label>
-        <label className="pt-field"><span>SKU <small>(optional, made for you)</small></span>
-          <input value={f.sku} onChange={set('sku')} maxLength={40} placeholder="Auto" /></label>
+        <label className="pt-field"><span>{t('portal.shop.ws.form.delivery')}</span>
+          <input value={f.lead_time} onChange={set('lead_time')} maxLength={60} list="pt-leads" placeholder={t('portal.shop.ws.form.deliveryPlaceholder')} /></label>
+        <label className="pt-field"><span>SKU <small>{t('portal.shop.ws.form.skuHint')}</small></span>
+          <input value={f.sku} onChange={set('sku')} maxLength={40} placeholder={t('portal.shop.ws.form.skuPlaceholder')} /></label>
         <div className="pt-margin">
-          <span>Margin</span>
-          <strong className={m != null && m < 0 ? 'is-neg' : ''}>{m == null ? 'Add WSP and SRP' : `${money(m)}${live.price_pence ? ` · ${Math.round((m / live.price_pence) * 100)}%` : ''}`}</strong>
+          <span>{t('portal.shop.ws.form.margin')}</span>
+          <strong className={m != null && m < 0 ? 'is-neg' : ''}>{m == null ? t('portal.shop.ws.form.marginMissing') : `${money(m)}${live.price_pence ? ` · ${Math.round((m / live.price_pence) * 100)}%` : ''}`}</strong>
         </div>
         <label className="pt-toggle">
           <input type="checkbox" checked={f.active} onChange={set('active')} />
-          <span><strong>Visible to customers</strong><small>Hidden products stay saved but don't show in the customer catalogue</small></span>
+          <span><strong>{t('portal.shop.ws.form.visible')}</strong><small>{t('portal.shop.ws.form.visibleHint')}</small></span>
         </label>
       </div>
       <datalist id="pt-plats">{platforms.map((c) => <option key={c} value={c} />)}</datalist>
       <datalist id="pt-regions">{regions.map((c) => <option key={c} value={c} />)}</datalist>
-      <datalist id="pt-leads">{['Next working day', '2-3 working days', '3-5 working days', '1-2 weeks', 'Pre-order'].map((c) => <option key={c} value={c} />)}</datalist>
+      <datalist id="pt-leads">{['nextDay', 'd23', 'd35', 'w12', 'preorder'].map((k) => t(`portal.shop.ws.form.leads.${k}`)).map((c) => <option key={c} value={c} />)}</datalist>
       {error && <p className="pt-error">{error}</p>}
       <div className="pt-actions">
-        <button className="btn btn--small" disabled={busy}><Icon name="check" /> {initial.id ? 'Save changes' : 'Add product'}</button>
-        <button type="button" className="btn btn--small btn--ghost" disabled={busy} onClick={onCancel}>Cancel</button>
+        <button className="btn btn--small" disabled={busy}><Icon name="check" /> {initial.id ? t('portal.shop.ws.form.save') : t('portal.shop.ws.form.add')}</button>
+        <button type="button" className="btn btn--small btn--ghost" disabled={busy} onClick={onCancel}>{t('portal.shop.common.cancel')}</button>
         {initial.id && (
           <button type="button" className={`btn btn--small btn--ghost pt-danger ${sure ? 'is-armed' : ''}`} disabled={busy} onClick={remove}
             onBlur={() => setSure(false)}>
-            <Icon name="x" /> {sure ? 'Click again to delete for good' : 'Delete'}
+            <Icon name="x" /> {sure ? t('portal.shop.ws.form.deleteSure') : t('portal.shop.ws.form.delete')}
           </button>
         )}
       </div>
@@ -181,6 +184,7 @@ function ProductForm({ initial, platforms, regions, onSave, onDelete, onCancel }
 }
 
 function ImportPanel({ existing, onDone, onCancel }) {
+  const { t } = useTranslation();
   const [rows, setRows] = useState(null);
   const [problems, setProblems] = useState([]);
   const [error, setError] = useState('');
@@ -191,7 +195,7 @@ function ImportPanel({ existing, onDone, onCancel }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(''); setRows(null); setProblems([]);
-    if (file.size > 2_000_000) { setError('That file is over 2 MB. Split it into smaller files.'); return; }
+    if (file.size > 2_000_000) { setError(t('portal.shop.ws.import.tooBig')); return; }
     const table = parseCsv((await file.text()).replace(/^﻿/, ''));
     const head = (table.shift() || []).map((h) => h.trim().toLowerCase().replace(/[^a-z]/g, ''));
     const col = (...names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1;
@@ -200,7 +204,7 @@ function ImportPanel({ existing, onDone, onCancel }) {
       wsp: col('wsp', 'cost', 'buyingprice'), srp: col('srp', 'price', 'sellingprice'), stock: col('quantity', 'qty', 'stock'),
       lead: col('delivery', 'deliverytime', 'leadtime'), visible: col('visible', 'active', 'live'),
     };
-    if (at.name < 0 || at.srp < 0) { setError('The first row needs at least these columns: name, srp'); return; }
+    if (at.name < 0 || at.srp < 0) { setError(t('portal.shop.ws.import.needCols')); return; }
     const out = []; const bad = []; const seen = new Set();
     table.forEach((r, i) => {
       const v = (k) => (at[k] >= 0 ? (r[at[k]] ?? '').trim() : '');
@@ -210,17 +214,17 @@ function ImportPanel({ existing, onDone, onCancel }) {
         stock: v('stock') === '' ? 0 : Number(v('stock').replace(/,/g, '')), lead_time: v('lead'),
         active: at.visible < 0 ? true : yes(v('visible')),
       };
-      const problem = checkProduct(p) || (p.sku && seen.has(p.sku) ? 'SKU appears twice in the file' : '');
+      const problem = checkProduct(p) || (p.sku && seen.has(p.sku) ? t('portal.shop.ws.import.dupSku') : '');
       if (p.sku) seen.add(p.sku);
-      if (problem) bad.push(`Row ${i + 2}${p.name ? ` (${p.name.slice(0, 40)})` : ''}: ${problem}`); else out.push(p);
+      if (problem) bad.push(p.name ? t('portal.shop.ws.import.rowNamed', { row: i + 2, name: p.name.slice(0, 40), problem }) : t('portal.shop.ws.import.row', { row: i + 2, problem })); else out.push(p);
     });
-    if (!out.length && !bad.length) { setError('No products found in that file'); return; }
+    if (!out.length && !bad.length) { setError(t('portal.shop.ws.import.noProducts')); return; }
     setRows(out); setProblems(bad);
   }
 
   async function run() {
     setBusy(true); setError('');
-    try { const r = await api.importProducts(rows); onDone(`${r.added} added, ${r.updated} updated`); }
+    try { const r = await api.importProducts(rows); onDone(t('portal.shop.ws.import.result', { added: r.added, updated: r.updated })); }
     catch (err) { setError(err.message); setBusy(false); }
   }
 
@@ -228,27 +232,25 @@ function ImportPanel({ existing, onDone, onCancel }) {
   return (
     <div className="pt-pform">
       <p className="pt-note">
-        Upload a CSV (Excel: Save as CSV) with the columns <code>name, platform, region, wsp, srp, quantity, delivery</code>.
-        Optional: <code>sku, visible</code>. Prices in euro, e.g. 19,99 or 19.99. Rows with a known SKU update that product; everything else is added.
-        Tip: export first to get a ready-made template.
+        <Trans i18nKey="portal.shop.ws.import.help" components={[<code key="c0" />, <code key="c1" />]} />
       </p>
       <label className="pt-file">
         <input type="file" accept=".csv,text/csv" onChange={pick} />
-        <Icon name="upload" /> <span>Choose a CSV file</span>
+        <Icon name="upload" /> <span>{t('portal.shop.ws.import.choose')}</span>
       </label>
       {error && <p className="pt-error">{error}</p>}
       {rows && (
         <p className="pt-note pt-note--ok">
-          {rows.length ? <>Ready: <strong>{rows.length - updates} new</strong> and <strong>{updates} updates</strong>.</> : 'Nothing to import.'}
-          {problems.length > 0 && ` ${problems.length} row${problems.length > 1 ? 's' : ''} skipped:`}
+          {rows.length ? <Trans i18nKey="portal.shop.ws.import.ready" values={{ fresh: rows.length - updates, updates }} components={{ b: <strong /> }} /> : t('portal.shop.ws.import.nothing')}
+          {problems.length > 0 && ` ${t('portal.shop.ws.import.skipped', { count: problems.length })}`}
         </p>
       )}
       {problems.length > 0 && (
-        <ul className="pt-problems">{problems.slice(0, 8).map((m) => <li key={m}>{m}</li>)}{problems.length > 8 && <li>and {problems.length - 8} more</li>}</ul>
+        <ul className="pt-problems">{problems.slice(0, 8).map((m) => <li key={m}>{m}</li>)}{problems.length > 8 && <li>{t('portal.shop.ws.import.more', { count: problems.length - 8 })}</li>}</ul>
       )}
       <div className="pt-actions">
-        {rows?.length > 0 && <button className="btn btn--small" disabled={busy} onClick={run}><Icon name="upload" /> Import {rows.length} product{rows.length > 1 ? 's' : ''}</button>}
-        <button type="button" className="btn btn--small btn--ghost" disabled={busy} onClick={onCancel}>Cancel</button>
+        {rows?.length > 0 && <button className="btn btn--small" disabled={busy} onClick={run}><Icon name="upload" /> {t('portal.shop.ws.import.run', { count: rows.length })}</button>}
+        <button type="button" className="btn btn--small btn--ghost" disabled={busy} onClick={onCancel}>{t('portal.shop.common.cancel')}</button>
       </div>
     </div>
   );
@@ -257,6 +259,7 @@ function ImportPanel({ existing, onDone, onCancel }) {
 const VIEWS = [['all', 'All'], ['live', 'Visible'], ['hidden', 'Hidden'], ['out', 'Out of stock']];
 
 export default function Wholesale() {
+  const { t } = useTranslation();
   const [items, setItems] = useState(null);
   const [q, setQ] = useState('');
   const [view, setView] = useState('all');
@@ -266,7 +269,7 @@ export default function Wholesale() {
 
   const load = () => api.products().then(setItems).catch((e) => { setItems([]); setError(e.message); });
   useEffect(() => { load(); }, []);
-  useEffect(() => { if (!flash) return undefined; const t = setTimeout(() => setFlash(''), 4000); return () => clearTimeout(t); }, [flash]);
+  useEffect(() => { if (!flash) return undefined; const timer = setTimeout(() => setFlash(''), 4000); return () => clearTimeout(timer); }, [flash]);
 
   const all = items || [];
   const uniq = (k, extra = []) => [...new Set([...all.map((p) => p[k]), ...extra].filter(Boolean))].sort();
@@ -283,12 +286,12 @@ export default function Wholesale() {
 
   const done = (msg) => { setEdit(null); setFlash(msg); load(); };
   const save = async (p) => {
-    if (edit === 'new') { await api.createProduct(p); done(`${p.name} added`); }
-    else { await api.updateProduct(edit, p); done(`${p.name} saved`); }
+    if (edit === 'new') { await api.createProduct(p); done(t('portal.shop.ws.flash.added', { name: p.name })); }
+    else { await api.updateProduct(edit, p); done(t('portal.shop.ws.flash.saved', { name: p.name })); }
   };
   const toggle = async (p) => {
     setError('');
-    try { await api.updateProduct(p.id, { ...p, active: !p.active }); setFlash(`${p.name} is now ${p.active ? 'hidden' : 'visible'}`); load(); }
+    try { await api.updateProduct(p.id, { ...p, active: !p.active }); setFlash(t(p.active ? 'portal.shop.ws.flash.nowHidden' : 'portal.shop.ws.flash.nowVisible', { name: p.name })); load(); }
     catch (e) { setError(e.message); }
   };
   const editing = typeof edit === 'number' ? all.find((p) => p.id === edit) : null;
@@ -296,15 +299,15 @@ export default function Wholesale() {
   return (
     <>
       <div className="pt-stats">
-        <Stat label="Products" value={items ? all.length : null} note={items ? `${live} visible, ${all.length - live} hidden` : ''} />
-        <Stat label="Units in stock" value={items ? all.reduce((s, p) => s + p.stock + (p.on_hold || 0), 0).toLocaleString('it-IT', { useGrouping: 'always' }) : null}
-          note={items ? `${onHold.toLocaleString('it-IT', { useGrouping: 'always' })} on hold for orders · ${sold.toLocaleString('it-IT', { useGrouping: 'always' })} sold` : ''} />
-        <Stat label="Stock at WSP" value={items ? money(stockValue) : null} note="Units in stock × buying price" />
+        <Stat label={t('portal.shop.ws.stats.products')} value={items ? all.length : null} note={items ? t('portal.shop.ws.stats.productsNote', { live, hidden: all.length - live }) : ''} />
+        <Stat label={t('portal.shop.ws.stats.units')} value={items ? all.reduce((s, p) => s + p.stock + (p.on_hold || 0), 0).toLocaleString('it-IT', { useGrouping: 'always' }) : null}
+          note={items ? t('portal.shop.ws.stats.unitsNote', { hold: onHold.toLocaleString('it-IT', { useGrouping: 'always' }), sold: sold.toLocaleString('it-IT', { useGrouping: 'always' }) }) : ''} />
+        <Stat label={t('portal.shop.ws.stats.value')} value={items ? money(stockValue) : null} note={t('portal.shop.ws.stats.valueNote')} />
       </div>
 
       {(edit === 'new' || editing) && (
         <section className="pt-panel pt-panel--edit">
-          <header><h3>{editing ? `Edit ${editing.name}` : 'Add a product'}</h3>{editing && <span className="pt-chip">{editing.sku} · updated {fmtDate(editing.updated_at)}</span>}</header>
+          <header><h3>{editing ? t('portal.shop.ws.editTitle', { name: editing.name }) : t('portal.shop.ws.addTitle')}</h3>{editing && <span className="pt-chip">{editing.sku} · {t('portal.shop.ws.updated', { date: fmtDate(editing.updated_at) })}</span>}</header>
           <ProductForm
             key={edit}
             initial={editing
@@ -312,54 +315,54 @@ export default function Wholesale() {
               : BLANK}
             platforms={platforms} regions={regions}
             onSave={save}
-            onDelete={async () => { await api.deleteProduct(editing.id); done(`${editing.name} deleted`); }}
+            onDelete={async () => { await api.deleteProduct(editing.id); done(t('portal.shop.ws.flash.deleted', { name: editing.name })); }}
             onCancel={() => setEdit(null)}
           />
         </section>
       )}
       {edit === 'import' && (
         <section className="pt-panel pt-panel--edit">
-          <header><h3>Import from CSV</h3></header>
-          <ImportPanel existing={all} onDone={(m) => done(`Import finished: ${m}`)} onCancel={() => setEdit(null)} />
+          <header><h3>{t('portal.shop.ws.import.title')}</h3></header>
+          <ImportPanel existing={all} onDone={(m) => done(t('portal.shop.ws.import.finished', { result: m }))} onCancel={() => setEdit(null)} />
         </section>
       )}
 
       <section className="pt-panel">
-        <ListToolbar q={q} onQ={setQ} placeholder="Search name, SKU, platform, region" filters={VIEWS} filter={view} onFilter={setView}>
-            <button className="btn btn--small" onClick={() => setEdit('new')} aria-label="Add product" title="Add product"><Icon name="plus" /><span className="pt-btnlabel">Add product</span></button>
-            <button className="btn btn--small btn--ghost" onClick={() => setEdit('import')} aria-label="Import from CSV" title="Import from CSV"><Icon name="upload" /><span className="pt-btnlabel">Import</span></button>
-            <button className="btn btn--small btn--ghost" disabled={!all.length} onClick={() => downloadCsv(all)} aria-label="Export to CSV" title="Export to CSV"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>
+        <ListToolbar q={q} onQ={setQ} placeholder={t('portal.shop.ws.searchPlaceholder')} filters={VIEWS.map(([k]) => [k, t(`portal.shop.ws.views.${k}`)])} filter={view} onFilter={setView}>
+            <button className="btn btn--small" onClick={() => setEdit('new')} aria-label={t('portal.shop.ws.addProduct')} title={t('portal.shop.ws.addProduct')}><Icon name="plus" /><span className="pt-btnlabel">{t('portal.shop.ws.addProduct')}</span></button>
+            <button className="btn btn--small btn--ghost" onClick={() => setEdit('import')} aria-label={t('portal.shop.ws.importCsv')} title={t('portal.shop.ws.importCsv')}><Icon name="upload" /><span className="pt-btnlabel">{t('portal.shop.ws.importLabel')}</span></button>
+            <button className="btn btn--small btn--ghost" disabled={!all.length} onClick={() => downloadCsv(all)} aria-label={t('portal.shop.ws.exportCsv')} title={t('portal.shop.ws.exportCsv')}><Icon name="download" /><span className="pt-btnlabel">{t('portal.shop.ws.export')}</span></button>
         </ListToolbar>
         {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
         {error && <p className="pt-error">{error}</p>}
-        {!items ? <Empty icon="wholesale" title="Loading…" text="" /> : !all.length ? (
-          <Empty icon="wholesale" title="Your wholesale table is empty"
-            text="Add products one by one, or import your whole list from a CSV. Approved customers see visible products with the SRP, never the WSP."
-            action={<button className="btn btn--small" onClick={() => setEdit('new')}><Icon name="plus" /> Add the first product</button>} />
+        {!items ? <Empty icon="wholesale" title={t('portal.shop.common.loading')} text="" /> : !all.length ? (
+          <Empty icon="wholesale" title={t('portal.shop.ws.emptyTitle')}
+            text={t('portal.shop.ws.emptyText')}
+            action={<button className="btn btn--small" onClick={() => setEdit('new')}><Icon name="plus" /> {t('portal.shop.ws.addFirst')}</button>} />
         ) : !shown.length ? (
-          <Empty icon="wholesale" title="Nothing matches" text="Try another search or filter." />
+          <Empty icon="wholesale" title={t('portal.shop.common.nothingMatches')} text={t('portal.shop.common.tryAnother')} />
         ) : (
           <div className="pt-table" role="table">
             <div className="pt-tr pt-tr--ws pt-th" role="row">
-              <span>Product</span><span>Platform</span><span>Region</span><span>WSP</span><span>SRP</span><span>Margin</span><span>Qty</span><span>Delivery</span><span>Status</span><span />
+              {['product', 'platform', 'region', 'wsp', 'srp', 'margin', 'qty', 'delivery', 'status'].map((k) => <span key={k}>{t(`portal.shop.ws.cols.${k}`)}</span>)}<span />
             </div>
             {shown.map((p) => (
               <div className={`pt-tr pt-tr--ws ${edit === p.id ? 'is-sel' : ''}`} role="row" key={p.id}>
                 <button className="pt-td-main pt-linkcell" onClick={() => setEdit(p.id)} title={p.name}>{p.name}<small>{p.sku}</small></button>
-                <span>{p.platform || 'Any'}</span>
-                <span>{p.region || 'Any'}</span>
-                <span className="pt-staffcell">{p.cost_pence == null ? 'Not set' : money(p.cost_pence)}</span>
+                <span>{p.platform || t('portal.shop.ws.any')}</span>
+                <span>{p.region || t('portal.shop.ws.any')}</span>
+                <span className="pt-staffcell">{p.cost_pence == null ? t('portal.shop.common.notSet') : money(p.cost_pence)}</span>
                 <span className="pt-td-main">{money(p.price_pence)}</span>
                 <span className={margin(p) != null && margin(p) < 0 ? 'pt-neg' : ''}>{margin(p) == null ? '' : <>{money(margin(p))}<small>{pct(p)}%</small></>}</span>
-                <span className={p.stock <= 0 ? 'pt-warn' : ''} title={`${p.stock} free to sell, ${p.on_hold || 0} on hold for open orders, ${p.sold || 0} sold`}>
-                  {p.stock > 0 ? p.stock.toLocaleString('it-IT', { useGrouping: 'always' }) : 'Out'}
-                  {(p.on_hold > 0 || p.sold > 0) && <small>{[p.on_hold > 0 && `${p.on_hold.toLocaleString('it-IT', { useGrouping: 'always' })} on hold`, p.sold > 0 && `${p.sold.toLocaleString('it-IT', { useGrouping: 'always' })} sold`].filter(Boolean).join(' · ')}</small>}
+                <span className={p.stock <= 0 ? 'pt-warn' : ''} title={t('portal.shop.ws.stockTitle', { free: p.stock, hold: p.on_hold || 0, sold: p.sold || 0 })}>
+                  {p.stock > 0 ? p.stock.toLocaleString('it-IT', { useGrouping: 'always' }) : t('portal.shop.ws.out')}
+                  {(p.on_hold > 0 || p.sold > 0) && <small>{[p.on_hold > 0 && t('portal.shop.ws.onHold', { n: p.on_hold.toLocaleString('it-IT', { useGrouping: 'always' }) }), p.sold > 0 && t('portal.shop.ws.sold', { n: p.sold.toLocaleString('it-IT', { useGrouping: 'always' }) })].filter(Boolean).join(' · ')}</small>}
                 </span>
-                <span title={p.lead_time}>{p.lead_time || 'Not set'}</span>
-                <span><i className={`pt-role pt-role--${p.active ? 'approved' : 'new'}`}>{p.active ? 'Visible' : 'Hidden'}</i></span>
+                <span title={p.lead_time}>{p.lead_time || t('portal.shop.common.notSet')}</span>
+                <span><i className={`pt-role pt-role--${p.active ? 'approved' : 'new'}`}>{p.active ? t('portal.shop.ws.visible') : t('portal.shop.ws.hidden')}</i></span>
                 <span className="pt-rowbtns">
-                  <button className="pt-iconbtn" title={p.active ? 'Hide from customers' : 'Show to customers'}
-                    aria-label={p.active ? `Hide ${p.name}` : `Show ${p.name}`} onClick={() => toggle(p)}>
+                  <button className="pt-iconbtn" title={p.active ? t('portal.shop.ws.hideTitle') : t('portal.shop.ws.showTitle')}
+                    aria-label={p.active ? t('portal.shop.ws.hideName', { name: p.name }) : t('portal.shop.ws.showName', { name: p.name })} onClick={() => toggle(p)}>
                     <Icon name={p.active ? 'eye' : 'eyeoff'} />
                   </button>
                 </span>

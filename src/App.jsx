@@ -22,8 +22,9 @@ import { MAP_W, MAP_H, IT_PATH, NEIGHBOUR_PATH, IT_DOTS, HUB_POS, SEA_LABELS, CO
 /* ───────────────────────── helpers ───────────────────────── */
 
 function Logo() {
+  const { t } = useTranslation();
   return (
-    <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label="Yotta home">
+    <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label={t('nav.home')}>
       <LogoMark />
       
     </a>
@@ -31,6 +32,7 @@ function Logo() {
 }
 
 function Counter({ to, suffix = '', decimals = 0, duration = 2000 }) {
+  const { i18n } = useTranslation();
   const ref = useRef(null);
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -49,7 +51,7 @@ function Counter({ to, suffix = '', decimals = 0, duration = 2000 }) {
     io.observe(el);
     return () => io.disconnect();
   }, [to, duration]);
-  return <span ref={ref}>{v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</span>;
+  return <span ref={ref}>{v.toLocaleString(i18n.resolvedLanguage === 'it' ? 'it-IT' : 'en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</span>;
 }
 
 // Each half of the track holds the words REPEAT times, so one half is always wider than
@@ -81,9 +83,10 @@ const BRANDS = [
 ];
 
 function BrandMarquee() {
+  const { t } = useTranslation();
   const row = [...BRANDS, ...BRANDS, ...BRANDS, ...BRANDS];
   return (
-    <div className="marquee marquee--brands" role="img" aria-label="We supply PlayStation, Nintendo Switch 2, Xbox, PC, Logitech and Funko">
+    <div className="marquee marquee--brands" role="img" aria-label={t('brands.aria')}>
       <div className="marquee__track" aria-hidden="true">
         {row.map((b, i) => (
           <span key={i} className="brand">
@@ -286,8 +289,8 @@ function Manifesto() {
       <p className="eyebrow">{t('manifesto.eyebrow')}</p>
       <p className="manifesto__text" style={{ '--n': words.length }}>
         {words.map((w, i) => {
-          const hl = /^\*.*\*$/.test(w);
-          return <span key={i} style={{ '--i': i }} className={hl ? 'hl' : ''}>{hl ? w.slice(1, -1) : w} </span>;
+          const m = w.match(/^\*(.+)\*([^*]*)$/); // *word* with any punctuation after the closing star
+          return <span key={i} style={{ '--i': i }} className={m ? 'hl' : ''}>{m ? m[1] + m[2] : w} </span>;
         })}
       </p>
     </section>
@@ -296,19 +299,20 @@ function Manifesto() {
 
 // Video games, physical and digital: a boxed game whose disc slides out, and a download code that types in and installs.
 function GamesArt() {
+  const { t } = useTranslation();
   return (
     <div className="art art--games" aria-hidden="true">
       <div className="art__stage">
         <div className="disc"><span /></div>
         <div className="case">
-          <span className="case__band">Y4&nbsp;EDITION</span>
-          <span className="case__title">DAY<br />ONE</span>
+          <span className="case__band">{t('art.band')}</span>
+          <span className="case__title">{t('art.day')}<br />{t('art.one')}</span>
         </div>
         <div className="gm-code">
-          <span className="art__label">Digital code</span>
+          <span className="art__label">{t('art.code')}</span>
           <span className="gm-code__key">{'Y4K7-9QX2-M3PD'.split('').map((c, i) => <b key={i} style={{ '--i': i }}>{c}</b>)}</span>
           <span className="gm-code__bar"><i /></span>
-          <span className="gm-code__state"><em>Downloading</em><em>Ready to play</em></span>
+          <span className="gm-code__state"><em>{t('art.downloading')}</em><em>{t('art.ready')}</em></span>
         </div>
       </div>
     </div>
@@ -325,6 +329,7 @@ const GEAR_CREDITS = [
 ];
 
 function GearArt() {
+  const { t } = useTranslation();
   // the 3D models (and three.js) load only when this panel gets near the screen; the drawn scene shows until they are ready
   const ref = useRef(null);
   const [near, setNear] = useState(false);
@@ -380,9 +385,9 @@ function GearArt() {
     </div>
     {ready && (
       <p className="art__credit">
-        3D models, CC BY 4.0:{' '}
+        {t('art.credits')}{' '}
         {GEAR_CREDITS.map(([name, by, url], i) => (
-          <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noreferrer noopener" title={`${name} by ${by} on Sketchfab`}>{by}</a></span>
+          <span key={url}>{i ? ', ' : ''}<a href={url} target="_blank" rel="noreferrer noopener" title={t('art.creditTitle', { name, by })}>{by}</a></span>
         ))}
       </p>
     )}
@@ -414,43 +419,33 @@ function CardsArt() {
   );
 }
 
+// Copy lives in the "divisions" block of the locale files; points is an array there.
 const DIVISIONS = [
-  {
-    no: '02', name: 'Video games', art: <GamesArt />,
-    copy: 'Physical and digital games for PlayStation, Xbox, Nintendo and PC at trade prices, from new releases to the back catalogue, for game shops, chains and online sellers.',
-    points: ['New releases & pre-orders', 'Back catalogue', 'Digital download codes', 'Collector & special editions'],
-  },
-  {
-    no: '03', name: 'Consoles & toys', art: <GearArt />,
-    copy: 'Consoles, controllers, headsets and the accessories players buy with them, plus gaming toys and collectibles, so your shelves carry more than the games.',
-    points: ['Consoles & bundles', 'Controllers & headsets', 'Gaming accessories', 'Toys & collectibles'],
-  },
-  {
-    no: '04', name: 'Gift cards', art: <CardsArt />,
-    copy: 'Gift, top-up and membership cards for the gaming stores your customers use, in the values they ask for. Physical cards for the till, digital codes for online orders.',
-    points: ['Gift cards', 'Wallet top-ups', 'Membership cards', 'Physical and digital codes'],
-  },
+  { id: 'games', no: '02', art: <GamesArt /> },
+  { id: 'gear', no: '03', art: <GearArt /> },
+  { id: 'cards', no: '04', art: <CardsArt /> },
 ];
 
 function Divisions() {
+  const { t } = useTranslation();
   return (
     <section className="divisions" id="divisions" data-progress="pin" data-hscroll>
       <div className="divisions__sticky">
         <div className="divisions__progress"><span /></div>
         <div className="divisions__track" data-track>
           <div className="panel panel--intro">
-            <p className="eyebrow">What we sell</p>
-            <h2 className="display">One partner.<br /><em>Three</em> ranges.</h2>
-            <p className="muted">Scroll to move through what we stock →</p>
+            <p className="eyebrow">{t('sell.eyebrow')}</p>
+            <h2 className="display">{t('sell.title1')}<br /><em>{t('sell.titleEm')}</em> {t('sell.title2')}</h2>
+            <p className="muted">{t('sell.scroll')} →</p>
           </div>
           {DIVISIONS.map((d) => (
-            <article className="panel panel--division" key={d.name}>
+            <article className="panel panel--division" key={d.id}>
               <div className="panel__art">{d.art}</div>
               <div className="panel__body">
                 <p className="eyebrow">( {d.no} )</p>
-                <h3>{d.name}</h3>
-                <p className="muted">{d.copy}</p>
-                <ul>{d.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                <h3>{t(`divisions.${d.id}.name`)}</h3>
+                <p className="muted">{t(`divisions.${d.id}.copy`)}</p>
+                <ul>{t(`divisions.${d.id}.points`, { returnObjects: true }).map((p) => <li key={p}>{p}</li>)}</ul>
               </div>
             </article>
           ))}
@@ -481,25 +476,34 @@ function curve(a, b) {
   return `M${a.x} ${a.y} Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x} ${b.y}`;
 }
 
+// Sea and country names on the map: the English label in italyMap.js -> its key under network.map.
+const MAP_KEYS = {
+  'TYRRHENIAN SEA': 'tyrrhenian', 'ADRIATIC SEA': 'adriatic', 'IONIAN SEA': 'ionian', 'LIGURIAN SEA': 'ligurian',
+  'MEDITERRANEAN SEA': 'mediterranean', FRANCE: 'france', SWITZERLAND: 'switzerland', AUSTRIA: 'austria',
+  SLOVENIA: 'slovenia', CROATIA: 'croatia', CORSICA: 'corsica',
+};
+
 function Network() {
+  const { t } = useTranslation();
+  const place = (label) => (MAP_KEYS[label] ? t(`network.map.${MAP_KEYS[label]}`) : label);
   const hq = HUBS.Napoli;
   return (
     <section className="network" id="network" data-progress="pin">
       <div className="network__sticky">
         <div className="network__side">
           <div className="network__head">
-            <p className="eyebrow">( 05 ) Italy network</p>
-            <h2 className="display">Linked across<br /><em>every</em> corner<br />of Italy.</h2>
-            <p className="muted">Our warehouse is in Napoli. From here, orders reach shops and customers in the north, the south, Sicily and Sardinia, most of them within 24 to 48 hours.</p>
+            <p className="eyebrow">( 05 ) {t('network.eyebrow')}</p>
+            <h2 className="display">{t('network.title1')}<br /><em>{t('network.titleEm')}</em> {t('network.title2')}<br />{t('network.title3')}</h2>
+            <p className="muted">{t('network.lede')}</p>
           </div>
           <div className="network__stats">
-            <div><strong><Counter to={24} suffix="h" /></strong><span>dispatch on in-stock orders</span></div>
-            <div><strong><Counter to={48} suffix="h" /></strong><span>to most of Italy</span></div>
-            <div><strong><Counter to={99.7} decimals={1} suffix="%" /></strong><span>order accuracy</span></div>
-            <div><strong><Counter to={1} /></strong><span>minimum order: one box</span></div>
+            <div><strong><Counter to={24} suffix="h" /></strong><span>{t('network.stats.dispatch')}</span></div>
+            <div><strong><Counter to={48} suffix="h" /></strong><span>{t('network.stats.delivery')}</span></div>
+            <div><strong><Counter to={99.7} decimals={1} suffix="%" /></strong><span>{t('network.stats.accuracy')}</span></div>
+            <div><strong><Counter to={1} /></strong><span>{t('network.stats.minimum')}</span></div>
           </div>
         </div>
-        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of Italy showing the Yotta headquarters in Napoli and routes to twelve hubs">
+        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label={t('network.mapAria')}>
           <defs>
             <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#018dff" stopOpacity="0.07" />
@@ -512,11 +516,11 @@ function Network() {
           </defs>
 
           <g className="map__sea">
-            {SEA_LABELS.map((l) => <text key={l.t} x={l.x} y={l.y} textAnchor="middle">{l.t}</text>)}
+            {SEA_LABELS.map((l) => <text key={l.t} x={l.x} y={l.y} textAnchor="middle">{place(l.t)}</text>)}
           </g>
           <path className="map__neighbours" d={NEIGHBOUR_PATH} />
           <g className="map__country">
-            {COUNTRY_LABELS.map((l) => <text key={l.t} x={l.x} y={l.y} textAnchor="middle">{l.t}</text>)}
+            {COUNTRY_LABELS.map((l) => <text key={l.t} x={l.x} y={l.y} textAnchor="middle">{place(l.t)}</text>)}
           </g>
           <path className="map__land" d={IT_PATH} />
           <g className="map__dots">{IT_DOTS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.1" />)}</g>
@@ -556,7 +560,7 @@ function Network() {
             <circle className="core" r="5" />
             <g transform="translate(-152 16)">
               <rect width="128" height="34" rx="9" />
-              <text className="hq-kicker" x="12" y="14">HEADQUARTERS</text>
+              <text className="hq-kicker" x="12" y="14">{t('network.hq')}</text>
               <text className="hq-name" x="12" y="27">Napoli · 80147</text>
             </g>
             <path className="hq-leader" d="M-5 5 L-24 18" />
@@ -642,27 +646,24 @@ function Games() {
   );
 }
 
-const STEPS = [
-  { t: 'Apply', d: 'Open a trade account with your company and VAT details. We confirm it quickly.' },
-  { t: 'Order', d: 'Pick from our price list, in any quantity, from one box to full pallets.' },
-  { t: 'Pack', d: 'We pick, check and pack your order in our Napoli warehouse the same day.' },
-  { t: 'Deliver', d: 'Tracked shipping to your shop, your warehouse or your customer’s door.' },
-];
+// Copy lives in the "process" block of the locale files.
+const STEPS = ['apply', 'order', 'pack', 'deliver'];
 
 function Process() {
+  const { t } = useTranslation();
   return (
     <section className="process" id="process" data-progress="view">
       <div className="process__head" data-reveal>
-        <p className="eyebrow">( 07 ) How it works</p>
-        <h2 className="display">From our warehouse<br />to your <em>shelf.</em></h2>
+        <p className="eyebrow">( 07 ) {t('process.eyebrow')}</p>
+        <h2 className="display">{t('process.title1')}<br />{t('process.title2')} <em>{t('process.titleEm')}</em></h2>
       </div>
       <ol className="steps">
         <span className="steps__line"><span /></span>
-        {STEPS.map((s, i) => (
-          <li key={s.t} data-reveal style={{ '--delay': `${i * 0.1}s` }}>
+        {STEPS.map((k, i) => (
+          <li key={k} data-reveal style={{ '--delay': `${i * 0.1}s` }}>
             <span className="steps__no">0{i + 1}</span>
-            <h3>{s.t}</h3>
-            <p className="muted">{s.d}</p>
+            <h3>{t(`process.steps.${k}.title`)}</h3>
+            <p className="muted">{t(`process.steps.${k}.copy`)}</p>
           </li>
         ))}
       </ol>
@@ -689,6 +690,7 @@ function NewsTeaser() {
 }
 
 function Contact() {
+  const { t } = useTranslation();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -707,52 +709,56 @@ function Contact() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
         body: JSON.stringify({ ...data, turnstile: await human.getToken() }),
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('contact.errorGeneric'));
       setSent(true);
     } catch (err) {
-      setError(`${err.message} You can also email b2b@yott4.com.`);
+      setError(err.message || t('contact.errorGeneric'));
     }
     setBusy(false);
   }
 
   return (
     <section className="contact" id="contact">
-      <Marquee items={['Stock up', 'Ship faster', 'Sell more']} />
+      <Marquee items={[t('marquee.stock'), t('marquee.ship'), t('marquee.sell')]} />
       <div className="contact__inner">
         <div data-reveal>
-          <h2 className="display contact__title">Ready to<br /><em>order?</em></h2>
-          <p className="muted">Tell us what you sell and how much you need. We reply within one business day with prices and availability.</p>
+          <h2 className="display contact__title">{t('contact.title1')}<br /><em>{t('contact.titleEm')}</em></h2>
+          <p className="muted">{t('contact.lede')}</p>
           <div className="contact__direct">
             <a href="mailto:info@yott4.com">
               <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 13.5v-1.5a7.5 7.5 0 0 1 15 0v1.5M4.5 13.5h2v5h-2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm15 0h-2v5h2a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1Zm0 5c0 1.5-1.5 2.5-4 2.5h-2" /></svg></i>
-              <span>Support</span>info@yott4.com
+              <span>{t('contact.support')}</span>info@yott4.com
             </a>
             <a href="mailto:b2b@yott4.com">
               <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4.5 7h15A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-9A1.5 1.5 0 0 1 4.5 7ZM3 12.5h18" /></svg></i>
-              <span>B2B</span>b2b@yott4.com
+              <span>{t('contact.b2b')}</span>b2b@yott4.com
             </a>
           </div>
         </div>
         <form className="form" data-reveal onSubmit={submit}>
           {sent ? (
-            <div className="form__done" role="status"><strong>Thanks, we’re on it.</strong><span>Expect a reply within one business day.</span></div>
+            <div className="form__done" role="status"><strong>{t('contact.doneTitle')}</strong><span>{t('contact.doneSub')}</span></div>
           ) : (
             <>
               <div className="form__row">
-                <label><span>Name</span><input required name="name" autoComplete="name" minLength={2} maxLength={80} /></label>
-                <label><span>Company <i>(optional)</i></span><input name="company" autoComplete="organization" maxLength={120} /></label>
+                <label><span>{t('contact.name')}</span><input required name="name" autoComplete="name" minLength={2} maxLength={80} /></label>
+                <label><span>{t('contact.company')} <i>{t('contact.optional')}</i></span><input name="company" autoComplete="organization" maxLength={120} /></label>
               </div>
-              <label><span>Work email</span><input required type="email" name="email" autoComplete="email" maxLength={254} /></label>
-              <label><span>What do you need?</span>
+              <label><span>{t('contact.email')}</span><input required type="email" name="email" autoComplete="email" maxLength={254} /></label>
+              <label><span>{t('contact.need')}</span>
                 <select name="need" defaultValue="Video games">
-                  <option>Video games</option><option>Consoles, accessories & toys</option><option>Gift cards</option><option>All of it</option>
+                  {/* The value stays in English: it is what the team reads in the request email. */}
+                  <option value="Video games">{t('contact.needGames')}</option>
+                  <option value="Consoles, accessories & toys">{t('contact.needGear')}</option>
+                  <option value="Gift cards">{t('contact.needCards')}</option>
+                  <option value="All of it">{t('contact.needAll')}</option>
                 </select>
               </label>
-              <label><span>Tell us more</span><textarea name="body" rows="3" maxLength={4000} /></label>
-              <label className="form__hp" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
+              <label><span>{t('contact.more')}</span><textarea name="body" rows="3" maxLength={4000} /></label>
+              <label className="form__hp" aria-hidden="true"><span>{t('contact.website')}</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
               <div className="form__ts" ref={human.box} />
-              {error && <p className="form__error" role="alert">{error}</p>}
-              <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'} <span className="btn__arrow">→</span></button>
+              {error && <p className="form__error" role="alert">{error} {t('contact.errorAlso', { email: 'b2b@yott4.com' })}</p>}
+              <button className="btn" type="submit" disabled={busy}>{busy ? t('contact.sending') : t('contact.send')} <span className="btn__arrow">→</span></button>
             </>
           )}
         </form>

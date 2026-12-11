@@ -1,0 +1,256 @@
+{
+  "portal": "Client portal",
+  "home": "Yotta home",
+  "signOut": "Sign out",
+  "optional": "Optional",
+  "steps": {
+    "details": "Company details and ID",
+    "detailsSub": "About your business, plus a few documents",
+    "detailsDone": "Received",
+    "review": "We review",
+    "reviewSub": "Usually within one working day, we'll email you",
+    "reviewDone": "Approved",
+    "sign": "Sign our terms",
+    "signSub": "Read and sign online when you next sign in",
+    "signNow": "Takes a couple of minutes",
+    "signedOnPhone": "Signed on your phone. Opening your portal...",
+    "order": "Start ordering",
+    "orderSub": "Your product and price list unlock"
+  },
+  "welcome": {
+    "docTitle": "Welcome · Yotta client portal",
+    "eyebrow": "Trade account",
+    "titleLead": "Welcome to",
+    "lede": "We supply approved trade customers only. Tell us about your business and we'll open your account, usually within one working day.",
+    "newHeading": "Tell us about your company",
+    "updateHeading": "Update your application",
+    "required": "Fields marked * are required. We only use this to set up your trade account.",
+    "received": "Application received",
+    "receivedThanks": "Thanks, {{name}}. We're reviewing",
+    "receivedEmail": "and will email",
+    "receivedOpen": "as soon as your account is open.",
+    "editDetails": "Edit details",
+    "questions": "Questions? Email us",
+    "rejected": "We couldn't approve this yet",
+    "rejectedDefault": "We weren't able to open a trade account from the details provided.",
+    "resubmit": "Update and resubmit",
+    "talk": "Talk to us: {{email}}"
+  },
+  "summary": {
+    "company": "Company",
+    "partitaIva": "Partita IVA",
+    "vatNumber": "VAT number",
+    "registrationNo": "Registration no.",
+    "businessType": "Business type",
+    "sdi": "SDI code or PEC",
+    "personOrdering": "Person ordering",
+    "phone": "Phone",
+    "address": "Address",
+    "documents": "Documents",
+    "uploaded_one": "{{count}} uploaded",
+    "uploaded_other": "{{count}} uploaded",
+    "submitted": "Submitted"
+  },
+  "forms": {
+    "it_company": {
+      "label": "Italian company (S.r.l., S.p.A., S.n.c., S.a.s.)",
+      "hint": "Registered with the Camera di Commercio"
+    },
+    "it_sole": {
+      "label": "Italian sole trader (ditta individuale)",
+      "hint": "With your own Partita IVA"
+    },
+    "eu": {
+      "label": "Business registered in another EU country",
+      "hint": "With a VAT number valid on VIES",
+      "number": "Company registration number"
+    },
+    "overseas": {
+      "label": "Business registered outside the EU",
+      "hint": "UK, Switzerland, USA and elsewhere",
+      "number": "Company registration number"
+    }
+  },
+  "docs": {
+    "photo_id": {
+      "label": "Photo ID of the person ordering",
+      "help": "Carta d'identità, passport or driving licence. Must be the legal representative, a director, partner or the owner."
+    },
+    "passport": {
+      "label": "Passport or national ID card of the person ordering",
+      "help": "The photo page of a director or owner of the business."
+    },
+    "registration": {
+      "label": "Company register extract",
+      "help": "Italy: a Visura camerale from the Registro delle Imprese, less than 6 months old. Other countries: an extract from your business register, with a translation if not in English or Italian."
+    },
+    "address_proof": {
+      "label": "Proof of business address",
+      "help": "Utility bill, bank statement or rental contract for the business premises, dated in the last 3 months."
+    },
+    "vat_certificate": {
+      "label": "VAT registration certificate",
+      "help": "Italy: the certificato di attribuzione della Partita IVA. Other countries: your VAT or sales tax registration."
+    },
+    "unlistedHelp": "VIES doesn't list your Partita IVA, so we check it by hand: upload the certificato di attribuzione della Partita IVA.",
+    "addAnother": "Add another",
+    "upload": "Upload",
+    "remove": "Remove"
+  },
+  "options": {
+    "businessTypes": {
+      "independent": "Independent retailer",
+      "online": "Online retailer",
+      "chain": "Retail chain",
+      "distributor": "Distributor or wholesaler",
+      "marketplace": "Marketplace seller",
+      "other": "Other"
+    },
+    "volumes": {
+      "under1k": "Under 1.000 € a month",
+      "1kTo5k": "1.000 € to 5.000 € a month",
+      "5kTo20k": "5.000 € to 20.000 € a month",
+      "over20k": "Over 20.000 € a month"
+    },
+    "interests": {
+      "newReleases": "New releases",
+      "preorders": "Pre-orders",
+      "backCatalogue": "Back catalogue",
+      "collector": "Collector editions",
+      "storage": "Storage",
+      "shipping": "Shipping / dropshipping"
+    }
+  },
+  "register": {
+    "valid": "VAT number valid on the EU VIES register",
+    "validNoName": "VAT number valid on the EU VIES register. This country doesn’t share company names, so fill them in below"
+  },
+  "form": {
+    "howRegistered": "How is your business registered?",
+    "registrationAria": "Business registration",
+    "findCompanyLegend": "Find your company",
+    "countryOfRegistration": "Country of registration",
+    "chooseCountry": "Choose a country",
+    "partitaIva": "Partita IVA",
+    "vatNumber": "VAT number",
+    "vatPlaceholderIt": "IT and 11 digits, e.g. IT01234567890",
+    "vatPlaceholder": "{{cc}} and your number",
+    "findCompany": "Find company",
+    "fillInBelow": "You can fill in the form below.",
+    "noteReady": "Click Find company to check your VAT number and fill in your details.",
+    "noteItalian": "Enter your Partita IVA first. We check it on the EU VIES register and fill in your company name and address.",
+    "noteEu": "Choose your country and enter your VAT number. We check it on the EU VIES register.",
+    "whereRegistered": "Where is your business registered?",
+    "yourCompany": "Your company",
+    "tradingName": "Business or trading name",
+    "companyName": "Registered company name",
+    "fromVies": "From the EU VIES register",
+    "businessType": "Business type",
+    "chooseOne": "Choose one",
+    "vatOrTax": "VAT or tax number",
+    "ifRegistered": "If registered",
+    "sdi": "SDI code or PEC for e-invoices",
+    "sdiPlaceholder": "7-character codice destinatario, or your PEC address",
+    "website": "Website or shop link",
+    "personOrdering": "Person ordering",
+    "fullNameId": "Full name (as on ID)",
+    "roleSole": "Role, e.g. Owner",
+    "roleCompany": "Role, e.g. Legal representative or Director",
+    "phone": "Phone",
+    "email": "Email",
+    "registeredOffice": "Registered office",
+    "businessAddress": "Business address",
+    "officeNoteIt": "From the EU VIES register. If it's wrong, update it with the Registro delle Imprese first.",
+    "officeNote": "From the EU VIES register. If it's wrong, update it with your business register first.",
+    "address": "Address",
+    "townIt": "Town (and province)",
+    "town": "Town or city",
+    "cap": "CAP",
+    "postcode": "Postcode",
+    "documents": "Documents",
+    "documentsNote": "We sell to verified businesses only, as tax and anti-money-laundering rules expect of wholesalers of games and electronics. PDF, JPG or PNG, up to 10 MB each. Only our accounts team can see them, and we keep them securely as part of our trading records.",
+    "whatToBuy": "What you'd like to buy",
+    "interestsAria": "Product interests",
+    "volume": "Expected order volume",
+    "anythingElse": "Anything else we should know?",
+    "declaration": "I confirm the information and documents are true and complete, that I am authorised to open a trade account for this business, and that we buy for business purposes. I'll tell Yotta if any of it changes.",
+    "submit": "Submit application",
+    "errChooseForm": "Choose how your business is registered",
+    "errUpload": "Please upload: {{list}}",
+    "errDeclare": "Please confirm the declaration"
+  },
+  "terms": {
+    "docTitle": "Wholesale terms · Yotta client portal",
+    "eyebrowSigned": "Signed",
+    "eyebrowLast": "One last step",
+    "titleChanged": "Our terms <em>changed</em>",
+    "titleApproved": "You're <em>approved</em>",
+    "ledeChanged": "We updated our wholesale terms. Please read and sign the new version to keep ordering. Your earlier signed copy stays on file.",
+    "ledeApproved": "{{company}} is approved for trade. Please read and sign our wholesale terms of trade to open your portal.",
+    "heading": "Wholesale terms of trade",
+    "between": "Between {{seller}} and {{company}}.",
+    "version": "Version {{version}}",
+    "textAria": "Terms text",
+    "scrollHint": "Scroll to the end to sign",
+    "signFor": "Sign for {{company}}",
+    "fullName": "Full name",
+    "role": "Role",
+    "rolePlaceholder": "e.g. Director",
+    "signature": "Signature",
+    "clear": "Clear",
+    "signatureOf": "Signature of {{name}}",
+    "theSigner": "the signer",
+    "hintFinger": "Sign here with your finger",
+    "hintMouse": "Sign here with your mouse or trackpad",
+    "orPhone": "Or sign on your phone",
+    "qrLabel": "QR code to sign on your phone",
+    "newCode": "Show a new code",
+    "noteScrollFirst": "Scroll to the end of the terms, then scan to sign with your finger.",
+    "noteExpired": "That code expired.",
+    "noteError": "We couldn't make a code.",
+    "noteScan": "Scan with your camera and sign with your finger.",
+    "agreeLead": "I have read these terms and agree to them on behalf of",
+    "agreeTail": ", and I am authorised to sign for it. My signature above, with my name and clicking Sign, is my electronic signature.",
+    "approve": "Under articles 1341 and 1342 of the Italian Civil Code, I specifically approve clauses {{clauses}}.",
+    "submit": "Sign and open my portal",
+    "fine": "We save a copy with the date, time and your sign-in details, and email it to you.",
+    "previously": "Previously signed:",
+    "versionLink": "version {{version}}",
+    "errReadFirst": "Please read to the end of the terms first",
+    "errNameRole": "Type your full name and role",
+    "errDraw": "Please draw your signature in the box",
+    "errTick": "Tick the box to confirm",
+    "errTickSecond": "Tick the second box to specifically approve the listed clauses"
+  },
+  "phone": {
+    "docTitle": "Sign · Yotta client portal",
+    "signingFor": "Signing for",
+    "as": "as {{name}}",
+    "yourSignature": "Your signature",
+    "hint": "Sign here with your finger",
+    "clausesAria": "Clauses to approve",
+    "close": "Close",
+    "clausesIntro": "Clauses specifically approved under articles 1341 and 1342 of the Italian Civil Code:",
+    "clear": "Clear",
+    "agreeLeadVersion": "I have read the wholesale terms (version {{version}}) on my computer, agree to them for",
+    "agreeLead": "I have read the wholesale terms on my computer, agree to them for",
+    "agreeTail": ", and am authorised to sign.",
+    "approve": "Under articles 1341 and 1342 of the Italian Civil Code, I specifically approve clauses {{numbers}}",
+    "seeList": "see list",
+    "finish": "Sign and finish",
+    "doneTitle": "Signed",
+    "doneText": "Thank you. Your portal is opening on your computer, and a PDF of your signed terms is on its way to your email. You can close this page.",
+    "goneTitle": "Link expired",
+    "goneDefault": "This signing link has expired.",
+    "goneTail": "Each code works once, for 15 minutes.",
+    "errSign": "Please sign across the box",
+    "errTickFirst": "Tick the first box to agree",
+    "errTickSecond": "Tick the second box to approve the listed clauses"
+  },
+  "signaturePad": {
+    "label": "Signature"
+  },
+  "qr": {
+    "label": "QR code"
+  }
+}

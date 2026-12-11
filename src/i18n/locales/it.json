@@ -3,73 +3,74 @@
     "switch": "Lingua"
   },
   "loader": {
-    "routing": "Instradamento spedizioni"
+    "routing": "Prepariamo le spedizioni"
   },
   "nav": {
     "divisions": "Prodotti",
     "network": "Rete",
-    "games": "Videogiochi",
-    "process": "Processo",
+    "games": "Novità",
+    "process": "Come funziona",
     "signIn": "Accedi",
-    "quote": "Richiedi il listino",
+    "quote": "Chiedi il listino",
     "quoteShort": "Listino",
     "news": "News",
     "menuOpen": "Apri il menu",
     "menuClose": "Chiudi il menu",
-    "signInPortal": "Accedi al portale clienti"
+    "signInPortal": "Accedi all'area clienti",
+    "home": "Home Yotta"
   },
   "hero": {
-    "eyebrow": "Ingrosso · Stoccaggio · Spedizioni rapide",
-    "line1": "Spostiamo i",
+    "eyebrow": "Ingrosso · Magazzino · Spedizioni veloci",
+    "line1": "Portiamo i",
     "line2Em": "giochi",
-    "line2Rest": " che",
-    "line3": "ami",
-    "lede": "Yotta fornisce videogiochi all'ingrosso a negozi e rivenditori online. Teniamo noi lo stock, tu ordini ciò che ti serve e noi lo spediamo in fretta, su richiesta.",
+    "line2Rest": " più",
+    "line3": "amati",
+    "lede": "Yotta vende videogiochi all'ingrosso a negozi e rivenditori online. La merce la teniamo noi in magazzino: tu ordini quello che ti serve, quando ti serve, e noi te lo spediamo subito.",
     "ctaPrimary": "Inizia a ordinare",
     "ctaSecondary": "I nostri prodotti",
     "scroll": "Scorri"
   },
   "manifesto": {
     "eyebrow": "( 01 ) Chi siamo",
-    "text": "Dal *2017* negozi di videogiochi e rivenditori online contano su di noi per una filiera *corta.* Nessun intermediario che gonfia i margini: stock reale nel nostro magazzino, prezzi all'ingrosso onesti e ogni ordine preparato e spedito nel *momento* in cui lo fai."
+    "text": "Dal *2017*, negozi di videogiochi e rivenditori online lavorano con noi per avere una filiera *corta.* Niente intermediari che si mangiano il margine: merce vera nel nostro magazzino, prezzi all'ingrosso onesti e ogni ordine preparato e spedito nel *momento* stesso in cui lo fai."
   },
   "notFound": {
     "docTitle": "Pagina non trovata · Yotta",
     "home": "Home Yotta",
     "portal": "Area clienti",
     "eyebrow": "Errore 404",
-    "eyebrowDoc": "Non su questo account",
+    "eyebrowDoc": "Non è in questo account",
     "title": "Pagina non",
     "titleEm": "trovata",
     "titleDoc": "Non troviamo",
-    "lede": "Il link potrebbe essere vecchio o scritto male. Dalla home page trovi tutto quello che facciamo.",
-    "ledeDocMe": "Hai effettuato l'accesso come <b>{{email}}</b> e questo {{noun}} non è su questo account. Se ti è stato inviato a un altro indirizzo email, accedi con quello.",
-    "ledeDoc": "Accedi con l'indirizzo email a cui è stato inviato questo {{noun}}.",
+    "lede": "Forse il link è vecchio o scritto male. Dalla home trovi tutto a portata di clic.",
+    "ledeDocMe": "Hai effettuato l'accesso come <b>{{email}}</b>, ma {{noun}} che cerchi non è in questo account. Se il link ti è arrivato a un altro indirizzo email, accedi con quello.",
+    "ledeDoc": "Accedi con l'indirizzo email a cui ti abbiamo mandato {{noun}}.",
     "switch": "Accedi con un'altra email",
     "signIn": "Accedi",
-    "toHome": "Vai alla home page",
+    "toHome": "Vai alla home",
     "toPortal": "Torna alla tua area clienti",
     "portalSignIn": "Accedi all'area clienti",
     "doc": {
       "agreement": [
         "la copia firmata",
-        "documento firmato"
+        "la copia firmata delle condizioni"
       ],
       "invoice": [
         "la fattura",
-        "documento"
+        "la fattura"
       ],
       "proforma": [
-        "la fattura proforma",
-        "documento"
+        "la proforma",
+        "la fattura proforma"
       ],
       "kyc": [
         "il documento",
-        "documento"
+        "il documento"
       ],
       "file": [
-        "il file dell'ordine",
-        "file"
+        "il file",
+        "il file dell'ordine"
       ]
     }
   },
@@ -80,41 +81,42 @@
     "eyebrow": "Area clienti",
     "title1": "Felice di",
     "title2Em": "rivederti",
-    "lede": "Consulta il catalogo e il listino all'ingrosso, effettua ordini e segui ogni spedizione in un unico posto.",
+    "lede": "Sfoglia il catalogo e il listino all'ingrosso, fai i tuoi ordini e segui ogni spedizione, tutto da qui.",
     "trust": {
       "encrypted": "Sessione cifrata",
-      "hosted": "Ospitato nell'UE",
-      "trade": "Account professionali"
+      "hosted": "Server nell'UE",
+      "trade": "Account per rivenditori"
     },
     "signIn": "Accedi",
-    "sub": "Benvenuto nell'area clienti Yotta.",
+    "sub": "Ti diamo il benvenuto nell'area clienti Yotta.",
     "google": "Accedi con Google",
-    "googleOff": "L'accesso con Google è temporaneamente disattivato. Per ora usa la tua email.",
+    "googleOff": "L'accesso con Google è sospeso per il momento. Intanto usa la tua email.",
     "or": "oppure usa la tua email",
     "email": "Email",
     "emailPlaceholder": "nome@azienda.it",
-    "sendCode": "Inviami un codice di accesso",
-    "fine": "Sei nuovo? Accedi comunque: ti chiederemo i dati della tua azienda.",
+    "sendCode": "Mandami il codice di accesso",
+    "fine": "Prima volta qui? Accedi lo stesso: dopo ti chiediamo i dati della tua azienda.",
     "googleTitle": "Continua con Google",
-    "googleSub": "<b>{{email}}</b> accede con Google.",
+    "googleSub": "<b>{{email}}</b> usa l'accesso con Google.",
     "differentEmail": "← Usa un'altra email",
     "codeTitle": "Controlla la posta",
-    "codeSub": "Abbiamo inviato un codice di 6 caratteri (lettere e numeri) a <b>{{email}}</b>. Scade tra 10 minuti.",
+    "codeSub": "Ti abbiamo mandato un codice di 6 caratteri (lettere e numeri) a <b>{{email}}</b>. È valido per 10 minuti.",
     "digit": "Carattere {{n}}",
     "verify": "Verifica e accedi",
     "changeEmail": "← Cambia email",
-    "resendIn": "Invia di nuovo tra {{s}} s",
-    "resend": "Invia di nuovo il codice",
-    "allDigits": "Inserisci tutti i 6 caratteri",
-    "devNeedsEmail": "Modalità sviluppo: inserisci prima un'email, poi premi il pulsante Google",
-    "doneTitle": "Accesso eseguito",
-    "doneSub": "Apertura della dashboard…",
+    "resendIn": "Rinvia tra {{s}} s",
+    "resend": "Rinvia il codice",
+    "allDigits": "Inserisci tutti e 6 i caratteri",
+    "devNeedsEmail": "Modalità sviluppo: scrivi prima un'email, poi premi il pulsante Google",
+    "doneTitle": "Accesso effettuato",
+    "doneSub": "Apriamo la tua area clienti…",
     "help": "Serve aiuto?",
     "sending": "Invio in corso…",
     "verifying": "Verifica in corso…",
-    "resent": "Ti abbiamo inviato un nuovo codice.",
+    "resent": "Ti abbiamo mandato un nuovo codice.",
     "expired": "La sessione è scaduta. Accedi di nuovo.",
-    "legal": "© {{year}} Yotta · P.IVA IT11210021215 · Tutti i diritti riservati."
+    "legal": "© {{year}} Yotta · P.IVA IT11210021215 · Tutti i diritti riservati.",
+    "googleLoad": "Non riusciamo a caricare l'accesso con Google"
   },
   "footer": {
     "x": "Yotta su X",
@@ -124,9 +126,9 @@
     "title2": "Ti mandiamo i",
     "country": "Italia",
     "titleEm": "prezzi",
-    "apply": "Richiedi un account",
+    "apply": "Apri un account",
     "home": "Home Yotta",
-    "about": "Grossista B2B di videogiochi. Merce a magazzino, spedita su richiesta a negozi e rivenditori online.",
+    "about": "Grossista B2B di videogiochi. Teniamo la merce nel nostro magazzino e la spediamo su ordinazione a negozi e rivenditori online.",
     "company": "Sito",
     "contact": "Contatti",
     "office": "Sede legale",
@@ -136,13 +138,13 @@
   },
   "news": {
     "home": "Home",
-    "eyebrow": "Novità Yotta",
+    "eyebrow": "News Yotta",
     "lede": "Aggiornamenti, nuovi arrivi e cosa succede nel mondo dei videogiochi.",
     "back": "Tutte le news",
     "more": "Altre news",
     "notFound": "Articolo non trovato",
     "all": "Tutte le news",
-    "teaserTitle": "Le ultime da",
+    "teaserTitle": "Ultime notizie da",
     "teaserEm": "Yotta."
   },
   "games": {
@@ -150,7 +152,7 @@
     "title1": "Le novità,",
     "titleEm": "sul tuo scaffale",
     "title2": "dal day one.",
-    "lede": "I nuovi titoli restano nel nostro magazzino fino alla data di uscita, poi partono insieme verso tutti i rivenditori, così puoi vendere dal day one. I titoli già usciti partono dal magazzino su richiesta.",
+    "lede": "I nuovi titoli restano nel nostro magazzino fino alla data di uscita, poi partono per tutti i rivenditori insieme: così li vendi dal day one. I titoli già usciti li spediamo dal magazzino quando li ordini.",
     "held": "In magazzino",
     "streetDate": "Data di uscita",
     "out": "Ai rivenditori",
@@ -159,21 +161,155 @@
     "stages": {
       "pre": {
         "title": "Preordine",
-        "copy": "Prenota le tue quantità dei titoli in arrivo prima del lancio.",
-        "status": "Prima del lancio"
+        "copy": "Prenoti le quantità dei titoli in arrivo prima che escano.",
+        "status": "Prima dell'uscita"
       },
       "street": {
         "title": "Data di uscita",
-        "copy": "La merce prenotata lascia il nostro magazzino verso tutti i rivenditori nello stesso momento.",
+        "copy": "La merce prenotata parte dal nostro magazzino per tutti i rivenditori nello stesso momento.",
         "status": "Day one"
       },
       "stock": {
         "title": "Catalogo",
-        "copy": "I titoli già usciti restano nel nostro magazzino e partono su richiesta.",
+        "copy": "I titoli già usciti restano nel nostro magazzino e partono quando li ordini.",
         "status": "Disponibile"
       }
     },
     "platforms": "Piattaforme",
-    "cta": "Richiedi il listino"
+    "cta": "Chiedi il listino"
+  },
+  "brands": {
+    "aria": "Forniamo PlayStation, Nintendo Switch 2, Xbox, PC, Logitech e Funko"
+  },
+  "art": {
+    "band": "Y4 EDITION",
+    "day": "DAY",
+    "one": "ONE",
+    "code": "Codice digitale",
+    "downloading": "Download in corso",
+    "ready": "Pronto per giocare",
+    "credits": "Modelli 3D, CC BY 4.0:",
+    "creditTitle": "{{name}} di {{by}} su Sketchfab"
+  },
+  "sell": {
+    "eyebrow": "Cosa vendiamo",
+    "title1": "Un solo fornitore.",
+    "titleEm": "Tre",
+    "title2": "reparti.",
+    "scroll": "Scorri per vedere cosa abbiamo in magazzino"
+  },
+  "divisions": {
+    "games": {
+      "name": "Videogiochi",
+      "copy": "Giochi fisici e digitali per PlayStation, Xbox, Nintendo e PC a prezzi all'ingrosso, dalle novità al catalogo, per negozi di videogiochi, catene e rivenditori online.",
+      "points": [
+        "Novità e preordini",
+        "Catalogo",
+        "Codici digitali da scaricare",
+        "Edizioni speciali e da collezione"
+      ]
+    },
+    "gear": {
+      "name": "Console e giocattoli",
+      "copy": "Console, controller, cuffie e gli accessori che i giocatori comprano insieme ai giochi, oltre a giocattoli e oggetti da collezione a tema gaming: così sullo scaffale non hai solo i giochi.",
+      "points": [
+        "Console e bundle",
+        "Controller e cuffie",
+        "Accessori per il gaming",
+        "Giocattoli e collezionabili"
+      ]
+    },
+    "cards": {
+      "name": "Gift card",
+      "copy": "Gift card, ricariche e abbonamenti per gli store digitali che usano i tuoi clienti, nei tagli che ti chiedono. Card fisiche da tenere in cassa, codici digitali per gli ordini online.",
+      "points": [
+        "Gift card",
+        "Ricariche per portafogli digitali",
+        "Card per abbonamenti",
+        "Codici fisici e digitali"
+      ]
+    }
+  },
+  "network": {
+    "eyebrow": "Rete Italia",
+    "title1": "Arriviamo in",
+    "titleEm": "ogni",
+    "title2": "angolo",
+    "title3": "d'Italia.",
+    "lede": "Il nostro magazzino è a Napoli. Da qui gli ordini arrivano a negozi e clienti al Nord, al Sud, in Sicilia e in Sardegna, nella maggior parte dei casi in 24-48 ore.",
+    "stats": {
+      "dispatch": "spedizione della merce disponibile",
+      "delivery": "per gran parte d'Italia",
+      "accuracy": "ordini senza errori",
+      "minimum": "ordine minimo: un cartone"
+    },
+    "mapAria": "Mappa dell'Italia con la sede Yotta a Napoli e le rotte verso dodici hub",
+    "hq": "SEDE",
+    "map": {
+      "tyrrhenian": "MAR TIRRENO",
+      "adriatic": "MAR ADRIATICO",
+      "ionian": "MAR IONIO",
+      "ligurian": "MAR LIGURE",
+      "mediterranean": "MAR MEDITERRANEO",
+      "france": "FRANCIA",
+      "switzerland": "SVIZZERA",
+      "austria": "AUSTRIA",
+      "slovenia": "SLOVENIA",
+      "croatia": "CROAZIA",
+      "corsica": "CORSICA"
+    }
+  },
+  "process": {
+    "eyebrow": "Come funziona",
+    "title1": "Dal nostro magazzino",
+    "title2": "al tuo",
+    "titleEm": "scaffale.",
+    "steps": {
+      "apply": {
+        "title": "Richiesta",
+        "copy": "Apri un account rivenditore con i dati dell'azienda e la P.IVA. Te lo confermiamo in poco tempo."
+      },
+      "order": {
+        "title": "Ordine",
+        "copy": "Scegli dal listino le quantità che vuoi, da un cartone a bancali interi."
+      },
+      "pack": {
+        "title": "Preparazione",
+        "copy": "Preleviamo, controlliamo e imballiamo il tuo ordine in giornata nel nostro magazzino di Napoli."
+      },
+      "deliver": {
+        "title": "Consegna",
+        "copy": "Spedizione tracciata al tuo negozio, al tuo magazzino o direttamente a casa del tuo cliente."
+      }
+    }
+  },
+  "marquee": {
+    "stock": "Fai scorta",
+    "ship": "Spedisci più veloce",
+    "sell": "Vendi di più"
+  },
+  "contact": {
+    "title1": "Pronto",
+    "titleEm": "a ordinare?",
+    "lede": "Dicci cosa vendi e quanta merce ti serve. Ti rispondiamo entro un giorno lavorativo con prezzi e disponibilità.",
+    "support": "Assistenza",
+    "b2b": "B2B",
+    "name": "Nome",
+    "company": "Azienda",
+    "optional": "(facoltativo)",
+    "email": "Email aziendale",
+    "need": "Cosa ti serve?",
+    "needGames": "Videogiochi",
+    "needGear": "Console, accessori e giocattoli",
+    "needCards": "Gift card",
+    "needAll": "Tutto quanto",
+    "more": "Altri dettagli",
+    "website": "Sito web",
+    "send": "Invia richiesta",
+    "sending": "Invio in corso…",
+    "doneTitle": "Grazie, ci pensiamo noi.",
+    "doneSub": "Ti rispondiamo entro un giorno lavorativo.",
+    "errorGeneric": "Qualcosa è andato storto. Riprova.",
+    "errorAlso": "Puoi anche scriverci a {{email}}."
   }
 }

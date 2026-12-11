@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Draw with a finger, pen or mouse. Strokes are lists of [x, y] in CSS pixels, which is what the server stores.
 // rotated: the pad is shown turned 90 degrees clockwise (phone held sideways while the page is upright).
@@ -33,7 +34,8 @@ export function fitStrokes(strokes, w, h, pad = 14) {
   return strokes.map((st) => st.map(([x, y]) => [Math.round(((x - x0) * k + ox) * 10) / 10, Math.round(((y - y0) * k + oy) * 10) / 10]));
 }
 
-const SignaturePad = forwardRef(function SignaturePad({ onChange, rotated = false, disabled = false, className = '', label = 'Signature' }, ref) {
+const SignaturePad = forwardRef(function SignaturePad({ onChange, rotated = false, disabled = false, className = '', label }, ref) {
+  const { t } = useTranslation();
   const canvas = useRef(null);
   const strokes = useRef([]);
   const drawing = useRef(null);
@@ -112,7 +114,7 @@ const SignaturePad = forwardRef(function SignaturePad({ onChange, rotated = fals
   };
 
   return (
-    <canvas ref={canvas} className={`pt-sigpad ${className}`} role="img" aria-label={label}
+    <canvas ref={canvas} className={`pt-sigpad ${className}`} role="img" aria-label={label ?? t('portal.onboarding.signaturePad.label')}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
   );
 });

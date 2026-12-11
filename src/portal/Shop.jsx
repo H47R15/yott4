@@ -1,8 +1,9 @@
 // Customer side: catalogue at SRP, cart, pre-orders and order history.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { api, docUrl } from './api.js';
-import { Empty, Icon, ListToolbar, Stat, fmtDate, fmtSize, matches, money, unitsLabel } from './ui.jsx';
+import { Empty, Icon, ListToolbar, Stat, fmtDate, fmtSize, matches, money } from './ui.jsx';
 
 export const ORDER_STATUS = {
   pending: ['Pending', 'pending'],
@@ -13,8 +14,9 @@ export const ORDER_STATUS = {
 };
 
 export function OrderStatus({ status }) {
+  const { t } = useTranslation();
   const [label, tone] = ORDER_STATUS[status] || [status, 'new'];
-  return <i className={`pt-role pt-role--${tone}`}>{label}</i>;
+  return <i className={`pt-role pt-role--${tone}`}>{ORDER_STATUS[status] ? t(`portal.shop.status.${status}`) : label}</i>;
 }
 
 const MAX_QTY = 5000; // same cap per product as the server (MAX_LINE_QTY)
@@ -80,6 +82,7 @@ export function usePruneCart(active, cart, setCart) {
 // barCart: what the phone cart bar shows. While the "added" toast is on its way down to the bar it is
 // the cart from before the add, so the bar changes when the toast lands, like the sidebar count.
 export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpen = false }) {
+  const { t, i18n } = useTranslation();
   const items = useCatalog();
   const [q, setQ] = useState('');
   const [plat, setPlat] = useState('');
@@ -107,27 +110,27 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
   return (
     <div className={`pt-shop ${lines.length ? 'has-cartbar' : ''}`}>
       <section className="pt-panel">
-        <ListToolbar q={q} onQ={setQ} placeholder="Search product, platform, region, SKU"
-          filters={plats.length > 1 ? [['', 'All'], ...plats.map((c) => [c, c])] : undefined} filter={plat} onFilter={setPlat} />
-        {!items ? <Empty icon="products" title="Loading…" text="" /> : !items.length ? (
-          <Empty icon="products" title="Your price list is being prepared"
-            text="Trade prices will appear here. In the meantime, email b2b@yott4.com for a quote." />
+        <ListToolbar q={q} onQ={setQ} placeholder={t('portal.shop.catalogue.searchPlaceholder')}
+          filters={plats.length > 1 ? [['', t('portal.shop.common.all')], ...plats.map((c) => [c, c])] : undefined} filter={plat} onFilter={setPlat} />
+        {!items ? <Empty icon="products" title={t('portal.shop.common.loading')} text="" /> : !items.length ? (
+          <Empty icon="products" title={t('portal.shop.catalogue.emptyTitle')}
+            text={t('portal.shop.catalogue.emptyText')} />
         ) : !shown.length ? (
-          <Empty icon="products" title="Nothing matches" text="Try another search or platform." />
+          <Empty icon="products" title={t('portal.shop.common.nothingMatches')} text={t('portal.shop.catalogue.noMatchText')} />
         ) : (
           <div className="pt-table pt-table--stack" role="table">
-            <div className="pt-tr pt-tr--shop pt-th" role="row"><span>Product</span><span>Delivery</span><span>Price</span><span>Quantity</span></div>
+            <div className="pt-tr pt-tr--shop pt-th" role="row"><span>{t('portal.shop.catalogue.colProduct')}</span><span>{t('portal.shop.catalogue.colDelivery')}</span><span>{t('portal.shop.catalogue.colPrice')}</span><span>{t('portal.shop.catalogue.colQuantity')}</span></div>
             {shown.map((p) => (
               <div className="pt-tr pt-tr--shop" role="row" key={p.id}>
                 <span className="pt-td-main pt-wrap" title={p.name}>{p.name}<small>{[p.platform, p.region, p.sku].filter(Boolean).join(' · ')}</small></span>
-                <span className="pt-wrap" data-label="Delivery">{p.lead_time || 'Ask us'}<small>{p.stock > 0 ? `${p.stock.toLocaleString('it-IT', { useGrouping: 'always' })} available` : 'Pre-order'}</small></span>
-                <span className="pt-td-main pt-shopprice" data-label="Price">{money(p.price_pence)}</span>
+                <span className="pt-wrap" data-label={t('portal.shop.catalogue.colDelivery')}>{p.lead_time || t('portal.shop.catalogue.askUs')}<small>{p.stock > 0 ? t('portal.shop.catalogue.available', { n: p.stock.toLocaleString('it-IT', { useGrouping: 'always' }) }) : t('portal.shop.catalogue.preorder')}</small></span>
+                <span className="pt-td-main pt-shopprice" data-label={t('portal.shop.catalogue.colPrice')}>{money(p.price_pence)}</span>
                 <span className="pt-addcell">
-                  <input className="pt-qty" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" aria-label={`Quantity of ${p.name}`} value={qty[p.id] ?? '1'}
+                  <input className="pt-qty" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" aria-label={t('portal.shop.catalogue.qtyOf', { name: p.name })} value={qty[p.id] ?? '1'}
                     onChange={(e) => setQty((x) => ({ ...x, [p.id]: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
                     onKeyDown={(e) => { if (e.key === 'Enter') add(p); }} />
-                  <button className="pt-addbtn" onClick={() => add(p)} aria-label={`Add ${p.name} to cart`}><Icon name="plus" /> Add</button>
-                  {inCart(cart, p.id) ? <small className="pt-incart">{inCart(cart, p.id).toLocaleString('it-IT', { useGrouping: 'always' })} in cart</small> : null}
+                  <button className="pt-addbtn" onClick={() => add(p)} aria-label={t('portal.shop.catalogue.addTo', { name: p.name })}><Icon name="plus" /> {t('portal.shop.catalogue.add')}</button>
+                  {inCart(cart, p.id) ? <small className="pt-incart">{t('portal.shop.catalogue.inCart', { n: inCart(cart, p.id).toLocaleString('it-IT', { useGrouping: 'always' }) })}</small> : null}
                 </span>
               </div>
             ))}
@@ -138,14 +141,14 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
       {/* Phones: a bar at the bottom with the cart total that opens the cart panel. In <body>: the
           portal content area is transformed, which would pin a fixed bar to it instead of the screen. */}
       {lines.length > 0 && createPortal(
-        <div className={`pt-cartbar ${cartOpen ? 'is-hidden' : ''}`} aria-hidden={cartOpen || undefined} lang="en">
+        <div className={`pt-cartbar ${cartOpen ? 'is-hidden' : ''}`} aria-hidden={cartOpen || undefined} lang={i18n.resolvedLanguage}>
           <div className="pt-cartbar__sum">
             <strong>{money(total)}</strong>
-            <span>{units.toLocaleString('it-IT', { useGrouping: 'always' })} unit{units === 1 ? '' : 's'} in your cart</span>
+            <span>{t('portal.shop.catalogue.barUnits', { count: units, n: units.toLocaleString('it-IT', { useGrouping: 'always' }) })}</span>
           </div>
           <button type="button" className="btn pt-cartbar__btn" tabIndex={cartOpen ? -1 : undefined} onClick={onOpenCart}
             aria-haspopup="dialog">
-            View cart <span className="btn__arrow">→</span>
+            {t('portal.shop.catalogue.viewCart')} <span className="btn__arrow">→</span>
           </button>
         </div>,
         document.body,
@@ -157,9 +160,10 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
 // Quantity field in the cart. It may be empty while the customer types: every valid number updates
 // the cart straight away, and leaving it empty or at 0 puts back the quantity already in the cart.
 function CartQty({ p, n, setLine }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(null);
   return (
-    <input inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" value={draft ?? String(n)} aria-label={`Quantity of ${p.name} in cart`}
+    <input inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" value={draft ?? String(n)} aria-label={t('portal.shop.cart.qtyInCart', { name: p.name })}
       onChange={(e) => {
         const d = e.target.value.replace(/\D/g, '').slice(0, 6);
         setDraft(d);
@@ -178,6 +182,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 // grab bar and header on phones, to the right anywhere on the side panel. It follows the finger
 // and closes past a third of its size or on a fast flick, otherwise it springs back.
 export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, returnFocus }) {
+  const { t, i18n } = useTranslation();
   const items = useCatalog(open);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -192,7 +197,7 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
     if (!open) return undefined;
     const panel = panelRef.current;
     const opener = returnFocus?.current;
-    const t = setTimeout(() => panel?.querySelector('.pt-cartsheet__close')?.focus({ preventScroll: true }), 30);
+    const timer = setTimeout(() => panel?.querySelector('.pt-cartsheet__close')?.focus({ preventScroll: true }), 30);
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
       if (e.key !== 'Tab' || !panel) return;
@@ -205,7 +210,7 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
     };
     document.addEventListener('keydown', onKey);
     return () => {
-      clearTimeout(t);
+      clearTimeout(timer);
       document.removeEventListener('keydown', onKey);
       // Back to the button that opened it, or the nearest visible way back in (burger on phones, sidebar cart).
       if (panel?.contains(document.activeElement) || !document.activeElement || document.activeElement === document.body) {
@@ -233,7 +238,7 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
     const to = (lines[i + 1] || lines[i - 1])?.p.id;
     const left = units - lines[i].n;
     setLine(id, 0);
-    setSaid(`Removed ${lines[i].p.name}. ${left ? `${left.toLocaleString('it-IT', { useGrouping: 'always' })} unit${left === 1 ? '' : 's'} in the cart.` : 'Your cart is empty.'}`);
+    setSaid(`${t('portal.shop.cart.removed', { name: lines[i].p.name })} ${left ? t('portal.shop.cart.left', { count: left, n: left.toLocaleString('it-IT', { useGrouping: 'always' }) }) : t('portal.shop.cart.nowEmpty')}`);
     requestAnimationFrame(() => {
       const panel = panelRef.current;
       (to != null && panel?.querySelector(`[data-remove="${to}"]`) || panel?.querySelector('.pt-cartsheet__close'))?.focus();
@@ -309,41 +314,41 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
   const gesture = { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd, onLostPointerCapture: onPointerEnd };
 
   return createPortal(
-    <div className={`pt-cartsheet ${open ? 'is-open' : ''}`} inert={!open} lang="en">
+    <div className={`pt-cartsheet ${open ? 'is-open' : ''}`} inert={!open} lang={i18n.resolvedLanguage}>
       <div className="pt-cartsheet__scrim" ref={scrimRef} aria-hidden="true" onClick={onClose} />
       <aside className="pt-cartsheet__panel pt-cart" ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="pt-cart-title" {...gesture}>
         <header className="pt-cartsheet__head">
           <span className="pt-cartsheet__grab" aria-hidden="true" />
-          <h3 id="pt-cart-title">Your cart</h3>
-          <span className="pt-chip">{units.toLocaleString('it-IT', { useGrouping: 'always' })} unit{units === 1 ? '' : 's'}</span>
-          <button type="button" className="pt-iconbtn pt-cartsheet__close" onClick={onClose} aria-label="Close cart" title="Close"><Icon name="x" /></button>
+          <h3 id="pt-cart-title">{t('portal.shop.cart.title')}</h3>
+          <span className="pt-chip">{t('portal.shop.common.units', { count: units, n: units.toLocaleString('it-IT', { useGrouping: 'always' }) })}</span>
+          <button type="button" className="pt-iconbtn pt-cartsheet__close" onClick={onClose} aria-label={t('portal.shop.cart.closeCart')} title={t('portal.shop.cart.close')}><Icon name="x" /></button>
         </header>
         <p className="pt-sr" aria-live="polite" aria-atomic="true">{said}</p>
         <div className="pt-cartsheet__body">
-          {!items && Object.keys(cart).length ? <Empty icon="cart" title="Loading…" text="" /> : !lines.length ? (
-            <Empty icon="cart" title="Your cart is empty" text="Add products from the price list, then send them to us as a pre-order."
-              action={onBrowse && <button type="button" className="btn btn--small" onClick={onBrowse}>Browse products <span className="btn__arrow">→</span></button>} />
+          {!items && Object.keys(cart).length ? <Empty icon="cart" title={t('portal.shop.common.loading')} text="" /> : !lines.length ? (
+            <Empty icon="cart" title={t('portal.shop.cart.emptyTitle')} text={t('portal.shop.cart.emptyText')}
+              action={onBrowse && <button type="button" className="btn btn--small" onClick={onBrowse}>{t('portal.shop.cart.browse')} <span className="btn__arrow">→</span></button>} />
           ) : (
             <>
               <ul className="pt-cartlist">
                 {lines.map(({ p, n }) => (
                   <li key={p.id}>
-                    <div className="pt-cartname"><strong title={p.name}>{p.name}</strong><small>{[p.platform, p.region].filter(Boolean).join(' · ')}{p.platform || p.region ? ' · ' : ''}{money(p.price_pence)} each</small></div>
+                    <div className="pt-cartname"><strong title={p.name}>{p.name}</strong><small>{[p.platform, p.region].filter(Boolean).join(' · ')}{p.platform || p.region ? ' · ' : ''}{t('portal.shop.cart.each', { price: money(p.price_pence) })}</small></div>
                     <div className="pt-stepper">
-                      <button type="button" onClick={() => (n > 1 ? setLine(p.id, n - 1) : removeLine(p.id))} aria-label={`One less ${p.name}`}><Icon name="minus" /></button>
+                      <button type="button" onClick={() => (n > 1 ? setLine(p.id, n - 1) : removeLine(p.id))} aria-label={t('portal.shop.cart.less', { name: p.name })}><Icon name="minus" /></button>
                       <CartQty p={p} n={n} setLine={setLine} />
-                      <button type="button" onClick={() => setLine(p.id, n + 1)} aria-label={`One more ${p.name}`}><Icon name="plus" /></button>
+                      <button type="button" onClick={() => setLine(p.id, n + 1)} aria-label={t('portal.shop.cart.more', { name: p.name })}><Icon name="plus" /></button>
                     </div>
                     <span className="pt-cartline">{money(p.price_pence * n)}</span>
-                    <button type="button" className="pt-iconbtn" data-remove={p.id} onClick={() => removeLine(p.id)} aria-label={`Remove ${p.name}`} title="Remove"><Icon name="x" /></button>
+                    <button type="button" className="pt-iconbtn" data-remove={p.id} onClick={() => removeLine(p.id)} aria-label={t('portal.shop.cart.removeName', { name: p.name })} title={t('portal.shop.cart.remove')}><Icon name="x" /></button>
                   </li>
                 ))}
               </ul>
               <div className="pt-cartsheet__extra">
-                <p className="pt-cartfine">Excluding IVA and delivery unless agreed. We confirm stock, delivery dates and the invoice before anything is charged.</p>
+                <p className="pt-cartfine">{t('portal.shop.cart.fine')}</p>
                 <label className="pt-field">
-                  <span>Note for our team <small>(optional)</small></span>
-                  <textarea rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Delivery address, deadlines, anything we should know" />
+                  <span>{t('portal.shop.cart.noteLabel')} <small>{t('portal.shop.cart.optional')}</small></span>
+                  <textarea rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('portal.shop.cart.notePlaceholder')} />
                 </label>
               </div>
             </>
@@ -352,9 +357,9 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
         {/* Total and the order button stay in view below the scrolling list. */}
         {items && lines.length > 0 && (
           <div className="pt-cartsheet__foot">
-            <div className="pt-carttotal"><span>Total</span><strong>{money(total)}</strong></div>
+            <div className="pt-carttotal"><span>{t('portal.shop.common.total')}</span><strong>{money(total)}</strong></div>
             {error && <p className="pt-error">{error}</p>}
-            <button type="button" className="btn pt-cartbtn" disabled={busy} onClick={placeOrder}>{busy ? 'Sending…' : 'Place pre-order'} <span className="btn__arrow">→</span></button>
+            <button type="button" className="btn pt-cartbtn" disabled={busy} onClick={placeOrder}>{busy ? t('portal.shop.cart.sending') : t('portal.shop.cart.place')} <span className="btn__arrow">→</span></button>
           </div>
         )}
       </aside>
@@ -364,18 +369,19 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
 }
 
 function OrderLines({ order, staff = false }) {
+  const { t } = useTranslation();
   return (
     <div className="pt-table pt-table--lines pt-table--stack" role="table">
       <div className={`pt-tr pt-tr--lines ${staff ? 'is-staff' : ''} pt-th`} role="row">
-        <span>Product</span><span>Qty</span>{staff && <span>WSP</span>}<span>Price</span><span>Line total</span>
+        <span>{t('portal.shop.lines.product')}</span><span>{t('portal.shop.lines.qty')}</span>{staff && <span>{t('portal.shop.lines.wsp')}</span>}<span>{t('portal.shop.lines.price')}</span><span>{t('portal.shop.lines.lineTotal')}</span>
       </div>
       {order.items.map((i) => (
         <div className={`pt-tr pt-tr--lines ${staff ? 'is-staff' : ''}`} role="row" key={`${i.sku}-${i.product_id}`}>
           <span className="pt-td-main" title={i.name}>{i.name}<small>{[i.sku, i.platform, i.region, i.lead_time].filter(Boolean).join(' · ')}</small></span>
-          <span data-label="Qty">{i.qty.toLocaleString('it-IT', { useGrouping: 'always' })}</span>
-          {staff && <span className="pt-staffcell" data-label="WSP">{i.cost_pence == null ? 'Not set' : money(i.cost_pence)}</span>}
-          <span data-label="Price">{money(i.unit_pence)}</span>
-          <span className="pt-td-main" data-label="Line total">{money(i.unit_pence * i.qty)}</span>
+          <span data-label={t('portal.shop.lines.qty')}>{i.qty.toLocaleString('it-IT', { useGrouping: 'always' })}</span>
+          {staff && <span className="pt-staffcell" data-label={t('portal.shop.lines.wsp')}>{i.cost_pence == null ? t('portal.shop.common.notSet') : money(i.cost_pence)}</span>}
+          <span data-label={t('portal.shop.lines.price')}>{money(i.unit_pence)}</span>
+          <span className="pt-td-main" data-label={t('portal.shop.lines.lineTotal')}>{money(i.unit_pence * i.qty)}</span>
         </div>
       ))}
     </div>
@@ -400,6 +406,7 @@ const INV_VIEW = {
 };
 
 export function MyOrders({ justPlaced }) {
+  const { t } = useTranslation();
   const [orders, setOrders] = useState(null);
   const [open, setOpen] = useState(justPlaced?.id ?? null);
   const [q, setQ] = useState('');
@@ -415,49 +422,49 @@ export function MyOrders({ justPlaced }) {
   };
   return (
     <section className="pt-panel">
-      <ListToolbar q={q} onQ={setQ} placeholder="Search order or product" filters={ORDER_VIEWS} filter={view} onFilter={setView} />
-      {justPlaced && <p className="pt-flash" role="status"><Icon name="check" /> Thanks! Pre-order {justPlaced.ref} is with our team. We've emailed you a copy.</p>}
-      {!orders ? <Empty icon="orders" title="Loading…" text="" /> : !orders.length ? (
-        <Empty icon="orders" title="No orders yet" text="Add products to your cart from the Products page and place a pre-order." />
+      <ListToolbar q={q} onQ={setQ} placeholder={t('portal.shop.orders.searchPlaceholder')} filters={ORDER_VIEWS.map(([k]) => [k, t(`portal.shop.orders.views.${k}`)])} filter={view} onFilter={setView} />
+      {justPlaced && <p className="pt-flash" role="status"><Icon name="check" /> {t('portal.shop.orders.thanks', { ref: justPlaced.ref })}</p>}
+      {!orders ? <Empty icon="orders" title={t('portal.shop.common.loading')} text="" /> : !orders.length ? (
+        <Empty icon="orders" title={t('portal.shop.orders.emptyTitle')} text={t('portal.shop.orders.emptyText')} />
       ) : !shown.length ? (
-        <Empty icon="orders" title="Nothing matches" text="Try another search or filter." />
+        <Empty icon="orders" title={t('portal.shop.common.nothingMatches')} text={t('portal.shop.common.tryAnother')} />
       ) : (
         <div className="pt-apps">
           {shown.map((o) => (
             <article key={o.id} className={`pt-app-row ${open === o.id ? 'is-open' : ''}`}>
               <button className="pt-app-row__head" onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>
-                <div><strong>{o.ref}</strong><span>{o.items.length} product{o.items.length === 1 ? '' : 's'} · {unitsLabel(o.items.reduce((s, i) => s + i.qty, 0))}</span></div>
+                <div><strong>{o.ref}</strong><span>{t('portal.shop.common.products', { count: o.items.length })} · {t('portal.shop.common.units', { count: o.items.reduce((s, i) => s + i.qty, 0), n: o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('it-IT', { useGrouping: 'always' }) })}</span></div>
                 <span className="pt-app-row__meta">{money(o.total_pence)}<br />{fmtDate(o.created_at)}</span>
                 <OrderStatus status={o.status} />
               </button>
               {open === o.id && (
                 <div className="pt-app-row__body">
                   <OrderLines order={o} />
-                  {o.note && <p className="pt-note"><b>Your note:</b> {o.note}</p>}
+                  {o.note && <p className="pt-note"><b>{t('portal.shop.orders.yourNote')}</b> {o.note}</p>}
                   {o.files.length > 0 && (
                     <div className="pt-delivery pt-delivery--ready">
-                      <span className="pt-delivery__label">Your files</span>
+                      <span className="pt-delivery__label">{t('portal.shop.orders.yourFiles')}</span>
                       <ul className="pt-files">
                         {o.files.map((f) => (
                           <li key={f.id}>
                             <a href={docUrl.orderFile(f.id)} onClick={refreshSoon}><Icon name="download" /> {f.filename}</a>
-                            <small>{fmtSize(f.size)}{f.first_downloaded_at ? ` · downloaded ${fmtDate(f.first_downloaded_at)}` : ''}</small>
+                            <small>{fmtSize(f.size)}{f.first_downloaded_at ? ` · ${t('portal.shop.orders.downloaded', { date: fmtDate(f.first_downloaded_at) })}` : ''}</small>
                           </li>
                         ))}
                       </ul>
                       {o.files.length > 1 && (
                         <div className="pt-actions">
-                          <a className="btn btn--small" href={docUrl.orderFiles(o.id)} onClick={refreshSoon}><Icon name="download" /> Download all ({o.files.length} files, .zip)</a>
+                          <a className="btn btn--small" href={docUrl.orderFiles(o.id)} onClick={refreshSoon}><Icon name="download" /> {t('portal.shop.orders.downloadAll', { count: o.files.length })}</a>
                         </div>
                       )}
                     </div>
                   )}
                   {o.delivery_method === 'address' && ['shipped', 'delivered'].includes(o.status) && (
-                    <p className="pt-note"><b>Delivering to:</b> {o.delivery_to.replace(/\n/g, ', ')}</p>
+                    <p className="pt-note"><b>{t('portal.shop.orders.deliveringTo')}</b> {o.delivery_to.replace(/\n/g, ', ')}</p>
                   )}
                   <div className="pt-docs">
-                    {o.status !== 'cancelled' && <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.id)} target="_blank" rel="noreferrer"><Icon name="invoices" /> Pro forma with bank details</a>}
-                    {o.invoice && <a className="btn btn--small" href={docUrl.invoice(o.invoice.number)} target="_blank" rel="noreferrer"><Icon name="invoices" /> Invoice {o.invoice.number}</a>}
+                    {o.status !== 'cancelled' && <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.id)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.shop.orders.proforma')}</a>}
+                    {o.invoice && <a className="btn btn--small" href={docUrl.invoice(o.invoice.number)} target="_blank" rel="noreferrer"><Icon name="invoices" /> {t('portal.shop.orders.invoice', { number: o.invoice.number })}</a>}
                   </div>
                 </div>
               )}
@@ -470,6 +477,7 @@ export function MyOrders({ justPlaced }) {
 }
 
 export function CustomerOverview({ go }) {
+  const { t } = useTranslation();
   const [orders, setOrders] = useState(null);
   useEffect(() => { api.myOrders().then(setOrders).catch(() => setOrders([])); }, []);
   const open = (orders || []).filter((o) => ['pending', 'confirmed', 'shipped'].includes(o.status));
@@ -477,33 +485,33 @@ export function CustomerOverview({ go }) {
   return (
     <>
       <div className="pt-stats">
-        <Stat label="Open orders" value={orders ? open.length : null} note="Pending, confirmed or shipped" />
-        <Stat label="On the way" value={orders ? open.filter((o) => o.status === 'shipped').length : null} note="Shipped, not yet delivered" />
-        <Stat label="All orders" value={orders ? orders.length : null} note={orders?.length ? `Last on ${fmtDate(orders[0].created_at)}` : 'None yet'} />
+        <Stat label={t('portal.shop.overview.openOrders')} value={orders ? open.length : null} note={t('portal.shop.overview.openNote')} />
+        <Stat label={t('portal.shop.overview.onTheWay')} value={orders ? open.filter((o) => o.status === 'shipped').length : null} note={t('portal.shop.overview.onTheWayNote')} />
+        <Stat label={t('portal.shop.overview.allOrders')} value={orders ? orders.length : null} note={orders?.length ? t('portal.shop.overview.lastOn', { date: fmtDate(orders[0].created_at) }) : t('portal.shop.overview.noneYet')} />
       </div>
       <div className="pt-grid">
         <section className="pt-panel pt-panel--wide">
-          <header><h3>Recent orders</h3>{orders?.length > 0 && <button className="pt-linkbtn" onClick={() => go('orders')}>See all</button>}</header>
+          <header><h3>{t('portal.shop.overview.recent')}</h3>{orders?.length > 0 && <button className="pt-linkbtn" onClick={() => go('orders')}>{t('portal.shop.overview.seeAll')}</button>}</header>
           {!recent.length ? (
-            <Empty icon="orders" title={orders ? 'No orders yet' : 'Loading…'} text="Browse the price list, add products to your cart and place a pre-order."
-              action={<button className="btn btn--small" onClick={() => go('products')}>Browse products <span className="btn__arrow">→</span></button>} />
+            <Empty icon="orders" title={orders ? t('portal.shop.orders.emptyTitle') : t('portal.shop.common.loading')} text={t('portal.shop.overview.emptyText')}
+              action={<button className="btn btn--small" onClick={() => go('products')}>{t('portal.shop.cart.browse')} <span className="btn__arrow">→</span></button>} />
           ) : (
             <div className="pt-table pt-table--stack" role="table">
               {recent.map((o) => (
                 <div className="pt-tr pt-tr--recent" role="row" key={o.id}>
-                  <span className="pt-td-main">{o.ref}<small>{o.items.length} product{o.items.length === 1 ? '' : 's'}</small></span>
-                  <span data-label="Placed">{fmtDate(o.created_at)}</span>
-                  <span className="pt-td-main" data-label="Total">{money(o.total_pence)}</span>
-                  <span data-label="Status"><OrderStatus status={o.status} /></span>
+                  <span className="pt-td-main">{o.ref}<small>{t('portal.shop.common.products', { count: o.items.length })}</small></span>
+                  <span data-label={t('portal.shop.overview.placed')}>{fmtDate(o.created_at)}</span>
+                  <span className="pt-td-main" data-label={t('portal.shop.common.total')}>{money(o.total_pence)}</span>
+                  <span data-label={t('portal.shop.common.status')}><OrderStatus status={o.status} /></span>
                 </div>
               ))}
             </div>
           )}
         </section>
         <section className="pt-panel">
-          <header><h3>Need a hand?</h3></header>
+          <header><h3>{t('portal.shop.overview.help')}</h3></header>
           <div className="pt-help">
-            <a href="mailto:b2b@yott4.com"><span>Email</span>b2b@yott4.com</a>
+            <a href="mailto:b2b@yott4.com"><span>{t('portal.shop.overview.email')}</span>b2b@yott4.com</a>
           </div>
         </section>
       </div>
@@ -512,37 +520,38 @@ export function CustomerOverview({ go }) {
 }
 
 export function MyInvoices() {
+  const { t, i18n } = useTranslation();
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
   const [view, setView] = useState('all');
   useEffect(() => { api.myInvoices().then(setRows).catch(() => setRows([])); }, []);
   const today = new Date().toISOString().slice(0, 10);
-  const nice = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const nice = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(i18n.resolvedLanguage === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const due = (rows || []).filter((i) => i.kind === 'invoice' && i.status === 'issued');
   const shown = (rows || []).filter((i) => INV_VIEW[view](i, today) && matches(i, q));
   return (
     <>
       <div className="pt-stats">
-        <Stat label="To pay" value={rows ? money(due.reduce((t, i) => t + i.gross_pence, 0)) : null} note={rows ? `${due.length} open invoice${due.length === 1 ? '' : 's'}` : ''} />
-        <Stat label="Overdue" value={rows ? due.filter((i) => i.due_date < today).length : null} note="Past the due date" />
+        <Stat label={t('portal.shop.invoices.toPay')} value={rows ? money(due.reduce((sum, i) => sum + i.gross_pence, 0)) : null} note={rows ? t('portal.shop.invoices.openInvoices', { count: due.length }) : ''} />
+        <Stat label={t('portal.shop.invoices.overdue')} value={rows ? due.filter((i) => i.due_date < today).length : null} note={t('portal.shop.invoices.overdueNote')} />
       </div>
       <section className="pt-panel">
-        <ListToolbar q={q} onQ={setQ} placeholder="Search number or order" filters={INV_VIEWS} filter={view} onFilter={setView} />
-        {!rows ? <Empty icon="invoices" title="Loading…" text="" /> : !rows.length ? (
-          <Empty icon="invoices" title="No invoices yet" text="We issue your invoice (fattura) once your order is confirmed. You'll get an email when it's ready." />
+        <ListToolbar q={q} onQ={setQ} placeholder={t('portal.shop.invoices.searchPlaceholder')} filters={INV_VIEWS.map(([k]) => [k, t(`portal.shop.invoices.views.${k}`)])} filter={view} onFilter={setView} />
+        {!rows ? <Empty icon="invoices" title={t('portal.shop.common.loading')} text="" /> : !rows.length ? (
+          <Empty icon="invoices" title={t('portal.shop.invoices.emptyTitle')} text={t('portal.shop.invoices.emptyText')} />
         ) : !shown.length ? (
-          <Empty icon="invoices" title="Nothing matches" text="Try another search or filter." />
+          <Empty icon="invoices" title={t('portal.shop.common.nothingMatches')} text={t('portal.shop.common.tryAnother')} />
         ) : (
           <div className="pt-table pt-table--stack" role="table">
-            <div className="pt-tr pt-tr--inv pt-th" role="row"><span>Document</span><span>Date</span><span>Due</span><span>Amount</span><span>Status</span></div>
+            <div className="pt-tr pt-tr--inv pt-th" role="row"><span>{t('portal.shop.invoices.colDocument')}</span><span>{t('portal.shop.invoices.colDate')}</span><span>{t('portal.shop.invoices.colDue')}</span><span>{t('portal.shop.invoices.colAmount')}</span><span>{t('portal.shop.common.status')}</span></div>
             {shown.map((i) => (
               <div className="pt-tr pt-tr--inv" role="row" key={i.id}>
-                <a className="pt-td-main pt-linkcell" href={docUrl.invoice(i.number)} target="_blank" rel="noreferrer">{i.number}<small>{i.kind === 'credit' ? `Credit for ${i.credits_number}` : i.order_ref}</small></a>
-                <span data-label="Date">{nice(i.issue_date)}</span>
-                {i.kind === 'invoice' ? <span data-label="Due">{nice(i.due_date)}</span> : <span className="pt-stack-blank" />}
-                <span className="pt-td-main" data-label="Amount">{money(i.gross_pence)}</span>
-                <span data-label="Status"><i className={`pt-role pt-role--${i.kind === 'credit' ? 'new' : i.status === 'paid' ? 'approved' : i.status === 'credited' ? 'new' : i.due_date < today ? 'rejected' : 'pending'}`}>
-                  {i.kind === 'credit' ? 'Credit' : i.status === 'paid' ? 'Paid' : i.status === 'credited' ? 'Cancelled' : i.due_date < today ? 'Overdue' : 'To pay'}
+                <a className="pt-td-main pt-linkcell" href={docUrl.invoice(i.number)} target="_blank" rel="noreferrer">{i.number}<small>{i.kind === 'credit' ? t('portal.shop.invoices.creditFor', { number: i.credits_number }) : i.order_ref}</small></a>
+                <span data-label={t('portal.shop.invoices.colDate')}>{nice(i.issue_date)}</span>
+                {i.kind === 'invoice' ? <span data-label={t('portal.shop.invoices.colDue')}>{nice(i.due_date)}</span> : <span className="pt-stack-blank" />}
+                <span className="pt-td-main" data-label={t('portal.shop.invoices.colAmount')}>{money(i.gross_pence)}</span>
+                <span data-label={t('portal.shop.common.status')}><i className={`pt-role pt-role--${i.kind === 'credit' ? 'new' : i.status === 'paid' ? 'approved' : i.status === 'credited' ? 'new' : i.due_date < today ? 'rejected' : 'pending'}`}>
+                  {t(`portal.shop.invoices.chip.${i.kind === 'credit' ? 'credit' : i.status === 'paid' ? 'paid' : i.status === 'credited' ? 'cancelled' : i.due_date < today ? 'overdue' : 'toPay'}`)}
                 </i></span>
               </div>
             ))}

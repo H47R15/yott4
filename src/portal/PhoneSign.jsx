@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import LogoMark from '../LogoMark.jsx';
+import LangSwitch from '../i18n/LangSwitch.jsx';
 import { api } from './api.js';
 import SignaturePad, { looksSigned } from './SignaturePad.jsx';
 import './portal.css';
+
+const P = 'portal.onboarding';
 
 // Opened from the QR code on the terms page. No sign-in here: the one-time link is the key, and it lasts 15 minutes.
 // Signatures need width, so the page is laid out sideways: held upright, it turns 90 degrees.
 // Signing here finishes everything, so both boxes from the computer are here too: agreeing to the terms, and the
 // separate specific approval of the clauses listed under articles 1341 and 1342 of the Italian Civil Code.
 export default function PhoneSign({ token }) {
+  const { t, i18n } = useTranslation();
   const [info, setInfo] = useState(null);
   const [state, setState] = useState('loading'); // loading | ready | sending | done | gone
   const [error, setError] = useState('');
@@ -21,7 +26,6 @@ export default function PhoneSign({ token }) {
   const pad = useRef(null);
 
   useEffect(() => {
-    document.title = 'Sign · Yotta client portal';
     const root = document.documentElement;
     root.classList.add('ps-lock');
     const mq = window.matchMedia('(orientation: portrait)');
@@ -37,10 +41,12 @@ export default function PhoneSign({ token }) {
     return () => { root.classList.remove('ps-lock'); mq.removeEventListener('change', fit); window.removeEventListener('resize', fit); vv?.removeEventListener('resize', fit); };
   }, [token]);
 
+  useEffect(() => { document.title = t(`${P}.phone.docTitle`); }, [t, i18n.resolvedLanguage]);
+
   async function confirm() {
-    if (!looksSigned(strokes)) { setError('Please sign across the box'); return; }
-    if (!agree) { setError('Tick the first box to agree'); return; }
-    if (!approve) { setError('Tick the second box to approve the listed clauses'); return; }
+    if (!looksSigned(strokes)) { setError(t(`${P}.phone.errSign`)); return; }
+    if (!agree) { setError(t(`${P}.phone.errTickFirst`)); return; }
+    if (!approve) { setError(t(`${P}.phone.errTickSecond`)); return; }
     setState('sending'); setError('');
     try { await api.signOnPhone(token, strokes, agree, approve); setState('done'); }
     catch (err) {
@@ -55,40 +61,41 @@ export default function PhoneSign({ token }) {
   return (
     <div className={`ps ${portrait ? 'is-rotated' : ''}`} style={style}>
       <header className="ps__top">
-        <span className="ps__logo"><LogoMark /> <small>Client portal</small></span>
-        {info && <span className="ps__who">Signing for <b>{info.company}</b>{info.name ? <> as {info.name}{info.title ? `, ${info.title}` : ''}</> : null}</span>}
+        <span className="ps__logo"><LogoMark /> <small>{t(`${P}.portal`)}</small></span>
+        {info && <span className="ps__who">{t(`${P}.phone.signingFor`)} <b>{info.company}</b>{info.name ? <> {t(`${P}.phone.as`, { name: info.name })}{info.title ? `, ${info.title}` : ''}</> : null}</span>}
+        <LangSwitch />
       </header>
 
       {(state === 'ready' || state === 'sending') && (
         <>
           <div className={`ps__paper ${strokes.length ? 'has-ink' : ''}`}>
-            <SignaturePad ref={pad} rotated={portrait} onChange={(s) => { setStrokes(s); setError(''); }} label="Your signature" />
+            <SignaturePad ref={pad} rotated={portrait} onChange={(s) => { setStrokes(s); setError(''); }} label={t(`${P}.phone.yourSignature`)} />
             <span className="ps__x" aria-hidden="true">×</span>
-            {!strokes.length && <span className="ps__hint" aria-hidden="true">Sign here with your finger</span>}
+            {!strokes.length && <span className="ps__hint" aria-hidden="true">{t(`${P}.phone.hint`)}</span>}
             {clauses && (
-              <div className="ps__clauses" role="dialog" aria-label="Clauses to approve">
-                <button type="button" className="ps__ghost" onClick={() => setClauses(false)}>Close</button>
-                <p>Clauses specifically approved under articles 1341 and 1342 of the Italian Civil Code:</p>
+              <div className="ps__clauses" role="dialog" aria-label={t(`${P}.phone.clausesAria`)}>
+                <button type="button" className="ps__ghost" onClick={() => setClauses(false)}>{t(`${P}.phone.close`)}</button>
+                <p>{t(`${P}.phone.clausesIntro`)}</p>
                 <ul>{(info?.specific_clauses || []).map((c) => <li key={c}>{c}</li>)}</ul>
               </div>
             )}
           </div>
           <footer className="ps__bar">
-            <button type="button" className="ps__ghost" onClick={() => pad.current?.clear()} disabled={!strokes.length || state === 'sending'}>Clear</button>
+            <button type="button" className="ps__ghost" onClick={() => pad.current?.clear()} disabled={!strokes.length || state === 'sending'}>{t(`${P}.phone.clear`)}</button>
             <div className="ps__checks">
               <label className="ps__agree">
                 <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(''); }} />
-                <span>I have read the wholesale terms{info ? ` (version ${info.version})` : ''} on my computer, agree to them for <b>{info?.company}</b>, and am authorised to sign.</span>
+                <span>{info ? t(`${P}.phone.agreeLeadVersion`, { version: info.version }) : t(`${P}.phone.agreeLead`)} <b>{info?.company}</b>{t(`${P}.phone.agreeTail`)}</span>
               </label>
               <label className="ps__agree">
                 <input type="checkbox" checked={approve} onChange={(e) => { setApprove(e.target.checked); setError(''); }} />
-                <span>Under articles 1341 and 1342 of the Italian Civil Code, I specifically approve clauses {numbers}{' '}
-                  (<button type="button" className="ps__more" onClick={(e) => { e.preventDefault(); setClauses(true); }}>see list</button>).</span>
+                <span>{t(`${P}.phone.approve`, { numbers })}{' '}
+                  (<button type="button" className="ps__more" onClick={(e) => { e.preventDefault(); setClauses(true); }}>{t(`${P}.phone.seeList`)}</button>).</span>
               </label>
               {error && <span className="ps__error" role="alert">{error}</span>}
             </div>
             <button type="button" className="btn ps__go" onClick={confirm} disabled={state === 'sending' || !strokes.length || !agree || !approve}>
-              {state === 'sending' ? <span className="pt-spin" /> : 'Sign and finish'}
+              {state === 'sending' ? <span className="pt-spin" /> : t(`${P}.phone.finish`)}
             </button>
           </footer>
         </>
@@ -97,15 +104,15 @@ export default function PhoneSign({ token }) {
       {state === 'done' && (
         <div className="ps__msg">
           <span className="ps__tick" aria-hidden="true">✓</span>
-          <h1>Signed</h1>
-          <p>Thank you. Your portal is opening on your computer, and a PDF of your signed terms is on its way to your email. You can close this page.</p>
+          <h1>{t(`${P}.phone.doneTitle`)}</h1>
+          <p>{t(`${P}.phone.doneText`)}</p>
         </div>
       )}
 
       {state === 'gone' && (
         <div className="ps__msg">
-          <h1>Link expired</h1>
-          <p>{error || 'This signing link has expired.'} Each code works once, for 15 minutes.</p>
+          <h1>{t(`${P}.phone.goneTitle`)}</h1>
+          <p>{error || t(`${P}.phone.goneDefault`)} {t(`${P}.phone.goneTail`)}</p>
         </div>
       )}
 

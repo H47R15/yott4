@@ -403,6 +403,9 @@ MIGRATIONS = [
         updated_by TEXT NOT NULL
     );
     """,
+    # 20: the language customer emails go out in: 'en', 'it' or '' (not known yet, emails default to Italian).
+    # Saved from the portal's Accept-Language header (see remember_lang in main.py).
+    "ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT '';",
 ]
 
 # No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.

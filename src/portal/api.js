@@ -1,4 +1,8 @@
 // Thin client for the auth API. The server decides roles; the browser only follows redirects.
+import i18n from '../i18n/index.js';
+
+// Every request says which language the page is in, so the server answers errors in it.
+const lang = () => ({ 'Accept-Language': i18n.resolvedLanguage || 'en' });
 
 // Pages that need a session. If it ends there (expired, idle timeout, signed out elsewhere), go to the login page.
 export const PRIVATE = ['/admin', '/account', '/welcome', '/terms'];
@@ -24,13 +28,13 @@ async function call(method, path, body) {
   const res = await fetch(path, {
     method,
     credentials: 'same-origin',
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers: body ? { ...lang(), 'Content-Type': 'application/json' } : lang(),
     body: body ? JSON.stringify(body) : undefined,
   });
   let data = {};
   try { data = await res.json(); } catch { /* empty body */ }
   if (res.status === 401 && !path.startsWith('/api/auth/') && sessionEnded()) return never();
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Try again.'), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.error || i18n.t('portal.common.errors.generic')), { status: res.status });
   return data;
 }
 
@@ -95,13 +99,13 @@ export async function uploadDocument(kind, file) {
   const res = await fetch(`/api/application/documents?kind=${encodeURIComponent(kind)}`, {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+    headers: { ...lang(), 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
     body: file,
   });
   let data = {};
   try { data = await res.json(); } catch { /* empty */ }
   if (res.status === 401 && sessionEnded()) return never();
-  if (!res.ok) throw new Error(res.status === 413 ? 'That file is over 10 MB. Try a smaller scan or photo.' : data.error || 'Upload failed. Try again.');
+  if (!res.ok) throw new Error(res.status === 413 ? i18n.t('portal.common.errors.fileTooBig') : data.error || i18n.t('portal.common.errors.uploadFailed'));
   return data;
 }
 
@@ -110,13 +114,13 @@ export async function uploadOrderFile(orderId, file) {
   const res = await fetch(`/api/admin/orders/${orderId}/files`, {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+    headers: { ...lang(), 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
     body: file,
   });
   let data = {};
   try { data = await res.json(); } catch { /* empty */ }
   if (res.status === 401 && sessionEnded()) return never();
-  if (!res.ok) throw new Error(res.status === 413 ? `${file.name} is over 10 MB. Zip it or split it into smaller files.` : data.error || 'Upload failed. Try again.');
+  if (!res.ok) throw new Error(res.status === 413 ? i18n.t('portal.common.errors.orderFileTooBig', { name: file.name }) : data.error || i18n.t('portal.common.errors.uploadFailed'));
   return data;
 }
 

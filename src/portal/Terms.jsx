@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
+import LangSwitch from '../i18n/LangSwitch.jsx';
 import { api, docUrl } from './api.js';
 import QrCode from './QrCode.jsx';
 import SignaturePad, { looksSigned } from './SignaturePad.jsx';
 import './portal.css';
 
+const P = 'portal.onboarding';
+
 // Approved customers read and sign our wholesale terms once (and again whenever we change them).
 export default function Terms() {
+  const { t: tr, i18n } = useTranslation(); // t is the terms themselves below
   const [me, setMe] = useState(null);
   const [t, setT] = useState(null);
   const [ready, setReady] = useState(false);
@@ -71,7 +76,6 @@ export default function Terms() {
   });
 
   useEffect(() => {
-    document.title = 'Wholesale terms · Yotta client portal';
     api.me()
       .then((user) => {
         if (user.home !== '/terms') { location.replace(user.home); return; }
@@ -82,6 +86,8 @@ export default function Terms() {
     const timer = setTimeout(() => setReady(true), 60);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => { document.title = tr(`${P}.terms.docTitle`); }, [tr, i18n.resolvedLanguage]);
 
   // Short screens or a resized window: if everything fits, it has been read.
   useEffect(() => {
@@ -96,11 +102,11 @@ export default function Terms() {
 
   async function sign(e) {
     e.preventDefault();
-    if (!read) { setError('Please read to the end of the terms first'); return; }
-    if (name.trim().length < 2 || title.trim().length < 2) { setError('Type your full name and role'); return; }
-    if (!looksSigned(strokes)) { setError('Please draw your signature in the box'); return; }
-    if (!agree) { setError('Tick the box to confirm'); return; }
-    if (!approve) { setError('Tick the second box to specifically approve the listed clauses'); return; }
+    if (!read) { setError(tr(`${P}.terms.errReadFirst`)); return; }
+    if (name.trim().length < 2 || title.trim().length < 2) { setError(tr(`${P}.terms.errNameRole`)); return; }
+    if (!looksSigned(strokes)) { setError(tr(`${P}.terms.errDraw`)); return; }
+    if (!agree) { setError(tr(`${P}.terms.errTick`)); return; }
+    if (!approve) { setError(tr(`${P}.terms.errTickSecond`)); return; }
     setBusy(true); setError('');
     try { location.assign((await api.signTerms(t.version, name, title, agree, approve, strokes)).redirect); }
     catch (err) {
@@ -119,14 +125,15 @@ export default function Terms() {
       <div className="grain" aria-hidden="true" />
 
       <header className="pt-login__top pt-welcome__top">
-        <a className="logo" href="/" aria-label="Yotta home">
+        <a className="logo" href="/" aria-label={tr(`${P}.home`)}>
           <LogoMark />
-          <span className="logo__text"><small>Client portal</small></span>
+          <span className="logo__text"><small>{tr(`${P}.portal`)}</small></span>
         </a>
         {me && (
           <div className="pt-welcome__me">
+            <LangSwitch />
             <span>{me.email}</span>
-            <button className="pt-link" onClick={signOut}>Sign out</button>
+            <button className="pt-link" onClick={signOut}>{tr(`${P}.signOut`)}</button>
           </div>
         )}
       </header>
@@ -134,28 +141,28 @@ export default function Terms() {
       {t && (
         <main className="pt-welcome__main pt-terms-main">
           <section className="pt-welcome__intro">
-            <p className="eyebrow"><span className="dot" /> {t.signed ? 'Signed' : 'One last step'}</p>
-            <h1 className="pt-welcome__title">{last && !t.signed ? <>Our terms <em>changed</em></> : <>You're <em>approved</em></>}<b>.</b></h1>
+            <p className="eyebrow"><span className="dot" /> {t.signed ? tr(`${P}.terms.eyebrowSigned`) : tr(`${P}.terms.eyebrowLast`)}</p>
+            <h1 className="pt-welcome__title"><Trans i18nKey={last && !t.signed ? `${P}.terms.titleChanged` : `${P}.terms.titleApproved`} components={{ em: <em /> }} /><b>.</b></h1>
             <p className="pt-login__lede">
               {last && !t.signed
-                ? 'We updated our wholesale terms. Please read and sign the new version to keep ordering. Your earlier signed copy stays on file.'
-                : `${t.company} is approved for trade. Please read and sign our wholesale terms of trade to open your portal.`}
+                ? tr(`${P}.terms.ledeChanged`)
+                : tr(`${P}.terms.ledeApproved`, { company: t.company })}
             </p>
             <ol className="pt-steps">
-              <li className="is-done"><b>1</b><div><strong>Company details and ID</strong><span>Received</span></div></li>
-              <li className="is-done"><b>2</b><div><strong>We review</strong><span>Approved</span></div></li>
-              <li className={linkState === 'complete' ? 'is-done is-fresh' : 'is-now'}><b>{linkState === 'complete' ? '✓' : 3}</b><div><strong>Sign our terms</strong>
-                <span>{linkState === 'complete' ? 'Signed on your phone. Opening your portal...' : 'Takes a couple of minutes'}</span></div></li>
-              <li><b>4</b><div><strong>Start ordering</strong><span>Your product and price list unlock</span></div></li>
+              <li className="is-done"><b>1</b><div><strong>{tr(`${P}.steps.details`)}</strong><span>{tr(`${P}.steps.detailsDone`)}</span></div></li>
+              <li className="is-done"><b>2</b><div><strong>{tr(`${P}.steps.review`)}</strong><span>{tr(`${P}.steps.reviewDone`)}</span></div></li>
+              <li className={linkState === 'complete' ? 'is-done is-fresh' : 'is-now'}><b>{linkState === 'complete' ? '✓' : 3}</b><div><strong>{tr(`${P}.steps.sign`)}</strong>
+                <span>{linkState === 'complete' ? tr(`${P}.steps.signedOnPhone`) : tr(`${P}.steps.signNow`)}</span></div></li>
+              <li><b>4</b><div><strong>{tr(`${P}.steps.order`)}</strong><span>{tr(`${P}.steps.orderSub`)}</span></div></li>
             </ol>
           </section>
 
           <section className="pt-card pt-welcome__card pt-terms">
             <div className="pt-card__glow" aria-hidden="true" />
             <div className="pt-step">
-              <h2>Wholesale terms of trade</h2>
-              <p className="pt-card__sub">Between {t.seller} and {t.company}. <span className="pt-nowrap">Version {t.version}</span>.</p>
-              <div className="pt-terms__text" ref={box} onScroll={onScroll} tabIndex={0} aria-label="Terms text">
+              <h2>{tr(`${P}.terms.heading`)}</h2>
+              <p className="pt-card__sub">{tr(`${P}.terms.between`, { seller: t.seller, company: t.company })} <span className="pt-nowrap">{tr(`${P}.terms.version`, { version: t.version })}</span>.</p>
+              <div className="pt-terms__text" ref={box} onScroll={onScroll} tabIndex={0} aria-label={tr(`${P}.terms.textAria`)}>
                 {t.sections.map((s, i) => (
                   <section key={s.title}>
                     <h3>{i + 1}. {s.title}</h3>
@@ -163,49 +170,49 @@ export default function Terms() {
                   </section>
                 ))}
               </div>
-              {!read && <p className="pt-terms__hint">Scroll to the end to sign</p>}
+              {!read && <p className="pt-terms__hint">{tr(`${P}.terms.scrollHint`)}</p>}
 
               <form className="pt-apply pt-terms__sign" onSubmit={sign} noValidate>
                 <fieldset>
-                  <legend>Sign for {t.company}</legend>
+                  <legend>{tr(`${P}.terms.signFor`, { company: t.company })}</legend>
                   <label className="pt-field">
-                    <span>Full name<i aria-hidden="true"> *</i></span>
+                    <span>{tr(`${P}.terms.fullName`)}<i aria-hidden="true"> *</i></span>
                     <input value={name} onChange={(e) => { setName(e.target.value); setError(''); }} autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={80} />
                   </label>
                   <label className="pt-field">
-                    <span>Role<i aria-hidden="true"> *</i></span>
-                    <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="e.g. Director" autoComplete="organization-title" autoCapitalize="words" enterKeyHint="done" maxLength={60} />
+                    <span>{tr(`${P}.terms.role`)}<i aria-hidden="true"> *</i></span>
+                    <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder={tr(`${P}.terms.rolePlaceholder`)} autoComplete="organization-title" autoCapitalize="words" enterKeyHint="done" maxLength={60} />
                   </label>
                   <div className={`pt-sigrow pt-field--wide ${wide ? '' : 'is-solo'}`}>
                     <div className="pt-sigbox">
                       <div className="pt-sigbox__head">
-                        <span>Signature<i aria-hidden="true"> *</i></span>
-                        {strokes.length > 0 && <button type="button" className="pt-link pt-sigbox__clear" onClick={clearPad}>Clear</button>}
+                        <span>{tr(`${P}.terms.signature`)}<i aria-hidden="true"> *</i></span>
+                        {strokes.length > 0 && <button type="button" className="pt-link pt-sigbox__clear" onClick={clearPad}>{tr(`${P}.terms.clear`)}</button>}
                       </div>
                       <div className={`pt-sigbox__paper ${strokes.length ? 'has-ink' : ''}`}>
-                        <SignaturePad ref={pad} onChange={onDraw} label={`Signature of ${name || 'the signer'}`} />
+                        <SignaturePad ref={pad} onChange={onDraw} label={tr(`${P}.terms.signatureOf`, { name: name || tr(`${P}.terms.theSigner`) })} />
                         <span className="pt-sigbox__x" aria-hidden="true">×</span>
-                        {!strokes.length && <span className="pt-sigbox__hint" aria-hidden="true">{touch || !wide ? 'Sign here with your finger' : 'Sign here with your mouse or trackpad'}</span>}
+                        {!strokes.length && <span className="pt-sigbox__hint" aria-hidden="true">{touch || !wide ? tr(`${P}.terms.hintFinger`) : tr(`${P}.terms.hintMouse`)}</span>}
                       </div>
                     </div>
                     {wide && (
                       <div className={`pt-phone pt-phone--${linkState === 'complete' ? 'signed' : linkState}`}>
-                        <strong>Or sign on your phone</strong>
+                        <strong>{tr(`${P}.terms.orPhone`)}</strong>
                         <div className="pt-phone__qr">
-                          {link && linkState === 'waiting' && <QrCode value={`${location.origin}/sign/${link.token}`} size={132} label="QR code to sign on your phone" />}
+                          {link && linkState === 'waiting' && <QrCode value={`${location.origin}/sign/${link.token}`} size={132} label={tr(`${P}.terms.qrLabel`)} />}
                           {linkState === 'loading' && <span className="pt-spin" />}
                           {linkState === 'complete' && <span className="pt-phone__tick" aria-hidden="true">✓</span>}
                           {linkState === 'off' && !read && <span className="pt-phone__wait" aria-hidden="true">↓</span>}
                           {(linkState === 'expired' || linkState === 'error') && (
-                            <button type="button" className="pt-link" onClick={newLink}>Show a new code</button>
+                            <button type="button" className="pt-link" onClick={newLink}>{tr(`${P}.terms.newCode`)}</button>
                           )}
                         </div>
                         <span className="pt-phone__note" aria-live="polite">
-                          {linkState === 'complete' ? 'Signed on your phone. Opening your portal...'
-                            : !read ? 'Scroll to the end of the terms, then scan to sign with your finger.'
-                            : linkState === 'expired' ? 'That code expired.'
-                            : linkState === 'error' ? "We couldn't make a code."
-                            : 'Scan with your camera and sign with your finger.'}
+                          {linkState === 'complete' ? tr(`${P}.steps.signedOnPhone`)
+                            : !read ? tr(`${P}.terms.noteScrollFirst`)
+                            : linkState === 'expired' ? tr(`${P}.terms.noteExpired`)
+                            : linkState === 'error' ? tr(`${P}.terms.noteError`)
+                            : tr(`${P}.terms.noteScan`)}
                         </span>
                       </div>
                     )}
@@ -213,21 +220,19 @@ export default function Terms() {
                 </fieldset>
                 <label className="pt-declare">
                   <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(''); }} />
-                  <span>I have read these terms and agree to them on behalf of <b>{t.company}</b>, and I am authorised to sign for it.
-                    My signature above, with my name and clicking Sign, is my electronic signature.</span>
+                  <span>{tr(`${P}.terms.agreeLead`)} <b>{t.company}</b>{tr(`${P}.terms.agreeTail`)}</span>
                 </label>
                 <label className="pt-declare">
                   <input type="checkbox" checked={approve} onChange={(e) => { setApprove(e.target.checked); setError(''); }} />
-                  <span>Under articles 1341 and 1342 of the Italian Civil Code, I specifically approve clauses{' '}
-                    {(t.specific_clauses || []).join('; ')}.</span>
+                  <span>{tr(`${P}.terms.approve`, { clauses: (t.specific_clauses || []).join('; ') })}</span>
                 </label>
                 {error && <p className="pt-error" role="alert">{error}</p>}
                 <button className="btn pt-btn" type="submit" disabled={busy || !read}>
-                  {busy ? <span className="pt-spin" /> : <>Sign and open my portal <span className="btn__arrow">→</span></>}
+                  {busy ? <span className="pt-spin" /> : <>{tr(`${P}.terms.submit`)} <span className="btn__arrow">→</span></>}
                 </button>
                 <p className="pt-terms__fine">
-                  We save a copy with the date, time and your sign-in details, and email it to you.
-                  {last && <> Previously signed: <a href={docUrl.agreement(last.id)} target="_blank" rel="noreferrer">version {last.terms_version}</a>.</>}
+                  {tr(`${P}.terms.fine`)}
+                  {last && <> {tr(`${P}.terms.previously`)} <a href={docUrl.agreement(last.id)} target="_blank" rel="noreferrer">{tr(`${P}.terms.versionLink`, { version: last.terms_version })}</a>.</>}
                 </p>
               </form>
             </div>

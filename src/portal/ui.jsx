@@ -1,6 +1,8 @@
 // Shared building blocks for the portal screens.
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n/index.js';
 export const ICONS = {
   overview: 'M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z',
   shipments: 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
@@ -44,17 +46,24 @@ export function Icon({ name }) {
   );
 }
 
-// Italian number format: 1.039,96 € (grouping forced so 4-digit amounts get the dot too).
-export const money = (p) => (p == null ? '' : `${(p / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} €`);
+// Locale for numbers and dates, following the portal language (EN / IT switch).
+export const locale = () => (i18n.resolvedLanguage === 'it' ? 'it-IT' : 'en-GB');
+// Whole numbers with grouping forced, so 4-digit amounts get the separator too: 1.200 (IT), 1,200 (EN).
+export const fmtNum = (n) => n.toLocaleString(locale(), { useGrouping: 'always' });
 
-// File sizes in the same Italian format: 840 KB, 2,4 MB.
-// "1 unit", "1.200 units" (Italian grouping, English portal text).
-export const unitsLabel = (n) => `${n.toLocaleString('it-IT', { useGrouping: 'always' })} unit${n === 1 ? '' : 's'}`;
+// Euro amounts: 1.039,96 € in Italian, €1,039.96 in English.
+export const money = (p) => (p == null ? '' : locale() === 'it-IT'
+  ? `${(p / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} €`
+  : (p / 100).toLocaleString('en-GB', { style: 'currency', currency: 'EUR', useGrouping: 'always' }));
+
+// "1 unit", "1.200 units" / "1 pezzo", "1.200 pezzi".
+export const unitsLabel = (n) => i18n.t('portal.dashboard.common.units', { count: n, n: fmtNum(n) });
+// File sizes: 840 KB, 2,4 MB (IT) or 2.4 MB (EN).
 export const fmtSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB`
-  : `${(n / 1024 / 1024).toLocaleString('it-IT', { maximumFractionDigits: 1 })} MB`);
+  : `${(n / 1024 / 1024).toLocaleString(locale(), { maximumFractionDigits: 1 })} MB`);
 
 export const fmtDate = (ts) =>
-  ts ? new Date(ts * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';
+  ts ? new Date(ts * 1000).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : i18n.t('portal.dashboard.common.never');
 
 export function Stat({ label, value, note }) {
   return (
@@ -150,6 +159,7 @@ export function useScrollableTabs() {
 // Phones only (CSS, inside .pt-phead--tools): a row of filter tabs folded into one button that opens a short list.
 // options: [[key, label]]; label overrides the button text (e.g. "Custom dates"); end opens the list to the left.
 export function FilterMenu({ options, value, onChange, label: forced, end = false, base = options[0][0] }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -160,11 +170,11 @@ export function FilterMenu({ options, value, onChange, label: forced, end = fals
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
-  const label = forced || options.find(([k]) => k === value)?.[1] || 'Filter';
+  const label = forced || options.find(([k]) => k === value)?.[1] || t('portal.dashboard.common.filter');
   return (
     <div className={`pt-filter${end ? ' pt-filter--end' : ''}`} ref={ref}>
       <button type="button" className={`btn btn--small btn--ghost${value !== base ? ' is-set' : ''}`} aria-haspopup="menu" aria-expanded={open}
-        aria-label={`Filter: ${label}`} onClick={() => setOpen((o) => !o)}>
+        aria-label={t('portal.dashboard.common.filterAria', { label })} onClick={() => setOpen((o) => !o)}>
         <Icon name="filter" /><span>{label}</span><Icon name="chevron" />
       </button>
       {open && (
@@ -200,7 +210,9 @@ export const matches = (row, q) => {
 // The one list header used on every page: no title (the page header already names it).
 // Computer: filter tabs, search, actions on one row. Phones: search on top, then the filter menu on the left and
 // icon-only actions on the right. Actions are .btn buttons with an aria-label and their text in .pt-btnlabel.
-export function ListToolbar({ q, onQ, placeholder = 'Search', filters, filter, onFilter, base, children }) {
+export function ListToolbar({ q, onQ, placeholder: given, filters, filter, onFilter, base, children }) {
+  const { t } = useTranslation();
+  const placeholder = given || t('portal.dashboard.common.search');
   return (
     <header className="pt-phead pt-phead--tools">
       {filters && (
@@ -236,10 +248,11 @@ export function saveCsv(name, cols, rows) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export const csvDate = (t) => (t ? new Date(t * 1000).toLocaleDateString('it-IT') : '');
+export const csvDate = (t) => (t ? new Date(t * 1000).toLocaleDateString(locale()) : '');
 
 // A dialog over the page: centred on a computer, a sheet from the bottom on phones. Escape, the scrim or Close shut it.
 export function Dialog({ title, onClose, className = '', children }) {
+  const { t } = useTranslation();
   const close = useRef(null);
   const id = useId();
   const done = useRef(onClose);
@@ -262,7 +275,7 @@ export function Dialog({ title, onClose, className = '', children }) {
       <section className={`pt-modal__panel ${className}`} role="dialog" aria-modal="true" aria-labelledby={id}>
         <header>
           <h3 id={id}>{title}</h3>
-          <button ref={close} type="button" className="pt-iconbtn" onClick={onClose} aria-label="Close" title="Close"><Icon name="x" /></button>
+          <button ref={close} type="button" className="pt-iconbtn" onClick={onClose} aria-label={t('portal.dashboard.common.close')} title={t('portal.dashboard.common.close')}><Icon name="x" /></button>
         </header>
         {children}
       </section>

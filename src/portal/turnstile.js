@@ -1,6 +1,7 @@
 // Cloudflare Turnstile: invisible unless Cloudflare wants the visitor to click a checkbox.
 // The API verifies every token with Cloudflare (siteverify) before acting.
 import { useCallback, useEffect, useRef } from 'react';
+import i18n from '../i18n/index.js';
 
 let loading;
 function load() {
@@ -10,7 +11,7 @@ function load() {
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     s.async = true;
     s.onload = resolve;
-    s.onerror = () => { loading = undefined; reject(new Error("Couldn't load the security check")); };
+    s.onerror = () => { loading = undefined; reject(new Error(i18n.t('portal.common.errors.checkLoad'))); };
     document.head.append(s);
   });
   return loading;
@@ -33,8 +34,8 @@ export function useTurnstile(siteKey, action) {
         appearance: 'interaction-only',
         execution: 'execute',
         callback: (token) => { pending.current?.resolve(token); pending.current = null; },
-        'error-callback': () => { pending.current?.reject(new Error('Security check failed. Please try again.')); pending.current = null; return true; },
-        'timeout-callback': () => { pending.current?.reject(new Error('Security check timed out. Please try again.')); pending.current = null; },
+        'error-callback': () => { pending.current?.reject(new Error(i18n.t('portal.common.errors.checkFailed'))); pending.current = null; return true; },
+        'timeout-callback': () => { pending.current?.reject(new Error(i18n.t('portal.common.errors.checkTimeout'))); pending.current = null; },
       });
     }).catch(() => {});
     return () => {
@@ -49,7 +50,7 @@ export function useTurnstile(siteKey, action) {
     if (!siteKey) return Promise.resolve('');
     return new Promise((resolve, reject) => {
       const t = window.turnstile;
-      if (!t || widget.current == null) { reject(new Error('Security check is still loading. Try again in a moment.')); return; }
+      if (!t || widget.current == null) { reject(new Error(i18n.t('portal.common.errors.checkLoading'))); return; }
       pending.current = { resolve, reject };
       t.reset(widget.current);
       t.execute(widget.current);

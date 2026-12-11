@@ -1,0 +1,256 @@
+{
+  "portal": "Area clienti",
+  "home": "Home di Yotta",
+  "signOut": "Esci",
+  "optional": "Facoltativo",
+  "steps": {
+    "details": "Dati aziendali e documento",
+    "detailsSub": "La tua attività e qualche documento",
+    "detailsDone": "Ricevuti",
+    "review": "Verifichiamo",
+    "reviewSub": "Di solito entro un giorno lavorativo, poi ti scriviamo",
+    "reviewDone": "Approvato",
+    "sign": "Firma le condizioni",
+    "signSub": "Le leggi e le firmi online al prossimo accesso",
+    "signNow": "Bastano un paio di minuti",
+    "signedOnPhone": "Firma completata dal telefono. Stiamo aprendo la tua area clienti...",
+    "order": "Inizia a ordinare",
+    "orderSub": "Si sbloccano catalogo e listino"
+  },
+  "welcome": {
+    "docTitle": "Apri il tuo account · Area clienti Yotta",
+    "eyebrow": "Account rivenditore",
+    "titleLead": "Ti diamo il benvenuto in",
+    "lede": "Riforniamo solo rivenditori approvati. Raccontaci della tua attività e apriamo il tuo account, di solito entro un giorno lavorativo.",
+    "newHeading": "Raccontaci della tua azienda",
+    "updateHeading": "Aggiorna la tua richiesta",
+    "required": "I campi con * sono obbligatori. Usiamo questi dati solo per aprire il tuo account rivenditore.",
+    "received": "Richiesta ricevuta",
+    "receivedThanks": "Grazie, {{name}}. Stiamo verificando",
+    "receivedEmail": "e ti scriveremo a",
+    "receivedOpen": "appena il tuo account sarà attivo.",
+    "editDetails": "Modifica i dati",
+    "questions": "Domande? Scrivici",
+    "rejected": "Per ora non possiamo approvare la richiesta",
+    "rejectedDefault": "Con i dati forniti non siamo riusciti ad aprire un account rivenditore.",
+    "resubmit": "Aggiorna e invia di nuovo",
+    "talk": "Scrivici: {{email}}"
+  },
+  "summary": {
+    "company": "Azienda",
+    "partitaIva": "Partita IVA",
+    "vatNumber": "Partita IVA",
+    "registrationNo": "N. di registrazione",
+    "businessType": "Tipo di attività",
+    "sdi": "Codice SDI o PEC",
+    "personOrdering": "Chi ordina",
+    "phone": "Telefono",
+    "address": "Indirizzo",
+    "documents": "Documenti",
+    "uploaded_one": "{{count}} caricato",
+    "uploaded_other": "{{count}} caricati",
+    "submitted": "Data di invio"
+  },
+  "forms": {
+    "it_company": {
+      "label": "Società italiana (S.r.l., S.p.A., S.n.c., S.a.s.)",
+      "hint": "Iscritta alla Camera di Commercio"
+    },
+    "it_sole": {
+      "label": "Ditta individuale italiana",
+      "hint": "Con la tua Partita IVA"
+    },
+    "eu": {
+      "label": "Azienda registrata in un altro Paese UE",
+      "hint": "Con una Partita IVA valida su VIES",
+      "number": "Numero di registrazione dell'azienda"
+    },
+    "overseas": {
+      "label": "Azienda registrata fuori dall'UE",
+      "hint": "Regno Unito, Svizzera, Stati Uniti e altri Paesi",
+      "number": "Numero di registrazione dell'azienda"
+    }
+  },
+  "docs": {
+    "photo_id": {
+      "label": "Documento d'identità di chi ordina",
+      "help": "Carta d'identità, passaporto o patente. Deve essere del legale rappresentante, di un amministratore, di un socio o del titolare."
+    },
+    "passport": {
+      "label": "Passaporto o carta d'identità di chi ordina",
+      "help": "La pagina con la foto di un amministratore o del titolare dell'azienda."
+    },
+    "registration": {
+      "label": "Visura camerale o estratto del registro delle imprese",
+      "help": "Italia: la visura camerale del Registro delle Imprese, rilasciata da non più di 6 mesi. Altri Paesi: un estratto del registro delle imprese, con traduzione se non è in inglese o in italiano."
+    },
+    "address_proof": {
+      "label": "Documento che attesti l'indirizzo dell'attività",
+      "help": "Bolletta, estratto conto o contratto d'affitto dei locali dell'attività, emessi negli ultimi 3 mesi."
+    },
+    "vat_certificate": {
+      "label": "Certificato di attribuzione della Partita IVA",
+      "help": "Italia: il certificato di attribuzione della Partita IVA. Altri Paesi: la registrazione IVA o sales tax."
+    },
+    "unlistedHelp": "La tua Partita IVA non risulta su VIES, quindi la verifichiamo a mano: carica il certificato di attribuzione della Partita IVA.",
+    "addAnother": "Aggiungi",
+    "upload": "Carica",
+    "remove": "Rimuovi"
+  },
+  "options": {
+    "businessTypes": {
+      "independent": "Negozio indipendente",
+      "online": "Negozio online",
+      "chain": "Catena di negozi",
+      "distributor": "Distributore o grossista",
+      "marketplace": "Venditore su marketplace",
+      "other": "Altro"
+    },
+    "volumes": {
+      "under1k": "Meno di 1.000 € al mese",
+      "1kTo5k": "Da 1.000 € a 5.000 € al mese",
+      "5kTo20k": "Da 5.000 € a 20.000 € al mese",
+      "over20k": "Oltre 20.000 € al mese"
+    },
+    "interests": {
+      "newReleases": "Novità",
+      "preorders": "Preordini",
+      "backCatalogue": "Titoli di catalogo",
+      "collector": "Edizioni da collezione",
+      "storage": "Memorie e storage",
+      "shipping": "Spedizioni / dropshipping"
+    }
+  },
+  "register": {
+    "valid": "Partita IVA valida sul registro europeo VIES",
+    "validNoName": "Partita IVA valida sul registro europeo VIES. Questo Paese non comunica la ragione sociale, quindi compila i dati qui sotto"
+  },
+  "form": {
+    "howRegistered": "Com'è registrata la tua attività?",
+    "registrationAria": "Forma dell'attività",
+    "findCompanyLegend": "Trova la tua azienda",
+    "countryOfRegistration": "Paese di registrazione",
+    "chooseCountry": "Scegli un Paese",
+    "partitaIva": "Partita IVA",
+    "vatNumber": "Partita IVA",
+    "vatPlaceholderIt": "IT e 11 cifre, es. IT01234567890",
+    "vatPlaceholder": "{{cc}} e il tuo numero",
+    "findCompany": "Trova azienda",
+    "fillInBelow": "Puoi compilare il modulo qui sotto.",
+    "noteReady": "Clicca su Trova azienda: verifichiamo la Partita IVA e compiliamo in automatico i tuoi dati.",
+    "noteItalian": "Inserisci prima la Partita IVA. La verifichiamo sul registro europeo VIES e compiliamo noi ragione sociale e indirizzo.",
+    "noteEu": "Scegli il Paese e inserisci la Partita IVA. La verifichiamo sul registro europeo VIES.",
+    "whereRegistered": "Dov'è registrata la tua attività?",
+    "yourCompany": "La tua azienda",
+    "tradingName": "Nome o insegna dell'attività",
+    "companyName": "Ragione sociale",
+    "fromVies": "Dal registro europeo VIES",
+    "businessType": "Tipo di attività",
+    "chooseOne": "Scegli",
+    "vatOrTax": "Partita IVA o numero fiscale",
+    "ifRegistered": "Se presente",
+    "sdi": "Codice SDI o PEC per la fattura elettronica",
+    "sdiPlaceholder": "Codice destinatario di 7 caratteri, oppure il tuo indirizzo PEC",
+    "website": "Sito web o link al negozio",
+    "personOrdering": "Chi ordina",
+    "fullNameId": "Nome e cognome (come sul documento)",
+    "roleSole": "Ruolo, es. titolare",
+    "roleCompany": "Ruolo, es. legale rappresentante o amministratore",
+    "phone": "Telefono",
+    "email": "Email",
+    "registeredOffice": "Sede legale",
+    "businessAddress": "Indirizzo dell'attività",
+    "officeNoteIt": "Dal registro europeo VIES. Se non è corretto, aggiornalo prima presso il Registro delle Imprese.",
+    "officeNote": "Dal registro europeo VIES. Se non è corretto, aggiornalo prima presso il registro delle imprese del tuo Paese.",
+    "address": "Indirizzo",
+    "townIt": "Comune (e provincia)",
+    "town": "Città",
+    "cap": "CAP",
+    "postcode": "Codice postale",
+    "documents": "Documenti",
+    "documentsNote": "Vendiamo solo ad aziende verificate, come richiedono le norme fiscali e antiriciclaggio a chi vende all'ingrosso videogiochi ed elettronica. PDF, JPG o PNG, massimo 10 MB ciascuno. Li vede solo il nostro ufficio amministrativo e li conserviamo in modo sicuro insieme alla nostra documentazione commerciale.",
+    "whatToBuy": "Cosa vorresti acquistare",
+    "interestsAria": "Prodotti di interesse",
+    "volume": "Volume d'ordini previsto",
+    "anythingElse": "C'è altro che dovremmo sapere?",
+    "declaration": "Confermo che le informazioni e i documenti forniti sono veri e completi, che sono autorizzato ad aprire un account rivenditore per questa attività e che acquistiamo per scopi professionali. Comunicherò a Yotta ogni eventuale variazione.",
+    "submit": "Invia la richiesta",
+    "errChooseForm": "Scegli com'è registrata la tua attività",
+    "errUpload": "Carica: {{list}}",
+    "errDeclare": "Conferma la dichiarazione"
+  },
+  "terms": {
+    "docTitle": "Condizioni di vendita · Area clienti Yotta",
+    "eyebrowSigned": "Firmate",
+    "eyebrowLast": "Ultimo passo",
+    "titleChanged": "Le condizioni sono <em>cambiate</em>",
+    "titleApproved": "Il tuo account è <em>approvato</em>",
+    "ledeChanged": "Abbiamo aggiornato le condizioni di vendita all'ingrosso. Leggi e firma la nuova versione per continuare a ordinare. La copia firmata in precedenza resta in archivio.",
+    "ledeApproved": "Abbiamo approvato {{company}} come rivenditore. Leggi e firma le condizioni di vendita all'ingrosso per aprire la tua area clienti.",
+    "heading": "Condizioni di vendita all'ingrosso",
+    "between": "Tra {{seller}} e {{company}}.",
+    "version": "Versione {{version}}",
+    "textAria": "Testo delle condizioni",
+    "scrollHint": "Scorri fino in fondo per firmare",
+    "signFor": "Firma per {{company}}",
+    "fullName": "Nome e cognome",
+    "role": "Ruolo",
+    "rolePlaceholder": "es. amministratore",
+    "signature": "Firma",
+    "clear": "Cancella",
+    "signatureOf": "Firma di {{name}}",
+    "theSigner": "chi sottoscrive",
+    "hintFinger": "Firma qui con il dito",
+    "hintMouse": "Firma qui con il mouse o il trackpad",
+    "orPhone": "Oppure firma dal telefono",
+    "qrLabel": "Codice QR per firmare dal telefono",
+    "newCode": "Mostra un nuovo codice",
+    "noteScrollFirst": "Scorri fino in fondo alle condizioni, poi inquadra il codice per firmare con il dito.",
+    "noteExpired": "Il codice è scaduto.",
+    "noteError": "Non siamo riusciti a creare il codice.",
+    "noteScan": "Inquadra il codice con la fotocamera e firma con il dito.",
+    "agreeLead": "Ho letto queste condizioni e le accetto per conto di",
+    "agreeTail": " e sono autorizzato a firmare in suo nome. La firma qui sopra, insieme al mio nome e al clic su Firma, costituisce la mia firma elettronica.",
+    "approve": "Ai sensi degli articoli 1341 e 1342 del Codice civile, approvo specificamente le clausole {{clauses}}.",
+    "submit": "Firma e apri la mia area clienti",
+    "fine": "Salviamo una copia con data, ora e dati del tuo accesso, e te la inviamo via email.",
+    "previously": "In precedenza hai firmato la",
+    "versionLink": "versione {{version}}",
+    "errReadFirst": "Leggi prima le condizioni fino in fondo",
+    "errNameRole": "Scrivi nome, cognome e ruolo",
+    "errDraw": "Traccia la tua firma nel riquadro",
+    "errTick": "Spunta la casella per confermare",
+    "errTickSecond": "Spunta la seconda casella per approvare specificamente le clausole elencate"
+  },
+  "phone": {
+    "docTitle": "Firma · Area clienti Yotta",
+    "signingFor": "Firmi per",
+    "as": "come {{name}}",
+    "yourSignature": "La tua firma",
+    "hint": "Firma qui con il dito",
+    "clausesAria": "Clausole da approvare",
+    "close": "Chiudi",
+    "clausesIntro": "Clausole approvate specificamente ai sensi degli articoli 1341 e 1342 del Codice civile:",
+    "clear": "Cancella",
+    "agreeLeadVersion": "Ho letto sul computer le condizioni di vendita all'ingrosso (versione {{version}}), le accetto per conto di",
+    "agreeLead": "Ho letto sul computer le condizioni di vendita all'ingrosso, le accetto per conto di",
+    "agreeTail": " e sono autorizzato a firmare in suo nome.",
+    "approve": "Ai sensi degli articoli 1341 e 1342 del Codice civile, approvo specificamente le clausole {{numbers}}",
+    "seeList": "vedi elenco",
+    "finish": "Firma e concludi",
+    "doneTitle": "Firmato",
+    "doneText": "Grazie. La tua area clienti si sta aprendo sul computer e ti stiamo inviando via email il PDF delle condizioni firmate. Puoi chiudere questa pagina.",
+    "goneTitle": "Link scaduto",
+    "goneDefault": "Questo link per la firma è scaduto.",
+    "goneTail": "Ogni codice si può usare una sola volta ed è valido 15 minuti.",
+    "errSign": "Traccia una firma completa nel riquadro",
+    "errTickFirst": "Spunta la prima casella per accettare",
+    "errTickSecond": "Spunta la seconda casella per approvare le clausole elencate"
+  },
+  "signaturePad": {
+    "label": "Firma"
+  },
+  "qr": {
+    "label": "Codice QR"
+  }
+}

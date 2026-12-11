@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "generic": "Qualcosa è andato storto. Riprova.",
+    "uploadFailed": "Caricamento non riuscito. Riprova.",
+    "fileTooBig": "Il file supera i 10 MB. Prova con una scansione o una foto più leggera.",
+    "orderFileTooBig": "{{name}} supera i 10 MB. Comprimilo in uno ZIP o dividilo in file più piccoli.",
+    "checkLoad": "Non siamo riusciti a caricare il controllo di sicurezza",
+    "checkFailed": "Controllo di sicurezza non riuscito. Riprova.",
+    "checkTimeout": "Il controllo di sicurezza è scaduto. Riprova.",
+    "checkLoading": "Il controllo di sicurezza si sta ancora caricando. Riprova tra un attimo."
+  }
+}

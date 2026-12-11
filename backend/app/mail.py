@@ -3,15 +3,20 @@
 Every email carries the same branded layout and a GDPR footer: who the controller is,
 why the recipient got the email, where the privacy notice is, how to exercise their rights,
 and the company's registered office.
+
+Customer emails go out in the customer's language (English or Italian, see mail_text.py): users.lang, saved from the
+portal's Accept-Language header, and Italian when we don't know it yet. Staff notifications are English only.
 """
 import base64
 import html as _html
 import logging
+from datetime import date
 from email.utils import formataddr, parseaddr
 
 import httpx
 
 from . import billing, config, db
+from .mail_text import DEFAULT_LANG, LANGS, MONTHS_IT, STRINGS
 
 log = logging.getLogger("yott4.mail")
 
@@ -36,13 +41,68 @@ def _settings() -> dict | None:
         return None
 
 
-def _who(s: dict | None) -> tuple[str, str]:
+def user_lang(email: str) -> str:
+    """The language for an email to this address: the one saved on the user ('en' or 'it'), else Italian."""
+    try:
+        with db.session() as conn:
+            row = conn.execute("SELECT lang FROM users WHERE email = ?", ((email or "").strip().lower(),)).fetchone()
+    except Exception:
+        log.exception("could not read the language for an email, using the default")
+        return DEFAULT_LANG
+    return row["lang"] if row and row["lang"] in LANGS else DEFAULT_LANG
+
+
+def _lang(lang: str | None, email: str) -> str:
+    """The language a caller asked for, or the recipient's own."""
+    return lang if lang in LANGS else user_lang(email)
+
+
+def _t(lang: str, section: str) -> dict[str, str]:
+    return STRINGS[lang][section]
+
+
+def _first_name(email: str, name: str | None = None) -> str:
+    """The customer's first name for the greeting: the name we were given, else the contact on their application (or
+    their user name). Empty when we have none, and on any database error."""
+    if name is None:
+        try:
+            with db.session() as conn:
+                row = conn.execute(
+                    "SELECT COALESCE(NULLIF(TRIM(a.contact_name), ''), u.name, '') AS name FROM users u "
+                    "LEFT JOIN applications a ON a.user_id = u.id WHERE u.email = ?", ((email or "").strip().lower(),)).fetchone()
+        except Exception:
+            log.exception("could not read the customer's name for an email, greeting without it")
+            return ""
+        name = row["name"] if row else ""
+    return ((name or "").split() or [""])[0]
+
+
+def _greeting(t: dict[str, str], first: str) -> str:
+    """'Ciao Giulia,' or 'Buongiorno,' where the section has a greeting (Italian order emails); else empty."""
+    if "greeting" not in t:
+        return ""
+    return (t["greeting"] if first else t["greeting_anon"]).format(first=first)
+
+
+def _greet_text(greeting: str) -> str:
+    return f"{greeting}\n\n" if greeting else ""
+
+
+def _greet_html(greeting: str) -> str:
+    return f'<p style="margin:0 0 12px">{_html.escape(greeting)}</p>' if greeting else ""
+
+
+def _who(s: dict | None, lang: str = "en") -> tuple[str, str]:
     """(trading name, the public company details line) for the sign-off and footer: trading name, Partita IVA and
     registered office. Emails never show the legal name, which is printed only on invoices and contracts (see
     billing.DEFAULTS); attachments such as the contract PDF may still contain it."""
+    t = _t(lang, "layout")
     if not s:
-        return COMPANY, f"{COMPANY} · Registered office: {OFFICE}"
-    return s.get("trading_name", "").strip() or COMPANY, billing.public_line(s)
+        return COMPANY, f"{COMPANY} · {t['office_label']}: {t['office']}"
+    details = billing.public_line(s, t["office_label"])
+    if lang == "it" and details.endswith(", Italy"):
+        details = details[:-len("Italy")] + "Italia"  # the saved address is written in English
+    return s.get("trading_name", "").strip() or COMPANY, details
 
 
 def sender(s: dict | None = None) -> str:
@@ -59,34 +119,29 @@ def _privacy_url() -> str:
     return f"{config.SITE_URL}/privacy.html"
 
 
-def _footer_text(reason: str, short: bool = False, s: dict | None = None) -> str:
-    trading, details = _who(s)
+def _footer_text(reason: str, short: bool = False, s: dict | None = None, lang: str = "en") -> str:
+    trading, details = _who(s, lang)
+    t = _t(lang, "layout")
     if short:
         # Sign-in codes: same legal facts, no extra links. Short, link-light mail is less likely to be filed as junk.
         return (
-            "\n\n--\n"
-            f"{trading} · {CONTACT}\n"
-            f"You're receiving this email because {reason}. {trading} handles your data under the EU GDPR, "
-            f"as explained in our privacy notice: {_privacy_url()}\n"
-            f"{details}"
+            t["short_footer_head"].format(trading=trading, contact=CONTACT)
+            + t["short_notice"].format(reason=reason, trading=trading, privacy=_privacy_url())
+            + f"\n{details}"
         )
     return (
-        "\n\n--\n"
-        f"The {trading} team\n{CONTACT} · {config.SITE_URL}\n\n"
-        f"You're receiving this email because {reason}. It's a service email about your account, "
-        "not marketing, so there's nothing to unsubscribe from.\n\n"
-        f"{trading} is the controller of your personal data, which we handle under the EU General Data Protection "
-        f"Regulation (GDPR). Privacy notice: {_privacy_url()}\n"
-        f"To access, correct or delete your data, or object to how we use it, email {CONTACT}. "
-        "You can also complain to the Garante per la protezione dei dati personali: https://www.garanteprivacy.it/\n\n"
-        f"{details}\n"
-        "This email is confidential and meant only for the person it was sent to. If you got it by mistake, "
-        "please tell us and delete it."
+        t["footer_head"].format(trading=trading, contact=CONTACT, site=config.SITE_URL)
+        + t["reason"].format(reason=reason) + "\n\n"
+        + t["controller"].format(trading=trading, privacy=_privacy_url()) + "\n"
+        + t["rights"].format(contact=CONTACT) + "\n\n"
+        + f"{details}\n"
+        + t["confidential"]
     )
 
 
-def _wrap(body: str, reason: str, preheader: str = "", short: bool = False, s: dict | None = None) -> str:
-    trading, details = (_html.escape(x) for x in _who(s))
+def _wrap(body: str, reason: str, preheader: str = "", short: bool = False, s: dict | None = None, lang: str = "en") -> str:
+    trading, details = (_html.escape(x) for x in _who(s, lang))
+    t = _t(lang, "layout")
     # Light design to match the logo (white background). Dark text and the yott4 blue accent
     # stay readable when a mail app forces dark mode and inverts the colours.
     site = config.SITE_URL
@@ -95,13 +150,15 @@ def _wrap(body: str, reason: str, preheader: str = "", short: bool = False, s: d
     logo = f'<img src="{site}/email/signature-logo.png" width="133" height="40" alt="{trading}" style="display:block;border:0;width:133px;height:40px">'
     contact = CONTACT if short else f'<a href="mailto:{CONTACT}" style="color:{ACCENT};text-decoration:none">{CONTACT}</a>'
     if short:
-        notes = (f'<p style="{small}">You\'re receiving this email because {_html.escape(reason)}. {trading} handles your data under the EU GDPR, '
-                 f'as explained in our <a href="{_privacy_url()}" style="{link}">privacy notice</a>.</p>')
+        notes = (f'<p style="{small}">'
+                 + t["short_notice_html"].format(reason=_html.escape(reason), trading=trading, privacy=_privacy_url(), link=link)
+                 + "</p>")
     else:
-        notes = f"""<p style="{small}">You're receiving this email because {_html.escape(reason)}. It's a service email about your account, not marketing, so there's nothing to unsubscribe from.</p>
-<p style="{small}">{trading} is the controller of your personal data, which we handle under the EU General Data Protection Regulation (GDPR). Read our <a href="{_privacy_url()}" style="{link}">privacy notice</a>. To access, correct or delete your data, or object to how we use it, email <a href="mailto:{CONTACT}" style="{link}">{CONTACT}</a>. You can also complain to the <a href="https://www.garanteprivacy.it/" style="{link}">Garante per la protezione dei dati personali</a>.</p>
-<p style="{small}">This email is confidential and meant only for the person it was sent to. If you got it by mistake, please tell us and delete it.</p>"""
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+        notes = (f'<p style="{small}">' + t["reason"].format(reason=_html.escape(reason)) + "</p>\n"
+                 f'<p style="{small}">' + t["controller_html"].format(trading=trading, privacy=_privacy_url(), contact=CONTACT, link=link)
+                 + "</p>\n"
+                 f'<p style="{small}">' + t["confidential"] + "</p>")
+    return f"""<!DOCTYPE html><html lang="{t['html_lang']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
 <style>:root{{color-scheme:light only}}</style><title>{trading}</title></head>
@@ -116,7 +173,7 @@ def _wrap(body: str, reason: str, preheader: str = "", short: bool = False, s: d
 {body}
 </td></tr>
 <tr><td style="padding:22px 36px 30px;font-family:{FONT};font-size:14px;line-height:1.55;color:{INK}">
-<p style="margin:0">The {trading} team</p>
+<p style="margin:0">{t['team_html'].format(trading=trading)}</p>
 <p style="margin:2px 0 0;color:{MUTED};font-size:13px">{contact}</p>
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td style="padding:22px 36px 0;text-align:left">
@@ -127,10 +184,12 @@ def _wrap(body: str, reason: str, preheader: str = "", short: bool = False, s: d
 
 
 def send(to: str, subject: str, text: str, html: str, reason: str, preheader: str = "", reply_to: str = "",
-         short: bool = False, attachments: list[tuple[str, bytes]] | None = None) -> None:
-    """attachments: (filename, bytes) pairs, e.g. the signed contract PDF."""
+         short: bool = False, attachments: list[tuple[str, bytes]] | None = None, lang: str = "en") -> None:
+    """attachments: (filename, bytes) pairs, e.g. the signed contract PDF. lang: the language of the layout and footer
+    ('en' or 'it'); the caller writes the subject, text and html in the same language."""
+    lang = lang if lang in LANGS else "en"
     s = _settings()  # once per email: the From name, the controller and the company details all come from it
-    text = text + _footer_text(reason, short, s)
+    text = text + _footer_text(reason, short, s, lang)
     if not config.RESEND_API_KEY:
         log.warning("[mail:log] from=%s to=%s subject=%s attachments=%s\n%s", sender(s), to, subject,
                     [f"{n} ({len(b)} bytes)" for n, b in attachments or []], text)
@@ -144,7 +203,7 @@ def send(to: str, subject: str, text: str, html: str, reason: str, preheader: st
             "reply_to": reply_to or CONTACT,  # sender is no-reply; replies reach a real inbox
             "subject": subject,
             "text": text,
-            "html": _wrap(html, reason, preheader, short, s),
+            "html": _wrap(html, reason, preheader, short, s, lang),
             **({"attachments": [{"filename": n, "content": base64.b64encode(b).decode()} for n, b in attachments]}
                if attachments else {}),
         },
@@ -172,19 +231,22 @@ def _button(href: str, label: str) -> str:
     )
 
 
-def send_code(email: str, code: str) -> None:
+def send_code(email: str, code: str, lang: str | None = None) -> None:
+    """lang: the language of the page asking for the code; else the user's saved language."""
+    lang = _lang(lang, email)
+    t = _t(lang, "send_code")
     send(
         email,
-        f"{code} is your Yotta sign-in code",
-        f"Your Yotta sign-in code is {code}\n\nIt expires in 10 minutes and can only be used once. "
-        "We will never ask you for this code. If you didn't try to sign in, you can ignore this email.",
-        _h1("Your sign-in code")
-        + f"""<p style="margin:0 0 18px">Enter this code on the Yotta client portal to sign in:</p>
-<p style="margin:0 0 20px;padding:18px 0;background:#eef5fd;border:1px solid #cfe2f7;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:34px;letter-spacing:10px;font-weight:700;color:{INK}">{code}</p>
-<p style="margin:0;color:{MUTED};font-size:13px">It expires in 10 minutes and can only be used once. We will never ask you for this code. If you didn't try to sign in, you can ignore this email.</p>""",
-        reason="someone asked to sign in to the Yotta client portal with this address",
-        preheader="Your code expires in 10 minutes.",
+        t["subject"].format(code=code),
+        t["text"].format(code=code),
+        _h1(t["h1"])
+        + f"""<p style="margin:0 0 18px">{t["intro"]}</p>
+<p style="margin:0 0 20px;padding:18px 0;background:#eef5fd;border:1px solid #cfe2f7;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:34px;letter-spacing:10px;font-weight:700;color:{INK}">{_html.escape(code)}</p>
+<p style="margin:0;color:{MUTED};font-size:13px">{t["note"]}</p>""",
+        reason=_t(lang, "reasons")["code"],
+        preheader=t["preheader"],
         short=True,
+        lang=lang,
     )
 
 
@@ -220,28 +282,38 @@ def notify_new_application(app: dict, email: str) -> None:
     )
 
 
-FORM_LABEL = {"it_company": "Italian company", "it_sole": "Italian sole trader",
-              "eu": "Business registered in another EU country", "overseas": "Business registered outside the EU"}
+COUNTRY_IT = {"Italy": "Italia"}  # the form stores country names in English
 
 
-def application_received(email: str, app: dict, documents: int, updated: bool = False) -> None:
+def application_received(email: str, app: dict, documents: int, updated: bool = False, lang: str | None = None) -> None:
     """Confirmation to the applicant, so they know we have it and what happens next."""
+    lang = _lang(lang, email)
+    t = _t(lang, "application_received")
     e = _html.escape
     name = app["contact_name"].strip()
     first = name.split()[0] if name else ""
     company = app["company_name"].strip()
     dot = "" if company.endswith(".") else "."  # 'ESEMPIO S.R.L.' already ends the sentence
     italian = app.get("business_form") in ("it_company", "it_sole")
+    form = app.get("business_form", "")
+    country = app.get("country", "")
+    if lang == "it":
+        country = COUNTRY_IT.get(country, country)
+    if lang == "it":  # Italian order: Via Toledo 12, 80134 Napoli, Italia
+        place = f"{app['postcode']} {app['city']}".strip()
+        address = ", ".join(x for x in (app["address"], place, country) if x)
+    else:
+        address = ", ".join(x for x in (app["address"], app["city"], app["postcode"], country) if x)
     rows = [
-        ("Company", app["company_name"]),
-        ("Registered as", FORM_LABEL.get(app.get("business_form", ""), "")),
-        ("Partita IVA" if italian else "VAT number", app.get("vat_number", "")),
-        ("Registration number", app.get("company_number", "")),
-        ("SDI code or PEC", app.get("sdi_code", "")),
-        ("Person ordering", f"{name}, {app.get('job_title', '')}".strip(", ")),
-        ("Phone", app["phone"]),
-        ("Address", ", ".join(x for x in (app["address"], app["city"], app["postcode"], app.get("country", "")) if x)),
-        ("Documents", f"{documents} uploaded"),
+        (t["row_company"], app["company_name"]),
+        (t["row_form"], t.get(f"form_{form}", "") if form else ""),
+        (t["row_vat_it"] if italian else t["row_vat"], app.get("vat_number", "")),
+        (t["row_number_it"] if italian else t["row_number"], app.get("company_number", "")),
+        (t["row_sdi"], app.get("sdi_code", "")),
+        (t["row_person"], f"{name}, {app.get('job_title', '')}".strip(", ")),
+        (t["row_phone"], app["phone"]),
+        (t["row_address"], address),
+        (t["row_documents"], (t["documents_one"] if documents == 1 else t["documents"]).format(n=documents)),
     ]
     rows = [(k, v) for k, v in rows if v]
     table = "".join(
@@ -249,32 +321,29 @@ def application_received(email: str, app: dict, documents: int, updated: bool = 
         f'<td style="padding:7px 0;font-size:14px">{e(v)}</td></tr>'
         for k, v in rows
     )
-    what = "your updated application" if updated else "your trade account application"
-    steps = (
-        "We check your company and documents, usually within one working day.",
-        "We email you as soon as your account is approved, or if we need anything else.",
-        "When you next sign in, you read and sign our wholesale terms, and your price list opens.",
-    )
+    what = t["what_updated"] if updated else t["what"]
+    greeting = (t["greeting"] if first else t["greeting_anon"]).format(first=first)
+    steps = (t["step1"], t["step2"], t["step3"])
     safe_send(
         email,
-        "We've received your updated application" if updated else "We've received your Yotta trade account application",
-        f"Dear {first},\n\nThank you for applying for a trade account with Yotta. We've received {what} for "
-        f"{company}{dot}\n\n"
+        t["subject_updated"] if updated else t["subject"],
+        f"{greeting}\n\n" + t["intro_updated" if updated else "intro"].format(what=what, company=company, dot=dot) + "\n\n"
         + "\n".join(f"{k}: {v}" for k, v in rows)
-        + "\n\nWhat happens next:\n"
+        + f"\n\n{t['next_text']}\n"
         + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
-        + f"\n\nYou can check or update your application at any time: {config.SITE_URL}/welcome",
-        _h1("Application received")
-        + f"""<p style="margin:0 0 12px">Dear {e(first)},</p>
-<p style="margin:0 0 18px">Thank you for applying for a trade account with Yotta. We've received {e(what)} for <b>{e(company)}</b>{dot}</p>
+        + "\n\n" + t["check"].format(url=f"{config.SITE_URL}/welcome"),
+        _h1(t["h1"])
+        + f"""<p style="margin:0 0 12px">{e(greeting)}</p>
+<p style="margin:0 0 18px">{t["intro_updated_html" if updated else "intro_html"].format(what=e(what), company=e(company), dot=dot)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;border-top:1px solid #edf1f6;width:100%">{table}</table>
-<p style="margin:0 0 8px;font-weight:700">What happens next</p>
+<p style="margin:0 0 8px;font-weight:700">{t["next_html"]}</p>
 <ol style="margin:0 0 22px;padding-left:20px;color:{INK}">"""
         + "".join(f'<li style="margin:0 0 6px">{e(s)}</li>' for s in steps)
         + "</ol>"
-        + _button(f"{config.SITE_URL}/welcome", "View your application"),
-        reason="you applied for a Yotta trade account",
-        preheader="We'll review it, usually within one working day.",
+        + _button(f"{config.SITE_URL}/welcome", t["button"]),
+        reason=_t(lang, "reasons")["applied"],
+        preheader=t["preheader"],
+        lang=lang,
     )
 
 
@@ -304,27 +373,47 @@ def notify_contact(msg: dict) -> None:
     )
 
 
-def _money(p: int | None) -> str:
-    """1.234,56 €, the same Italian format as the portal and the invoices."""
-    return "" if p is None else billing.money(p)
+def _money(p: int | None, lang: str = "en") -> str:
+    """English: 1.234,56 €, the same Italian format as the portal and the invoices. Italian emails: € 1.234,56."""
+    if p is None:
+        return ""
+    if lang == "it":
+        return f"{'-' if p < 0 else ''}€ {billing.it_number(abs(p) / 100, 2)}"
+    return billing.money(p)
 
 
-def _order_table(order: dict) -> tuple[str, str]:
+def _date(iso: str, lang: str = "en") -> str:
+    """English: the date as stored (2026-12-11). Italian: 11 dicembre 2026."""
+    if lang != "it":
+        return iso
+    try:
+        d = date.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return iso
+    return f"{d.day} {MONTHS_IT[d.month - 1]} {d.year}"
+
+
+def _order_table(order: dict, lang: str = "en") -> tuple[str, str]:
     """(html, text) list of order lines at customer prices."""
     e = _html.escape
+    t = _t(lang, "order_table")
+    m = lambda p: _money(p, lang)
     cell = "padding:8px 10px 8px 0;font-size:14px;border-bottom:1px solid #edf1f6;vertical-align:top"
     rows = "".join(
         f'<tr><td style="{cell}">{e(i["name"])}<div style="color:{MUTED};font-size:12px">'
         f'{e(" · ".join(x for x in (i["platform"], i["region"], i["lead_time"]) if x))}</div></td>'
-        f'<td style="{cell};text-align:right;white-space:nowrap">{billing.it_number(i["qty"])} × {_money(i["unit_pence"])}</td>'
-        f'<td style="{cell};text-align:right;white-space:nowrap;padding-right:0">{_money(i["qty"] * i["unit_pence"])}</td></tr>'
+        f'<td style="{cell};text-align:right;white-space:nowrap">{billing.it_number(i["qty"])} × {m(i["unit_pence"])}</td>'
+        f'<td style="{cell};text-align:right;white-space:nowrap;padding-right:0">{m(i["qty"] * i["unit_pence"])}</td></tr>'
         for i in order["items"]
     )
     html = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 8px;border-top:1px solid #edf1f6">{rows}</table>'
-            f'<p style="margin:0 0 20px;text-align:right;font-size:16px"><b>Total {_money(order["total_pence"])}</b>'
-            f'<br><span style="color:{MUTED};font-size:12px">Excluding IVA and delivery unless agreed otherwise</span></p>')
-    text = "\n".join(f"- {billing.it_number(i['qty'])} x {i['name']} ({' · '.join(x for x in (i['platform'], i['region']) if x) or 'n/a'}) @ {_money(i['unit_pence'])}"
-                     for i in order["items"]) + f"\nTotal: {_money(order['total_pence'])} (excluding IVA and delivery unless agreed otherwise)"
+            f'<p style="margin:0 0 20px;text-align:right;font-size:16px"><b>{t["total_html"].format(total=m(order["total_pence"]))}</b>'
+            f'<br><span style="color:{MUTED};font-size:12px">{t["excl_html"]}</span></p>')
+    text = "\n".join(t["line_text"].format(
+        qty=billing.it_number(i["qty"]), name=i["name"], price=m(i["unit_pence"]), line_total=m(i["qty"] * i["unit_pence"]),
+        meta=" · ".join(x for x in (i["platform"], i["region"]) if x) or t["na"],
+        details="".join(f", {x}" for x in [" · ".join(x for x in (i["platform"], i["region"], i["lead_time"]) if x)] if x))
+        for i in order["items"]) + "\n" + t["total_text"].format(total=m(order["total_pence"]))
     return html, text
 
 
@@ -350,73 +439,87 @@ def notify_new_order(order: dict, email: str) -> None:
     )
 
 
-def order_received(order: dict, email: str) -> None:
-    html, text = _order_table(order)
+def order_received(order: dict, email: str, lang: str | None = None) -> None:
+    lang = _lang(lang, email)
+    t = _t(lang, "order_received")
+    html, text = _order_table(order, lang)
+    ref = order["ref"]
+    proforma = f"{config.SITE_URL}/api/documents/proforma/{order['id']}"
+    greeting = _greeting(t, _first_name(email, order.get("contact") or ""))
     safe_send(
         email,
-        f"We received your pre-order {order['ref']}",
-        f"Thanks for your pre-order {order['ref']}. Our team will confirm availability, delivery dates and the final invoice shortly.\n\n{text}"
-        f"\n\nPro forma with our bank details: {config.SITE_URL}/api/documents/proforma/{order['id']}"
-        f"\nTrack it in the client portal: {config.SITE_URL}/account",
-        _h1("Thanks, we received your pre-order")
-        + f'<p style="margin:0 0 16px">Order reference <b>{order["ref"]}</b>. Our team will confirm availability, '
-        f'delivery dates and the final invoice shortly.</p>'
+        t["subject"].format(ref=ref),
+        _greet_text(greeting) + t["text"].format(ref=ref, table=text, proforma=proforma, portal=f"{config.SITE_URL}/account"),
+        _h1(t["h1"])
+        + _greet_html(greeting)
+        + f'<p style="margin:0 0 16px">{t["intro_html"].format(ref=_html.escape(ref))}</p>'
         + html
-        + _button(f"{config.SITE_URL}/api/documents/proforma/{order['id']}", "View the pro forma with our bank details")
-        + f'<p style="margin:16px 0 0;color:{MUTED};font-size:13px">You can also track the order in the '
-        f'<a href="{config.SITE_URL}/account" style="color:{ACCENT}">client portal</a>.</p>',
-        reason="you placed a pre-order in the Yotta client portal",
-        preheader=f"Order {order['ref']}, total {_money(order['total_pence'])}.",
+        + _button(proforma, t["button"])
+        + f'<p style="margin:16px 0 0;color:{MUTED};font-size:13px">'
+        + t["track_html"].format(portal=f"{config.SITE_URL}/account", style=f"color:{ACCENT}") + "</p>",
+        reason=_t(lang, "reasons")["preorder"],
+        preheader=t["preheader"].format(ref=ref, total=_money(order["total_pence"], lang)),
+        lang=lang,
     )
 
 
-STATUS_TEXT = {
-    "confirmed": ("is confirmed", "We've confirmed your pre-order. We'll be in touch with the invoice and delivery details."),
-    "shipped": ("has shipped", "Your order is on its way."),
-    "delivered": ("was delivered", "Your order has been delivered. Thanks for trading with Yotta."),
-    "cancelled": ("was cancelled", "Your pre-order was cancelled. If this is unexpected, just reply to this email."),
-}
+ORDER_STATUSES = ("confirmed", "shipped", "delivered", "cancelled")
 
 
-def order_status(order: dict) -> None:
-    head, line = STATUS_TEXT[order["status"]]
-    if order["status"] == "shipped" and order.get("delivery_method") == "address" and order.get("delivery_to"):
-        line += " Delivering to: " + order["delivery_to"].replace("\n", ", ") + "."
-    html, text = _order_table(order)
+def order_status(order: dict, lang: str | None = None) -> None:
+    lang = _lang(lang, order["email"])
+    t = _t(lang, "order_status")
+    status = order["status"]
+    if status not in ORDER_STATUSES:
+        raise KeyError(status)
+    head, line = t[f"{status}_head"], t[f"{status}_line"]
+    if status == "shipped" and order.get("delivery_method") == "address" and order.get("delivery_to"):
+        line += t["delivering"].format(address=order["delivery_to"].replace("\n", ", "))
+    html, text = _order_table(order, lang)
+    greeting = _greeting(t, _first_name(order["email"], order.get("contact") or ""))
     safe_send(
         order["email"],
-        f"Your order {order['ref']} {head}",
-        f"{line}\n\n{text}\n\nSee it in the client portal: {config.SITE_URL}/account",
-        _h1(f"Your order {head}")
-        + f'<p style="margin:0 0 16px">Order <b>{order["ref"]}</b>. {_html.escape(line)}</p>'
+        t["subject"].format(ref=order["ref"], head=head),
+        _greet_text(greeting) + f"{line}\n\n{text}\n\n" + t["see"].format(url=f"{config.SITE_URL}/account"),
+        _h1(t["h1"].format(head=head))
+        + _greet_html(greeting)
+        + f'<p style="margin:0 0 16px">{t["intro_html"].format(ref=_html.escape(order["ref"]), line=_html.escape(line))}</p>'
         + html
-        + _button(f"{config.SITE_URL}/account", "Open the client portal"),
-        reason="you placed an order in the Yotta client portal",
+        + _button(f"{config.SITE_URL}/account", t["button"]),
+        reason=_t(lang, "reasons")["order"],
         preheader=line,
+        lang=lang,
     )
 
 
-def files_ready(order: dict) -> None:
+def files_ready(order: dict, lang: str | None = None) -> None:
     """Digital delivery: the files wait in the portal behind sign-in, never as attachments."""
+    lang = _lang(lang, order["email"])
+    t = _t(lang, "files_ready")
     e = _html.escape
     files = order["files"]
     names = "".join(f'<li style="margin:0 0 4px">{e(f["filename"])}</li>' for f in files)
-    n = f"{len(files)} file{'' if len(files) == 1 else 's'}"
+    one = len(files) == 1
+    n = (t["count_one"] if one else t["count"]).format(n=len(files))
+    k = lambda key: t.get(f"{key}_one", t[key]) if one else t[key]  # "il file ... è pronto", "scaricarlo"
+    ref = order["ref"]
+    greeting = _greeting(t, _first_name(order["email"], order.get("contact") or ""))
     safe_send(
         order["email"],
-        f"Your order {order['ref']} is ready to download",
-        f"The files for your order {order['ref']} are ready ({n}):\n"
+        k("subject").format(ref=ref),
+        _greet_text(greeting) + k("text_intro").format(ref=ref, count=n) + "\n"
         + "\n".join(f"- {f['filename']}" for f in files)
-        + f"\n\nSign in to the client portal and open Orders to download them: {config.SITE_URL}/account"
-        "\n\nFor your security we don't attach them to this email. Once you've downloaded them, the order is marked as delivered.",
-        _h1("Your order is ready to download")
-        + f'<p style="margin:0 0 12px">The files for order <b>{order["ref"]}</b> are ready ({n}):</p>'
+        + "\n\n" + k("text_how").format(url=f"{config.SITE_URL}/account")
+        + "\n\n" + k("text_safety"),
+        _h1(k("h1"))
+        + _greet_html(greeting)
+        + f'<p style="margin:0 0 12px">{k("intro_html").format(ref=e(ref), count=e(n))}</p>'
         + f'<ul style="margin:0 0 20px;padding-left:20px;font-size:14px">{names}</ul>'
-        + _button(f"{config.SITE_URL}/account", "Sign in and download")
-        + f'<p style="margin:16px 0 0;color:{MUTED};font-size:13px">For your security we don\'t attach them to this email. '
-        "Open Orders in the client portal to download them. Once you have, the order is marked as delivered.</p>",
-        reason="you placed an order in the Yotta client portal",
-        preheader=f"{n} for order {order['ref']}.",
+        + _button(f"{config.SITE_URL}/account", t["button"])
+        + f'<p style="margin:16px 0 0;color:{MUTED};font-size:13px">{k("safety_html")}</p>',
+        reason=_t(lang, "reasons")["order"],
+        preheader=t["preheader"].format(count=n, ref=ref),
+        lang=lang,
     )
 
 
@@ -452,98 +555,120 @@ def bank_details_changed(by: str, changes: list[tuple[str, str]]) -> None:
     )
 
 
-def invoice_issued(inv: dict, bank: dict) -> None:
+def invoice_issued(inv: dict, bank: dict, lang: str | None = None) -> None:
+    lang = _lang(lang, inv["email"])
+    t = _t(lang, "invoice_issued")
     link = f"{config.SITE_URL}/api/documents/invoice/{inv['number']}"
     # No "Account name" row: for a ditta individuale the account holder is the owner's own name, which never goes in
     # an email. The payee is printed on the invoice itself (the link below).
-    pay = [("IBAN", bank.get("iban")), ("BIC / SWIFT", bank.get("bic")), ("Reference", inv["number"])]
+    pay = [(t["row_iban"], bank.get("iban")), (t["row_bic"], bank.get("bic")), (t["row_reference"], inv["number"])]
     pay = [(k, v) for k, v in pay if v]
+    pay_text, pay_html = t["text_pay"], t["pay_html"]
     if not (bank.get("bank_account_name") and bank.get("iban")):
-        pay = [("Reference", inv["number"]), ("Bank details", "Reply to this email and we'll send them")]
+        pay = [(t["row_reference"], inv["number"]), (t["row_bank"], t["bank_missing"])]
+        pay_text, pay_html = t["text_pay_no_bank"], t["pay_html_no_bank"]
+    greeting = _greeting(t, _first_name(inv["email"]) if "greeting" in t else "")
     e = _html.escape
+    gross = _money(inv["gross_pence"], lang)
+    due = _date(inv["due_date"], lang)
     table = "".join(
         f'<tr><td style="padding:6px 16px 6px 0;color:{MUTED};font-size:13px;white-space:nowrap">{e(k)}</td>'
         f'<td style="padding:6px 0;font-size:14px"><b>{e(v)}</b></td></tr>' for k, v in pay)
     safe_send(
         inv["email"],
-        f"Invoice {inv['number']} from Yotta ({_money(inv['gross_pence'])})",
-        f"Your invoice {inv['number']} for order {inv['order_ref']} is ready: {_money(inv['gross_pence'])}, due {inv['due_date']}.\n\n"
-        f"View, print or save it as PDF: {link}\n\nPay by bank transfer to the account shown on the invoice:\n" + "\n".join(f"{k}: {v}" for k, v in pay)
-        + "\n\nThis is a courtesy copy: the legal invoice reaches you electronically through the SdI.\n"
-        "Our bank details never change by email. If you ever get a message saying they have, call us on a number you already have before paying.",
-        _h1(f"Invoice {inv['number']}")
-        + f'<p style="margin:0 0 16px">Your invoice for order <b>{e(inv["order_ref"])}</b> is ready.</p>'
-        f'<p style="margin:0 0 20px;font-size:22px"><b>{_money(inv["gross_pence"])}</b>'
-        f'<span style="color:{MUTED};font-size:14px"> due {e(inv["due_date"])}</span></p>'
-        f'<p style="margin:0 0 8px;color:{MUTED};font-size:13px">Pay by bank transfer to the account shown on the invoice.</p>'
+        t["subject"].format(number=inv["number"], gross=gross),
+        _greet_text(greeting) + t["text_intro"].format(number=inv["number"], order_ref=inv["order_ref"], gross=gross, due=due) + "\n\n"
+        + t["text_view"].format(link=link) + "\n\n" + pay_text + "\n" + "\n".join(f"{k}: {v}" for k, v in pay)
+        + "\n\n" + t["text_notes"],
+        _h1(t["h1"].format(number=e(inv["number"])))
+        + _greet_html(greeting)
+        + f'<p style="margin:0 0 16px">{t["intro_html"].format(order_ref=e(inv["order_ref"]))}</p>'
+        f'<p style="margin:0 0 20px;font-size:22px"><b>{gross}</b>'
+        f'<span style="color:{MUTED};font-size:14px">{t["due_html"].format(due=e(due))}</span></p>'
+        f'<p style="margin:0 0 8px;color:{MUTED};font-size:13px">{pay_html}</p>'
         f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-top:1px solid #edf1f6;width:100%">{table}</table>'
-        + _button(link, "View or download the invoice")
-        + f'<p style="margin:20px 0 0;color:{MUTED};font-size:13px">Our bank details never change by email. If you ever get a message '
-        "saying they have, call us on a number you already have before paying. This is a courtesy copy: the legal invoice reaches you "
-        "electronically through the SdI.</p>",
-        reason="you placed an order in the Yotta client portal",
-        preheader=f"{_money(inv['gross_pence'])} due {inv['due_date']}.",
+        + _button(link, t["button"])
+        + f'<p style="margin:20px 0 0;color:{MUTED};font-size:13px">{t["notes_html"]}</p>',
+        reason=_t(lang, "reasons")["order"],
+        preheader=t["preheader"].format(gross=gross, due=due),
+        lang=lang,
     )
 
 
-def invite_customer(email: str, name: str = "", company: str = "") -> None:
+def invite_customer(email: str, name: str = "", company: str = "", lang: str | None = None) -> None:
+    """lang: usually unknown here (no user yet), so Italian; someone already registered gets their own language."""
+    lang = _lang(lang, email)
+    t = _t(lang, "invite_customer")
+    e = _html.escape
     first = (name.split() or [""])[0]
     trading, _ = _who(_settings())
     who = trading or "Yotta"
-    dear = f"Dear {first},\n\n" if first else ""
-    for_co = f" for {company}" if company else ""
+    greeting = (t["greeting"] if first else t["greeting_anon"]).format(first=first)
+    for_co = t["for_company"].format(company=company) if company else ""
+    dot = "" if (company.strip() or who).endswith(".") else "."  # 'ESEMPIO S.R.L.' already ends the sentence
     safe_send(
         email,
-        f"{who} invites you to open a trade account",
-        f"{dear}{who} has invited you to open a wholesale trade account{for_co}.\n\n"
-        "Sign in with this email address, tell us about your business, and we'll review it. Once approved you can see our "
-        f"product and price list and place orders.\n\nOpen your account: {config.SITE_URL}/login",
-        _h1("You're invited to open a trade account")
-        + (f'<p style="margin:0 0 12px">Dear {_html.escape(first)},</p>' if first else "")
-        + f"""<p style="margin:0 0 12px"><b>{_html.escape(who)}</b> has invited you to open a wholesale trade account{_html.escape(for_co)}.</p>
-<p style="margin:0 0 24px;color:{MUTED}">Sign in with this email address, tell us about your business, and we'll review it. Once approved you can see our product and price list and place orders.</p>"""
-        + _button(f"{config.SITE_URL}/login", "Open your trade account"),
-        reason="our team invited you to open a trade account",
-        preheader="Sign in with this email address to apply.",
+        t["subject"].format(who=who),
+        (f"{greeting}\n\n" if greeting else "") + t["invited"].format(who=who, for_company=for_co, dot=dot) + "\n\n"
+        + t["how"] + "\n\n" + t["open"].format(url=f"{config.SITE_URL}/login"),
+        _h1(t["h1"])
+        + (f'<p style="margin:0 0 12px">{e(greeting)}</p>' if greeting else "")
+        + f"""<p style="margin:0 0 12px">{t["invited_html"].format(who=e(who), for_company=e(for_co), dot=dot)}</p>
+<p style="margin:0 0 24px;color:{MUTED}">{t["how"]}</p>"""
+        + _button(f"{config.SITE_URL}/login", t["button"]),
+        reason=_t(lang, "reasons")["invited"],
+        preheader=t["preheader"],
+        lang=lang,
     )
 
 
-def notify_approved(email: str, company: str, name: str = "") -> None:
+def notify_approved(email: str, company: str, name: str = "", lang: str | None = None) -> None:
+    lang = _lang(lang, email)
+    t = _t(lang, "notify_approved")
+    e = _html.escape
     first = (name.split() or [""])[0]
-    dear = f"Dear {first},\n\n" if first else ""
+    greeting = (t["greeting"] if first else t["greeting_anon"]).format(first=first)
+    dot = "" if company.strip().endswith(".") else "."  # 'ESEMPIO S.R.L.' already ends the sentence
     safe_send(
         email,
-        "Your Yotta trade account is approved",
-        f"{dear}Good news: {company} is approved for trade with Yotta.\n\n"
-        "One last step: next time you sign in, we'll ask you to read and sign our wholesale terms of trade. "
-        f"Then our product and price list opens and you can place orders.\n\nSign in: {config.SITE_URL}/login",
-        _h1("Your trade account is approved")
-        + (f'<p style="margin:0 0 12px">Dear {_html.escape(first)},</p>' if first else "")
-        + f"""<p style="margin:0 0 12px">Good news: <b>{_html.escape(company)}</b> is approved for trade with Yotta.</p>
-<p style="margin:0 0 24px;color:{MUTED}">One last step: when you sign in, we'll ask you to read and sign our wholesale terms of trade. Then our product and price list opens and you can place orders.</p>"""
-        + _button(f"{config.SITE_URL}/login", "Sign in and sign the terms"),
-        reason="you applied for a Yotta trade account",
-        preheader="Sign our wholesale terms to start ordering.",
+        t["subject"],
+        (f"{greeting}\n\n" if greeting else "") + t["good_news"].format(company=company, dot=dot) + "\n\n"
+        + t["last_step"] + "\n\n" + t["sign_in"].format(url=f"{config.SITE_URL}/login"),
+        _h1(t["h1"])
+        + (f'<p style="margin:0 0 12px">{e(greeting)}</p>' if greeting else "")
+        + f"""<p style="margin:0 0 12px">{t["good_news_html"].format(company=e(company), dot=dot)}</p>
+<p style="margin:0 0 24px;color:{MUTED}">{t["last_step_html"]}</p>"""
+        + _button(f"{config.SITE_URL}/login", t["button"]),
+        reason=_t(lang, "reasons")["applied"],
+        preheader=t["preheader"],
+        lang=lang,
     )
 
 
-def terms_signed(email: str, company: str, signer: str, ref: str, pdf: bytes | None = None) -> None:
+def terms_signed(email: str, company: str, signer: str, ref: str, pdf: bytes | None = None, lang: str | None = None) -> None:
+    lang = _lang(lang, email)
+    t = _t(lang, "terms_signed")
+    e = _html.escape
     link = f"{config.SITE_URL}/api/documents/agreement/{ref}"
     name = signer.strip()
+    if lang == "it":
+        name = (name.split() or [""])[0]  # "Ciao Marco," reads naturally; the full name is on the contract
     dot = "" if company.endswith(".") else "."  # "S.r.l." already ends the sentence
+    greeting = t["greeting"].format(name=name)
     safe_send(
         email,
-        "Your signed Yotta wholesale terms",
-        f"Dear {name},\n\nThank you. You signed our wholesale terms of trade for {company}{dot}\nAgreement reference: {ref}\n\n"
-        + ("Your signed copy is attached as a PDF. Please keep it for your records.\n\n" if pdf else "")
-        + f"Your signed copy online: {link}\n\nYour client portal is now open: {config.SITE_URL}/account",
-        _h1("Wholesale terms signed")
-        + f"""<p style="margin:0 0 12px">Dear {_html.escape(name)},</p>
-<p style="margin:0 0 12px">Thank you. You signed our wholesale terms of trade for <b>{_html.escape(company)}</b>{dot}<br>Agreement reference: <b>{_html.escape(ref)}</b></p>
-<p style="margin:0 0 20px;color:{MUTED}">{"Your signed copy, with your signature, is attached as a PDF. Please keep it for your records. " if pdf else "Keep a copy for your records. Open it below and choose Print, then Save as PDF. "}You can also find it in the portal under Account.</p>"""
-        + _button(link, "View your signed copy")
-        + f'<p style="margin:20px 0 0"><a href="{config.SITE_URL}/account" style="color:{ACCENT}">Open your client portal</a></p>',
-        reason="you signed the Yotta wholesale terms in the client portal",
-        preheader="Your signed copy of our wholesale terms.",
-        attachments=[(f"Yotta wholesale terms - {company} - {ref} - signed.pdf".replace("/", "-"), pdf)] if pdf else None,
+        t["subject"],
+        f"{greeting}\n\n" + t["thanks"].format(company=company, dot=dot, ref=ref) + "\n\n"
+        + (t["attached"] + "\n\n" if pdf else "")
+        + t["online"].format(link=link) + "\n\n" + t["portal"].format(url=f"{config.SITE_URL}/account"),
+        _h1(t["h1"])
+        + f"""<p style="margin:0 0 12px">{e(greeting)}</p>
+<p style="margin:0 0 12px">{t["thanks_html"].format(company=e(company), dot=dot, ref=e(ref))}</p>
+<p style="margin:0 0 20px;color:{MUTED}">{t["keep_attached_html"] if pdf else t["keep_print_html"]}{t["find_html"]}</p>"""
+        + _button(link, t["button"])
+        + f'<p style="margin:20px 0 0"><a href="{config.SITE_URL}/account" style="color:{ACCENT}">{t["open_portal"]}</a></p>',
+        reason=_t(lang, "reasons")["signed"],
+        preheader=t["preheader"],
+        attachments=[(t["filename"].format(company=company, ref=ref).replace("/", "-"), pdf)] if pdf else None,
+        lang=lang,
     )

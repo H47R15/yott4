@@ -270,13 +270,13 @@ def company_line(s: dict) -> str:
     return " · ".join(parts)
 
 
-def public_line(s: dict) -> str:
+def public_line(s: dict, office_label: str = "Registered office") -> str:
     """The company details for emails and other public text: trading name, Partita IVA and registered office.
-    Never the legal name (see DEFAULTS)."""
+    Never the legal name (see DEFAULTS). office_label: "Sede legale" in Italian emails."""
     parts = [s.get("trading_name", "").strip() or DEFAULTS["trading_name"]]
     if s.get("vat_number"):
         parts.append(f"P.IVA {s['vat_number']}")
-    parts.append(f"Registered office: {(s.get('address') or DEFAULTS['address']).replace(chr(10), ', ')}")
+    parts.append(f"{office_label}: {(s.get('address') or DEFAULTS['address']).replace(chr(10), ', ')}")
     return " · ".join(parts)
 
 

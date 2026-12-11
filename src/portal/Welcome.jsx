@@ -1,25 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
+import LangSwitch from '../i18n/LangSwitch.jsx';
 import { api, docUrl, panelFor, uploadDocument } from './api.js';
 import { useTurnstile } from './turnstile.js';
 import './portal.css';
 
-const BUSINESS_TYPES = ['Independent retailer', 'Online retailer', 'Retail chain', 'Distributor or wholesaler', 'Marketplace seller', 'Other'];
-const VOLUMES = ['Under 1.000 € a month', '1.000 € to 5.000 € a month', '5.000 € to 20.000 € a month', 'Over 20.000 € a month'];
-const INTERESTS = ['New releases', 'Pre-orders', 'Back catalogue', 'Collector editions', 'Storage', 'Shipping / dropshipping'];
+const P = 'portal.onboarding';
+// [stored value (English, what the server keeps), label key]
+const BUSINESS_TYPES = [['Independent retailer', 'independent'], ['Online retailer', 'online'], ['Retail chain', 'chain'],
+  ['Distributor or wholesaler', 'distributor'], ['Marketplace seller', 'marketplace'], ['Other', 'other']];
+const VOLUMES = [['Under 1.000 € a month', 'under1k'], ['1.000 € to 5.000 € a month', '1kTo5k'],
+  ['5.000 € to 20.000 € a month', '5kTo20k'], ['Over 20.000 € a month', 'over20k']];
+const INTERESTS = [['New releases', 'newReleases'], ['Pre-orders', 'preorders'], ['Back catalogue', 'backCatalogue'],
+  ['Collector editions', 'collector'], ['Storage', 'storage'], ['Shipping / dropshipping', 'shipping']];
+const labelFor = (list, group, value, t) => {
+  const hit = list.find(([v]) => v === value);
+  return hit ? t(`${P}.options.${group}.${hit[1]}`) : value;
+};
 
 const EMPTY = {
   business_form: '', country: 'Italy',
   company_name: '', business_type: '', company_number: '', vat_number: '', sdi_code: '', website: '',
   contact_name: '', job_title: '', phone: '', address: '', city: '', postcode: '',
   monthly_volume: '', interests: '', message: '',
-};
-const FORM_HINT = {
-  it_company: 'Registered with the Camera di Commercio',
-  it_sole: 'With your own Partita IVA',
-  eu: 'With a VAT number valid on VIES',
-  overseas: 'UK, Switzerland, USA and elsewhere',
 };
 // VIES country codes (Greece is EL) for EU businesses outside Italy
 const EU = [['AT', 'Austria'], ['BE', 'Belgium'], ['BG', 'Bulgaria'], ['HR', 'Croatia'], ['CY', 'Cyprus'], ['CZ', 'Czechia'],
@@ -32,11 +37,21 @@ const REGIONS = ('AD AE AF AG AI AL AM AO AR AS AU AW AZ BA BB BD BF BH BI BJ BM
   + 'KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LY MA MC MD ME MG MH MK ML MM MN MO MR MU MV MW MX MY MZ NA NC NE NG NI NO NP NR NZ '
   + 'OM PA PE PF PG PH PK PR PS PW PY QA RS RU RW SA SB SC SD SG SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ '
   + 'UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE ZA ZM ZW').split(' ');
+const OVERSEAS_CODE = {}; // English name -> region code, so the list can be shown in the reader's language
 const OVERSEAS = (() => {
   let name = (c) => c;
   try { const n = new Intl.DisplayNames(['en-GB'], { type: 'region' }); name = (c) => n.of(c); } catch { /* old browser: codes */ }
+  for (const c of REGIONS) if (!(name(c) in OVERSEAS_CODE)) OVERSEAS_CODE[name(c)] = c;
   return [...new Set(REGIONS.map(name))].sort((a, b) => a.localeCompare(b, 'en-GB'));
 })();
+const localeOf = (lang) => (lang === 'it' ? 'it-IT' : 'en-GB');
+// A stored (English) country name shown in the reader's language; English stays as stored.
+function countryLabel(country, lang) {
+  if (!country || lang !== 'it') return country;
+  const code = country === 'Italy' ? 'IT' : ((EU.find(([, n]) => n === country) || [])[0] || OVERSEAS_CODE[country]);
+  if (!code) return country;
+  try { return new Intl.DisplayNames([localeOf(lang)], { type: 'region' }).of(code === 'EL' ? 'GR' : code) || country; } catch { return country; }
+}
 const ccFor = (country) => (country === 'Italy' ? 'IT' : (EU.find(([, n]) => n === country) || [''])[0]);
 // 'IT 012 345 678 90' -> 'IT01234567890'. A bare number gets the country's prefix.
 const cleanVat = (v, cc) => { const n = v.toUpperCase().replace(/[^0-9A-Z]/g, ''); return /^[A-Z]{2}/.test(n) ? n.replace(/^GR/, 'EL') : (n ? cc + n : ''); };
@@ -67,13 +82,14 @@ const officeOf = (a = {}) => ({
 const vatLooksOk = (v, cc) => v.startsWith(cc) && (cc === 'IT' ? pivaOk(v.slice(2)) : /^[A-Z]{2}[0-9A-Z]{2,13}$/.test(v));
 
 function RegisterCard({ reg }) {
+  const { t } = useTranslation();
   return (
     <div className="pt-register is-ok">
       <div className="pt-register__head">
         <span className="pt-doc__tick" aria-hidden="true" />
         <div>
           <strong>{reg.name || `${reg.number.slice(0, 2)} ${reg.number.slice(2)}`}</strong>
-          <span>VAT number valid on the EU VIES register{reg.name ? '' : '. This country doesn\u2019t share company names, so fill them in below'}</span>
+          <span>{t(reg.name ? `${P}.register.valid` : `${P}.register.validNoName`)}</span>
         </div>
         <a href="https://ec.europa.eu/taxation_customs/vies/" target="_blank" rel="noreferrer">VIES ↗</a>
       </div>
@@ -94,9 +110,19 @@ function Summary({ items }) {
   return <dl className="pt-summary">{cells}</dl>;
 }
 
-const kb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const kb = (n, lang) => (n > 1048576
+  ? `${(n / 1048576).toLocaleString(localeOf(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`
+  : `${Math.max(1, Math.round(n / 1024)).toLocaleString(localeOf(lang))} KB`);
+
+// Document names and help come from the server in English; shown in the reader's language by kind.
+const docText = (d, t) => ({
+  ...d,
+  label: t(`${P}.docs.${d.kind}.label`, { defaultValue: d.label }),
+  help: d.unlistedHelp ? t(`${P}.docs.unlistedHelp`) : t(`${P}.docs.${d.kind}.help`, { defaultValue: d.help }),
+});
 
 function DocSlot({ doc, files, onAdd, onRemove }) {
+  const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function pick(e) {
@@ -114,11 +140,11 @@ function DocSlot({ doc, files, onAdd, onRemove }) {
       <div className="pt-doc__head">
         <span className="pt-doc__tick" aria-hidden="true" />
         <div>
-          <strong>{doc.label}{doc.required ? <i aria-hidden="true"> *</i> : <em> Optional</em>}</strong>
+          <strong>{doc.label}{doc.required ? <i aria-hidden="true"> *</i> : <em> {t(`${P}.optional`)}</em>}</strong>
           <span>{doc.help}</span>
         </div>
         <label className={`pt-doc__btn ${busy ? 'is-busy' : ''}`}>
-          {busy ? <span className="pt-spin" /> : done ? 'Add another' : 'Upload'}
+          {busy ? <span className="pt-spin" /> : done ? t(`${P}.docs.addAnother`) : t(`${P}.docs.upload`)}
           <input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" multiple disabled={busy} onChange={pick} />
         </label>
       </div>
@@ -127,8 +153,8 @@ function DocSlot({ doc, files, onAdd, onRemove }) {
           {files.map((f) => (
             <li key={f.id}>
               <a href={docUrl.kyc(f.id)} target="_blank" rel="noreferrer">{f.filename}</a>
-              <span>{kb(f.size)}</span>
-              <button type="button" className="pt-link" onClick={() => onRemove(f.id)}>Remove</button>
+              <span>{kb(f.size, i18n.resolvedLanguage)}</span>
+              <button type="button" className="pt-link" onClick={() => onRemove(f.id)}>{t(`${P}.docs.remove`)}</button>
             </li>
           ))}
         </ul>
@@ -138,7 +164,7 @@ function DocSlot({ doc, files, onAdd, onRemove }) {
   );
 }
 
-const fmtDate = (ts) => new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDate = (ts, lang) => new Date(ts * 1000).toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'long', year: 'numeric' });
 
 function Field({ label, name, form, set, required, wide, ...rest }) {
   return (
@@ -155,13 +181,19 @@ function Select({ label, name, form, set, options, required, placeholder }) {
       <span>{label}{required && <i aria-hidden="true"> *</i>}</span>
       <select name={name} required={required} value={form[name]} onChange={(e) => set(name, e.target.value)}>
         <option value="" disabled>{placeholder}</option>
-        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
     </label>
   );
 }
 
 function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, onDone }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage;
+  const euOptions = useMemo(() => EU.map(([c, n]) => [c, n, countryLabel(n, lang)])
+    .sort((a, b) => a[2].localeCompare(b[2], localeOf(lang))), [lang]);
+  const overseasOptions = useMemo(() => OVERSEAS.map((n) => [n, countryLabel(n, lang)])
+    .sort((a, b) => a[1].localeCompare(b[1], localeOf(lang))), [lang]);
   const human = useTurnstile(siteKey, 'application');
   const [form, setForm] = useState({ ...EMPTY, ...initial });
   const [docs, setDocs] = useState(documents || []);
@@ -264,9 +296,10 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
   const fdef = rules.forms.find((f) => f.key === form.business_form);
   const needed = (form.business_form ? rules.docs[form.business_form][form.vat_number.trim() ? 'vat' : 'novat'] : [])
     .map((d) => (regState.unlisted && d.kind === rules.unlistedVatDoc
-      ? { ...d, required: true, help: "VIES doesn't list your Partita IVA, so we check it by hand: upload the certificato di attribuzione della Partita IVA." }
+      ? { ...d, required: true, help: "VIES doesn't list your Partita IVA, so we check it by hand: upload the certificato di attribuzione della Partita IVA.", unlistedHelp: true }
       : d));
-  const missing = needed.filter((d) => d.required && !docs.some((f) => f.kind === d.kind));
+  const shown = needed.map((d) => docText(d, t));
+  const missing = shown.filter((d) => d.required && !docs.some((f) => f.kind === d.kind));
   const removeDoc = async (id) => {
     try { await api.removeDocument(id); setDocs((d) => d.filter((x) => x.id !== id)); }
     catch (err) { setError(err.message); }
@@ -279,16 +312,18 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
 
   async function submit(e) {
     e.preventDefault();
-    if (!form.business_form) { setError('Choose how your business is registered'); return; }
+    if (!form.business_form) { setError(t(`${P}.form.errChooseForm`)); return; }
     if (!e.currentTarget.checkValidity()) { e.currentTarget.reportValidity(); return; }
-    if (missing.length) { setError(`Please upload: ${missing.map((d) => d.label).join(', ')}`); return; }
-    if (!declared) { setError('Please confirm the declaration'); return; }
+    if (missing.length) { setError(t(`${P}.form.errUpload`, { list: missing.map((d) => d.label).join(', ') })); return; }
+    if (!declared) { setError(t(`${P}.form.errDeclare`)); return; }
     setBusy(true);
     try { await api.submitApplication({ ...form, declared, turnstile: await human.getToken() }); onDone(); }
     catch (err) {
       // The server checks the number with VIES again; if VIES doesn't list it there, show the certificate as required.
       const cert = needed.find((d) => d.kind === rules.unlistedVatDoc);
-      if (err.status === 400 && cert && err.message.startsWith('Please upload:') && err.message.includes(cert.label)) {
+      // The server replies in the visitor's language ("Please upload: ..." or "Carica: ..."), naming documents in lower case.
+      const msg = (err.message || '').toLowerCase();
+      if (err.status === 400 && cert && /^(please upload|carica):/.test(msg) && msg.includes(cert.label.toLowerCase())) {
         setRegState((r) => ({ ...r, unlisted: true }));
       }
       setError(err.message); setBusy(false);
@@ -298,12 +333,12 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
   return (
     <form className="pt-apply" onSubmit={submit} noValidate>
       <fieldset>
-        <legend>How is your business registered?</legend>
-        <div className="pt-forms pt-field--wide" role="radiogroup" aria-label="Business registration">
+        <legend>{t(`${P}.form.howRegistered`)}</legend>
+        <div className="pt-forms pt-field--wide" role="radiogroup" aria-label={t(`${P}.form.registrationAria`)}>
           {rules.forms.map((f) => (
             <button type="button" key={f.key} role="radio" aria-checked={form.business_form === f.key}
               className={form.business_form === f.key ? 'is-on' : ''} onClick={() => pickForm(f.key)}>
-              <strong>{f.label}</strong><span>{FORM_HINT[f.key]}</span>
+              <strong>{t(`${P}.forms.${f.key}.label`, { defaultValue: f.label })}</strong><span>{t(`${P}.forms.${f.key}.hint`, { defaultValue: '' })}</span>
             </button>
           ))}
         </div>
@@ -312,37 +347,37 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       {form.business_form && <>
       {viaVat && (
         <fieldset>
-          <legend>Find your company</legend>
+          <legend>{t(`${P}.form.findCompanyLegend`)}</legend>
           <div className="pt-field--wide pt-lookup">
             {!italian && (
               <label className="pt-field">
-                <span>Country of registration<i aria-hidden="true"> *</i></span>
+                <span>{t(`${P}.form.countryOfRegistration`)}<i aria-hidden="true"> *</i></span>
                 <select required value={EU.some(([, n]) => n === form.country) ? form.country : ''} onChange={(e) => setCountry(e.target.value)}>
-                  <option value="" disabled>Choose a country</option>
-                  {EU.map(([c, n]) => <option key={c} value={n}>{n}</option>)}
+                  <option value="" disabled>{t(`${P}.form.chooseCountry`)}</option>
+                  {euOptions.map(([c, n, label]) => <option key={c} value={n}>{label}</option>)}
                 </select>
               </label>
             )}
             <div className="pt-lookup__row">
               <label className="pt-field">
-                <span>{italian ? 'Partita IVA' : 'VAT number'}<i aria-hidden="true"> *</i></span>
+                <span>{italian ? t(`${P}.form.partitaIva`) : t(`${P}.form.vatNumber`)}<i aria-hidden="true"> *</i></span>
                 <input name="vat_number" required value={form.vat_number} autoComplete="off" spellCheck={false} autoFocus={italian}
                   autoCapitalize="characters" autoCorrect="off" enterKeyHint="search"
-                  placeholder={italian ? 'IT and 11 digits, e.g. IT01234567890' : `${cc || 'FR'} and your number`}
+                  placeholder={italian ? t(`${P}.form.vatPlaceholderIt`) : t(`${P}.form.vatPlaceholder`, { cc: cc || 'FR' })}
                   onChange={(e) => setNumber(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (lookup) findCompany(); } }} />
               </label>
               {lookup && (
                 <button type="button" className="btn pt-lookup__btn" disabled={!numberOk || regState.busy || (reg && reg.number === number)} onClick={findCompany}>
-                  {regState.busy ? <span className="pt-spin" /> : 'Find company'}
+                  {regState.busy ? <span className="pt-spin" /> : t(`${P}.form.findCompany`)}
                 </button>
               )}
             </div>
-            {regState.error && <p className="pt-error" role="alert">{regState.error}{regState.manual ? ' You can fill in the form below.' : ''}</p>}
+            {regState.error && <p className="pt-error" role="alert">{regState.error}{regState.manual ? ` ${t(`${P}.form.fillInBelow`)}` : ''}</p>}
             {!regState.busy && !reg && !regState.error && lookup && (
-              <p className="pt-lookup__note">{numberOk ? 'Click Find company to check your VAT number and fill in your details.'
-                : italian ? 'Enter your Partita IVA first. We check it on the EU VIES register and fill in your company name and address.'
-                  : 'Choose your country and enter your VAT number. We check it on the EU VIES register.'}</p>
+              <p className="pt-lookup__note">{numberOk ? t(`${P}.form.noteReady`)
+                : italian ? t(`${P}.form.noteItalian`)
+                  : t(`${P}.form.noteEu`)}</p>
             )}
             {reg && <RegisterCard reg={reg} />}
           </div>
@@ -351,12 +386,12 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
 
       {overseas && (
         <fieldset>
-          <legend>Where is your business registered?</legend>
+          <legend>{t(`${P}.form.whereRegistered`)}</legend>
           <label className="pt-field pt-field--wide">
-            <span>Country of registration<i aria-hidden="true"> *</i></span>
+            <span>{t(`${P}.form.countryOfRegistration`)}<i aria-hidden="true"> *</i></span>
             <select required value={OVERSEAS.includes(form.country) ? form.country : ''} onChange={(e) => setCountry(e.target.value)}>
-              <option value="" disabled>Choose a country</option>
-              {OVERSEAS.map((c) => <option key={c} value={c}>{c}</option>)}
+              <option value="" disabled>{t(`${P}.form.chooseCountry`)}</option>
+              {overseasOptions.map(([c, label]) => <option key={c} value={c}>{label}</option>)}
             </select>
           </label>
         </fieldset>
@@ -364,50 +399,50 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
 
       <fieldset className="pt-gate" disabled={locked} aria-hidden={locked || undefined}>
       <fieldset>
-        <legend>Your company</legend>
-        <Field label={form.business_form === 'it_sole' ? 'Business or trading name' : 'Registered company name'} name="company_name" form={form} set={set} required wide autoComplete="organization" minLength={2}
+        <legend>{t(`${P}.form.yourCompany`)}</legend>
+        <Field label={form.business_form === 'it_sole' ? t(`${P}.form.tradingName`) : t(`${P}.form.companyName`)} name="company_name" form={form} set={set} required wide autoComplete="organization" minLength={2}
           disabled={fromRegister('name')} readOnly={!!reg?.name}
-          title={reg?.name ? 'From the EU VIES register' : undefined} />
-        <Select label="Business type" name="business_type" form={form} set={set} options={BUSINESS_TYPES} required placeholder="Choose one" />
-        {fdef?.number_label && <Field label={fdef.number_label} name="company_number" form={form} set={set} required maxLength={20}
+          title={reg?.name ? t(`${P}.form.fromVies`) : undefined} />
+        <Select label={t(`${P}.form.businessType`)} name="business_type" form={form} set={set} required placeholder={t(`${P}.form.chooseOne`)}
+          options={BUSINESS_TYPES.map(([v, k]) => [v, t(`${P}.options.businessTypes.${k}`)])} />
+        {fdef?.number_label && <Field label={t(`${P}.forms.${fdef.key}.number`, { defaultValue: fdef.number_label })} name="company_number" form={form} set={set} required maxLength={20}
           autoCapitalize="characters" autoCorrect="off" spellCheck={false} />}
-        {!viaVat && <Field label="VAT or tax number" name="vat_number" form={form} set={set} placeholder="If registered" maxLength={20}
+        {!viaVat && <Field label={t(`${P}.form.vatOrTax`)} name="vat_number" form={form} set={set} placeholder={t(`${P}.form.ifRegistered`)} maxLength={20}
           autoCapitalize="characters" autoCorrect="off" spellCheck={false} />}
-        {italian && <Field label="SDI code or PEC for e-invoices" name="sdi_code" form={form} set={set} required
-          placeholder="7-character codice destinatario, or your PEC address" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />}
-        <Field label="Website or shop link" name="website" form={form} set={set} placeholder="Optional" inputMode="url" autoComplete="url"
+        {italian && <Field label={t(`${P}.form.sdi`)} name="sdi_code" form={form} set={set} required
+          placeholder={t(`${P}.form.sdiPlaceholder`)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />}
+        <Field label={t(`${P}.form.website`)} name="website" form={form} set={set} placeholder={t(`${P}.optional`)} inputMode="url" autoComplete="url"
           autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </fieldset>
 
       <fieldset>
-        <legend>Person ordering</legend>
-        <Field label="Full name (as on ID)" name="contact_name" form={form} set={set} required autoComplete="name" autoCapitalize="words" minLength={2} />
-        <Field label={form.business_form === 'it_sole' ? 'Role, e.g. Owner' : 'Role, e.g. Legal representative or Director'} name="job_title" form={form} set={set} required minLength={2} autoComplete="organization-title" />
-        <Field label="Phone" name="phone" form={form} set={set} required type="tel" inputMode="tel" autoComplete="tel" minLength={6} />
+        <legend>{t(`${P}.form.personOrdering`)}</legend>
+        <Field label={t(`${P}.form.fullNameId`)} name="contact_name" form={form} set={set} required autoComplete="name" autoCapitalize="words" minLength={2} />
+        <Field label={form.business_form === 'it_sole' ? t(`${P}.form.roleSole`) : t(`${P}.form.roleCompany`)} name="job_title" form={form} set={set} required minLength={2} autoComplete="organization-title" />
+        <Field label={t(`${P}.form.phone`)} name="phone" form={form} set={set} required type="tel" inputMode="tel" autoComplete="tel" minLength={6} />
         <label className="pt-field pt-field--wide">
-          <span>Email</span>
+          <span>{t(`${P}.form.email`)}</span>
           <input type="email" value={email} disabled />
         </label>
       </fieldset>
 
       <fieldset>
-        <legend>{fromRegister('line1') ? 'Registered office' : 'Business address'}</legend>
+        <legend>{fromRegister('line1') ? t(`${P}.form.registeredOffice`) : t(`${P}.form.businessAddress`)}</legend>
         {fromRegister('line1') && <p className="pt-apply__note pt-field--wide">
-          From the EU VIES register. If it's wrong, update it with {italian ? 'the Registro delle Imprese' : 'your business register'} first.</p>}
-        <Field label="Address" name="address" form={form} set={set} required wide autoComplete="street-address" minLength={3} disabled={fromRegister('line1')} />
-        <Field label={italian ? 'Town (and province)' : 'Town or city'} name="city" form={form} set={set} required autoComplete="address-level2" autoCapitalize="words" disabled={fromRegister('city')} />
-        <Field label={italian ? 'CAP' : 'Postcode'} name="postcode" form={form} set={set} required autoComplete="postal-code" minLength={2} maxLength={12} disabled={fromRegister('postcode')}
+          {italian ? t(`${P}.form.officeNoteIt`) : t(`${P}.form.officeNote`)}</p>}
+        <Field label={t(`${P}.form.address`)} name="address" form={form} set={set} required wide autoComplete="street-address" minLength={3} disabled={fromRegister('line1')} />
+        <Field label={italian ? t(`${P}.form.townIt`) : t(`${P}.form.town`)} name="city" form={form} set={set} required autoComplete="address-level2" autoCapitalize="words" disabled={fromRegister('city')} />
+        <Field label={italian ? t(`${P}.form.cap`) : t(`${P}.form.postcode`)} name="postcode" form={form} set={set} required autoComplete="postal-code" minLength={2} maxLength={12} disabled={fromRegister('postcode')}
           inputMode={italian ? 'numeric' : undefined} autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
       </fieldset>
 
       <fieldset>
-        <legend>Documents</legend>
+        <legend>{t(`${P}.form.documents`)}</legend>
         <p className="pt-apply__note pt-field--wide">
-          We sell to verified businesses only, as tax and anti-money-laundering rules expect of wholesalers of games and electronics.
-          PDF, JPG or PNG, up to 10 MB each. Only our accounts team can see them, and we keep them securely as part of our trading records.
+          {t(`${P}.form.documentsNote`)}
         </p>
         <div className="pt-docs-list pt-field--wide">
-          {needed.map((d) => (
+          {shown.map((d) => (
             <DocSlot key={d.kind} doc={d} files={docs.filter((f) => f.kind === d.kind)}
               onAdd={(f) => setDocs((x) => [...x, f])} onRemove={removeDoc} />
           ))}
@@ -415,23 +450,23 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       </fieldset>
 
       <fieldset>
-        <legend>What you'd like to buy</legend>
-        <div className="pt-chips pt-field--wide" role="group" aria-label="Product interests">
-          {INTERESTS.map((i) => (
-            <button type="button" key={i} className={picked.includes(i) ? 'is-on' : ''} aria-pressed={picked.includes(i)} onClick={() => toggle(i)}>{i}</button>
+        <legend>{t(`${P}.form.whatToBuy`)}</legend>
+        <div className="pt-chips pt-field--wide" role="group" aria-label={t(`${P}.form.interestsAria`)}>
+          {INTERESTS.map(([i, k]) => (
+            <button type="button" key={i} className={picked.includes(i) ? 'is-on' : ''} aria-pressed={picked.includes(i)} onClick={() => toggle(i)}>{t(`${P}.options.interests.${k}`)}</button>
           ))}
         </div>
-        <Select label="Expected order volume" name="monthly_volume" form={form} set={set} options={VOLUMES} placeholder="Optional" />
+        <Select label={t(`${P}.form.volume`)} name="monthly_volume" form={form} set={set} placeholder={t(`${P}.optional`)}
+          options={VOLUMES.map(([v, k]) => [v, t(`${P}.options.volumes.${k}`)])} />
         <label className="pt-field pt-field--wide">
-          <span>Anything else we should know?</span>
-          <textarea rows={3} value={form.message} maxLength={1000} onChange={(e) => set('message', e.target.value)} placeholder="Optional" />
+          <span>{t(`${P}.form.anythingElse`)}</span>
+          <textarea rows={3} value={form.message} maxLength={1000} onChange={(e) => set('message', e.target.value)} placeholder={t(`${P}.optional`)} />
         </label>
       </fieldset>
 
       <label className="pt-declare">
         <input type="checkbox" checked={declared} onChange={(e) => { setDeclared(e.target.checked); setError(''); }} />
-        <span>I confirm the information and documents are true and complete, that I am authorised to open a trade account for this business,
-          and that we buy for business purposes. I'll tell Yotta if any of it changes.</span>
+        <span>{t(`${P}.form.declaration`)}</span>
       </label>
       </fieldset>
       </>}
@@ -439,13 +474,14 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       <div className="pt-ts" ref={human.box} />
       {error && <p className="pt-error" role="alert">{error}</p>}
       <button className="btn pt-btn" type="submit" disabled={busy || !form.business_form || locked}>
-        {busy ? <span className="pt-spin" /> : <>Submit application <span className="btn__arrow">→</span></>}
+        {busy ? <span className="pt-spin" /> : <>{t(`${P}.form.submit`)} <span className="btn__arrow">→</span></>}
       </button>
     </form>
   );
 }
 
 export default function Welcome() {
+  const { t, i18n } = useTranslation();
   const [me, setMe] = useState(null);
   const [data, setData] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -460,7 +496,6 @@ export default function Welcome() {
   });
 
   useEffect(() => {
-    document.title = 'Welcome · Yotta client portal';
     api.config().then((c) => { setSiteKey(c.turnstileSiteKey); setLookup(!!c.companyLookup); }).catch(() => {});
     api.me()
       .then((user) => {
@@ -472,6 +507,8 @@ export default function Welcome() {
     const t = setTimeout(() => setReady(true), 60);
     return () => clearTimeout(t);
   }, []);
+
+  useEffect(() => { document.title = t(`${P}.welcome.docTitle`); }, [t, i18n.resolvedLanguage]);
 
   const signOut = async () => { try { await api.logout(); } finally { location.assign('/login'); } };
 
@@ -486,14 +523,15 @@ export default function Welcome() {
       <div className="grain" aria-hidden="true" />
 
       <header className="pt-login__top pt-welcome__top">
-        <a className="logo" href="/" aria-label="Yotta home">
+        <a className="logo" href="/" aria-label={t(`${P}.home`)}>
           <LogoMark />
-          <span className="logo__text"><small>Client portal</small></span>
+          <span className="logo__text"><small>{t(`${P}.portal`)}</small></span>
         </a>
         {me && (
           <div className="pt-welcome__me">
+            <LangSwitch />
             <span>{me.email}</span>
-            <button className="pt-link" onClick={signOut}>Sign out</button>
+            <button className="pt-link" onClick={signOut}>{t(`${P}.signOut`)}</button>
           </div>
         )}
       </header>
@@ -501,17 +539,16 @@ export default function Welcome() {
       {data && (
         <main className="pt-welcome__main">
           <section className="pt-welcome__intro">
-            <p className="eyebrow"><span className="dot" /> Trade account</p>
-            <h1 className="pt-welcome__title">Welcome to <em>Yotta</em><b>.</b></h1>
+            <p className="eyebrow"><span className="dot" /> {t(`${P}.welcome.eyebrow`)}</p>
+            <h1 className="pt-welcome__title">{t(`${P}.welcome.titleLead`)} <em>Yotta</em><b>.</b></h1>
             <p className="pt-login__lede">
-              We supply approved trade customers only. Tell us about your business and we'll open
-              your account, usually within one working day.
+              {t(`${P}.welcome.lede`)}
             </p>
             <ol className="pt-steps">
-              <li className={step === 1 ? 'is-now' : 'is-done'}><b>1</b><div><strong>Company details and ID</strong><span>About your business, plus a few documents</span></div></li>
-              <li className={step === 2 ? 'is-now' : ''}><b>2</b><div><strong>We review</strong><span>Usually within one working day, we'll email you</span></div></li>
-              <li><b>3</b><div><strong>Sign our terms</strong><span>Read and sign online when you next sign in</span></div></li>
-              <li><b>4</b><div><strong>Start ordering</strong><span>Your product and price list unlock</span></div></li>
+              <li className={step === 1 ? 'is-now' : 'is-done'}><b>1</b><div><strong>{t(`${P}.steps.details`)}</strong><span>{t(`${P}.steps.detailsSub`)}</span></div></li>
+              <li className={step === 2 ? 'is-now' : ''}><b>2</b><div><strong>{t(`${P}.steps.review`)}</strong><span>{t(`${P}.steps.reviewSub`)}</span></div></li>
+              <li><b>3</b><div><strong>{t(`${P}.steps.sign`)}</strong><span>{t(`${P}.steps.signSub`)}</span></div></li>
+              <li><b>4</b><div><strong>{t(`${P}.steps.order`)}</strong><span>{t(`${P}.steps.orderSub`)}</span></div></li>
             </ol>
           </section>
 
@@ -519,8 +556,8 @@ export default function Welcome() {
             <div className="pt-card__glow" aria-hidden="true" />
             {(status === 'new' || editing) && (
               <div className="pt-step">
-                <h2>{status === 'new' ? 'Tell us about your company' : 'Update your application'}</h2>
-                <p className="pt-card__sub">Fields marked * are required. We only use this to set up your trade account.</p>
+                <h2>{status === 'new' ? t(`${P}.welcome.newHeading`) : t(`${P}.welcome.updateHeading`)}</h2>
+                <p className="pt-card__sub">{t(`${P}.welcome.required`)}</p>
                 <ApplicationForm
                   initial={app ? Object.fromEntries(Object.keys(EMPTY).map((k) => [k, app[k] ?? EMPTY[k]])) : { contact_name: me?.name || '' }}
                   email={me?.email}
@@ -536,38 +573,38 @@ export default function Welcome() {
             {status === 'pending' && !editing && app && (
               <div className="pt-step pt-review">
                 <span className="pt-review__icon" aria-hidden="true"><i /></span>
-                <h2>Application received</h2>
+                <h2>{t(`${P}.welcome.received`)}</h2>
                 <p className="pt-card__sub">
-                  Thanks, {app.contact_name.split(' ')[0]}. We're reviewing <b>{app.company_name}</b> and will email{' '}
-                  <b>{me.email}</b> as soon as your account is open.
+                  {t(`${P}.welcome.receivedThanks`, { name: app.contact_name.split(' ')[0] })} <b>{app.company_name}</b> {t(`${P}.welcome.receivedEmail`)}{' '}
+                  <b>{me.email}</b> {t(`${P}.welcome.receivedOpen`)}
                 </p>
                 <Summary items={[
-                  ['Company', app.company_name, true],
-                  app.vat_number && [app.business_form?.startsWith('it_') ? 'Partita IVA' : 'VAT number', app.vat_number],
-                  app.company_number && ['Registration no.', app.company_number],
-                  ['Business type', app.business_type],
-                  app.sdi_code && ['SDI code or PEC', app.sdi_code],
-                  ['Person ordering', `${app.contact_name}${app.job_title ? `, ${app.job_title}` : ''}`],
-                  ['Phone', app.phone],
-                  ['Address', [app.address, app.city, app.postcode, app.country && app.country !== 'Italy' ? app.country : ''].filter(Boolean).join(', '), true],
-                  ['Documents', `${data.documents.length} uploaded`],
-                  ['Submitted', fmtDate(app.submitted_at)],
+                  [t(`${P}.summary.company`), app.company_name, true],
+                  app.vat_number && [app.business_form?.startsWith('it_') ? t(`${P}.summary.partitaIva`) : t(`${P}.summary.vatNumber`), app.vat_number],
+                  app.company_number && [t(`${P}.summary.registrationNo`), app.company_number],
+                  [t(`${P}.summary.businessType`), labelFor(BUSINESS_TYPES, 'businessTypes', app.business_type, t)],
+                  app.sdi_code && [t(`${P}.summary.sdi`), app.sdi_code],
+                  [t(`${P}.summary.personOrdering`), `${app.contact_name}${app.job_title ? `, ${app.job_title}` : ''}`],
+                  [t(`${P}.summary.phone`), app.phone],
+                  [t(`${P}.summary.address`), [app.address, app.city, app.postcode, app.country && app.country !== 'Italy' ? countryLabel(app.country, i18n.resolvedLanguage) : ''].filter(Boolean).join(', '), true],
+                  [t(`${P}.summary.documents`), t(`${P}.summary.uploaded`, { count: data.documents.length })],
+                  [t(`${P}.summary.submitted`), fmtDate(app.submitted_at, i18n.resolvedLanguage)],
                 ]} />
                 <div className="pt-row">
-                  <button className="pt-link" onClick={() => setEditing(true)}>Edit details</button>
-                  <a className="pt-link" href="mailto:b2b@yott4.com">Questions? Email us</a>
+                  <button className="pt-link" onClick={() => setEditing(true)}>{t(`${P}.welcome.editDetails`)}</button>
+                  <a className="pt-link" href="mailto:b2b@yott4.com">{t(`${P}.welcome.questions`)}</a>
                 </div>
               </div>
             )}
 
             {status === 'rejected' && !editing && (
               <div className="pt-step pt-review">
-                <h2>We couldn't approve this yet</h2>
+                <h2>{t(`${P}.welcome.rejected`)}</h2>
                 <p className="pt-card__sub">
-                  {app?.review_note || "We weren't able to open a trade account from the details provided."}
+                  {app?.review_note || t(`${P}.welcome.rejectedDefault`)}
                 </p>
-                <button className="btn pt-btn" onClick={() => setEditing(true)}>Update and resubmit <span className="btn__arrow">→</span></button>
-                <a className="pt-link pt-back" href="mailto:b2b@yott4.com">Talk to us: b2b@yott4.com</a>
+                <button className="btn pt-btn" onClick={() => setEditing(true)}>{t(`${P}.welcome.resubmit`)} <span className="btn__arrow">→</span></button>
+                <a className="pt-link pt-back" href="mailto:b2b@yott4.com">{t(`${P}.welcome.talk`, { email: 'b2b@yott4.com' })}</a>
               </div>
             )}
           </section>
