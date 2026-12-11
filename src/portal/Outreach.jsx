@@ -45,7 +45,7 @@ function fill(text, ctx) {
 }
 function contextFrom(values, name) {
   const vat = (values?.vat_number || '').replace(/\s/g, '').toUpperCase();
-  return { vat: vat && !/^[A-Z]{2}/.test(vat) ? `IT${vat}` : vat, phone: values?.phone || '', email: values?.email || '', name: name || '' };
+  return { vat: vat && !/^[A-Z]{2}/.test(vat) ? `IT${vat}` : vat, phone: values?.phone || '', email: values?.email || 'b2b@yott4.com', name: name || '' };
 }
 // Addresses go into mailto: links encoded (keeping the @ readable), so a stray ? & or # can't add headers.
 const mailAddr = (a) => encodeURIComponent(a).replace(/%40/g, '@');
