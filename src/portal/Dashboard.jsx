@@ -227,7 +227,7 @@ function AdminOverview() {
 const STATUS_LABEL = { new: 'No details yet', pending: 'Pending', approved: 'Approved', rejected: 'Declined' };
 
 const DOC_LABEL = {
-  photo_id: 'Photo ID', passport: 'Passport', registration: 'Company registration',
+  photo_id: 'Photo ID', passport: 'Passport or ID card', registration: 'Company register extract (Visura)',
   address_proof: 'Proof of address', vat_certificate: 'VAT or tax certificate',
 };
 

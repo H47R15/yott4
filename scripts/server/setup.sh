@@ -391,6 +391,21 @@ server {
         include snippets/yott4-security.conf;
     }
 
+    # Staff uploads of order files for digital delivery: up to 10 MB each, this path only.
+    location ~ ^/api/admin/orders/[0-9]+/files$ {
+        limit_except POST { deny all; }
+        limit_req zone=y4_api burst=20 nodelay;
+        client_max_body_size 11m;
+        client_body_buffer_size 1m;
+        proxy_read_timeout 60s;
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Server;
+        include snippets/yott4-security.conf;
+    }
+
     # Staff bulk product import (JSON rows from a CSV): too big for the 16k API limit.
     location = /api/admin/products/import {
         limit_except POST { deny all; }

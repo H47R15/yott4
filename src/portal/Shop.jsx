@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, docUrl } from './api.js';
-import { Empty, Icon, Stat, fmtDate, money } from './ui.jsx';
+import { Empty, Icon, Stat, fmtDate, fmtSize, money } from './ui.jsx';
 
 export const ORDER_STATUS = {
   pending: ['Pending', 'pending'],
@@ -349,7 +349,7 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
                 ))}
               </ul>
               <div className="pt-cartsheet__extra">
-                <p className="pt-cartfine">Excluding VAT and delivery unless agreed. We confirm stock, delivery dates and the invoice before anything is charged.</p>
+                <p className="pt-cartfine">Excluding IVA and delivery unless agreed. We confirm stock, delivery dates and the invoice before anything is charged.</p>
                 <label className="pt-field">
                   <span>Note for our team <small>(optional)</small></span>
                   <textarea rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Delivery address, deadlines, anything we should know" />
@@ -396,6 +396,13 @@ export function MyOrders({ justPlaced }) {
   const [orders, setOrders] = useState(null);
   const [open, setOpen] = useState(justPlaced?.id ?? null);
   useEffect(() => { api.myOrders().then(setOrders).catch(() => setOrders([])); }, []);
+  // A download can complete the order, so look again once it has started.
+  const refresh = useRef(0);
+  useEffect(() => () => clearTimeout(refresh.current), []);
+  const refreshSoon = () => {
+    clearTimeout(refresh.current);
+    refresh.current = setTimeout(() => api.myOrders().then(setOrders).catch(() => {}), 1500);
+  };
   return (
     <section className="pt-panel">
       <header><h3>Your orders</h3>{orders && <span className="pt-chip">{orders.length} order{orders.length === 1 ? '' : 's'}</span>}</header>
@@ -415,6 +422,27 @@ export function MyOrders({ justPlaced }) {
                 <div className="pt-app-row__body">
                   <OrderLines order={o} />
                   {o.note && <p className="pt-note"><b>Your note:</b> {o.note}</p>}
+                  {o.files.length > 0 && (
+                    <div className="pt-delivery pt-delivery--ready">
+                      <span className="pt-delivery__label">Your files</span>
+                      <ul className="pt-files">
+                        {o.files.map((f) => (
+                          <li key={f.id}>
+                            <a href={docUrl.orderFile(f.id)} onClick={refreshSoon}><Icon name="download" /> {f.filename}</a>
+                            <small>{fmtSize(f.size)}{f.first_downloaded_at ? ` · downloaded ${fmtDate(f.first_downloaded_at)}` : ''}</small>
+                          </li>
+                        ))}
+                      </ul>
+                      {o.files.length > 1 && (
+                        <div className="pt-actions">
+                          <a className="btn btn--small" href={docUrl.orderFiles(o.id)} onClick={refreshSoon}><Icon name="download" /> Download all ({o.files.length} files, .zip)</a>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {o.delivery_method === 'address' && ['shipped', 'delivered'].includes(o.status) && (
+                    <p className="pt-note"><b>Delivering to:</b> {o.delivery_to.replace(/\n/g, ', ')}</p>
+                  )}
                   <div className="pt-docs">
                     {o.status !== 'cancelled' && <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.id)} target="_blank" rel="noreferrer"><Icon name="invoices" /> Pro forma with bank details</a>}
                     {o.invoice && <a className="btn btn--small" href={docUrl.invoice(o.invoice.number)} target="_blank" rel="noreferrer"><Icon name="invoices" /> Invoice {o.invoice.number}</a>}
@@ -486,7 +514,7 @@ export function MyInvoices() {
       <section className="pt-panel">
         <header><h3>Invoices and credit notes</h3></header>
         {!rows ? <Empty icon="invoices" title="Loading…" text="" /> : !rows.length ? (
-          <Empty icon="invoices" title="No invoices yet" text="We issue a VAT invoice once your order is confirmed. You'll get an email when it's ready." />
+          <Empty icon="invoices" title="No invoices yet" text="We issue your invoice (fattura) once your order is confirmed. You'll get an email when it's ready." />
         ) : (
           <div className="pt-table pt-table--stack" role="table">
             <div className="pt-tr pt-tr--inv pt-th" role="row"><span>Document</span><span>Date</span><span>Due</span><span>Amount</span><span>Status</span></div>

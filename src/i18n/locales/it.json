@@ -59,6 +59,10 @@
       "kyc": [
         "il documento",
         "documento"
+      ],
+      "file": [
+        "il file dell'ordine",
+        "file"
       ]
     }
   },

@@ -7,8 +7,8 @@ import { api } from './api.js';
 import './portal.css';
 
 // Unknown pages, and documents that aren't on the signed-in account (the server sends those here
-// as /not-found?doc=invoice and so on). Kinds: agreement, invoice, proforma, kyc.
-const KINDS = ['agreement', 'invoice', 'proforma', 'kyc'];
+// as /not-found?doc=invoice and so on). Kinds: agreement, invoice, proforma, kyc, file (an order's download).
+const KINDS = ['agreement', 'invoice', 'proforma', 'kyc', 'file'];
 
 export default function NotFound() {
   const { t, i18n } = useTranslation();

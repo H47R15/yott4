@@ -66,8 +66,14 @@ DOCS = {
         "label": "VAT registration certificate",
         "help": "Italy: the certificato di attribuzione della Partita IVA. Other countries: your VAT or sales tax registration.",
         "optional": ("it_company", "it_sole", "eu", "overseas"),
+        # Italian and EU numbers are checked on VIES. A tax number from outside the EU is only typed in, so the
+        # certificate is the evidence for it. (An Italian Partita IVA that VIES doesn't list needs it too: see missing().)
+        "required_with_vat": ("overseas",),
     },
 }
+
+# Asked for when VIES doesn't list an Italian Partita IVA, so staff can check it by hand.
+UNLISTED_VAT_DOC = "vat_certificate"
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_FILES_PER_KIND = 3
@@ -87,19 +93,22 @@ def sniff(data: bytes) -> str | None:
     return None
 
 
-def docs_for(form: str, has_vat: bool) -> list[dict]:
-    """The documents a business of this form should upload, in display order."""
+def docs_for(form: str, has_vat: bool, vat_unlisted: bool = False) -> list[dict]:
+    """The documents a business of this form should upload, in display order.
+    vat_unlisted: the VAT number is real-looking but VIES doesn't list it, so the certificate becomes required."""
     out = []
     for kind, d in DOCS.items():
-        required = form in d.get("required", ())
         optional = form in d.get("optional", ())
+        required = (form in d.get("required", ())
+                    or (has_vat and form in d.get("required_with_vat", ()))
+                    or (vat_unlisted and kind == UNLISTED_VAT_DOC and optional))
         if required or optional:
             out.append({"kind": kind, "label": d["label"], "help": d["help"], "required": bool(required)})
     return out
 
 
-def missing(form: str, has_vat: bool, uploaded_kinds: set[str]) -> list[str]:
-    return [d["label"] for d in docs_for(form, has_vat) if d["required"] and d["kind"] not in uploaded_kinds]
+def missing(form: str, has_vat: bool, uploaded_kinds: set[str], vat_unlisted: bool = False) -> list[str]:
+    return [d["label"] for d in docs_for(form, has_vat, vat_unlisted) if d["required"] and d["kind"] not in uploaded_kinds]
 
 
 def public_rules() -> dict:
@@ -107,5 +116,6 @@ def public_rules() -> dict:
     return {
         "forms": [{"key": k, **v} for k, v in FORMS.items()],
         "docs": {k: {"vat": docs_for(k, True), "novat": docs_for(k, False)} for k in FORMS},
+        "unlistedVatDoc": UNLISTED_VAT_DOC,
         "maxBytes": MAX_BYTES,
     }

@@ -305,7 +305,8 @@ def notify_contact(msg: dict) -> None:
 
 
 def _money(p: int | None) -> str:
-    return "" if p is None else f"€{p / 100:,.2f}"
+    """1.234,56 €, the same Italian format as the portal and the invoices."""
+    return "" if p is None else billing.money(p)
 
 
 def _order_table(order: dict) -> tuple[str, str]:
@@ -315,14 +316,14 @@ def _order_table(order: dict) -> tuple[str, str]:
     rows = "".join(
         f'<tr><td style="{cell}">{e(i["name"])}<div style="color:{MUTED};font-size:12px">'
         f'{e(" · ".join(x for x in (i["platform"], i["region"], i["lead_time"]) if x))}</div></td>'
-        f'<td style="{cell};text-align:right;white-space:nowrap">{i["qty"]} × {_money(i["unit_pence"])}</td>'
+        f'<td style="{cell};text-align:right;white-space:nowrap">{billing.it_number(i["qty"])} × {_money(i["unit_pence"])}</td>'
         f'<td style="{cell};text-align:right;white-space:nowrap;padding-right:0">{_money(i["qty"] * i["unit_pence"])}</td></tr>'
         for i in order["items"]
     )
     html = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 8px;border-top:1px solid #edf1f6">{rows}</table>'
             f'<p style="margin:0 0 20px;text-align:right;font-size:16px"><b>Total {_money(order["total_pence"])}</b>'
             f'<br><span style="color:{MUTED};font-size:12px">Excluding IVA and delivery unless agreed otherwise</span></p>')
-    text = "\n".join(f"- {i['qty']} x {i['name']} ({' · '.join(x for x in (i['platform'], i['region']) if x) or 'n/a'}) @ {_money(i['unit_pence'])}"
+    text = "\n".join(f"- {billing.it_number(i['qty'])} x {i['name']} ({' · '.join(x for x in (i['platform'], i['region']) if x) or 'n/a'}) @ {_money(i['unit_pence'])}"
                      for i in order["items"]) + f"\nTotal: {_money(order['total_pence'])} (excluding IVA and delivery unless agreed otherwise)"
     return html, text
 
@@ -379,6 +380,8 @@ STATUS_TEXT = {
 
 def order_status(order: dict) -> None:
     head, line = STATUS_TEXT[order["status"]]
+    if order["status"] == "shipped" and order.get("delivery_method") == "address" and order.get("delivery_to"):
+        line += " Delivering to: " + order["delivery_to"].replace("\n", ", ") + "."
     html, text = _order_table(order)
     safe_send(
         order["email"],
@@ -390,6 +393,30 @@ def order_status(order: dict) -> None:
         + _button(f"{config.SITE_URL}/account", "Open the client portal"),
         reason="you placed an order in the Yotta client portal",
         preheader=line,
+    )
+
+
+def files_ready(order: dict) -> None:
+    """Digital delivery: the files wait in the portal behind sign-in, never as attachments."""
+    e = _html.escape
+    files = order["files"]
+    names = "".join(f'<li style="margin:0 0 4px">{e(f["filename"])}</li>' for f in files)
+    n = f"{len(files)} file{'' if len(files) == 1 else 's'}"
+    safe_send(
+        order["email"],
+        f"Your order {order['ref']} is ready to download",
+        f"The files for your order {order['ref']} are ready ({n}):\n"
+        + "\n".join(f"- {f['filename']}" for f in files)
+        + f"\n\nSign in to the client portal and open Orders to download them: {config.SITE_URL}/account"
+        "\n\nFor your security we don't attach them to this email. Once you've downloaded them, the order is marked as delivered.",
+        _h1("Your order is ready to download")
+        + f'<p style="margin:0 0 12px">The files for order <b>{order["ref"]}</b> are ready ({n}):</p>'
+        + f'<ul style="margin:0 0 20px;padding-left:20px;font-size:14px">{names}</ul>'
+        + _button(f"{config.SITE_URL}/account", "Sign in and download")
+        + f'<p style="margin:16px 0 0;color:{MUTED};font-size:13px">For your security we don\'t attach them to this email. '
+        "Open Orders in the client portal to download them. Once you have, the order is marked as delivered.</p>",
+        reason="you placed an order in the Yotta client portal",
+        preheader=f"{n} for order {order['ref']}.",
     )
 
 

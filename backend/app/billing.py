@@ -140,13 +140,19 @@ def vat_for(net_cents: int, rate_bp: int) -> int:
     return (abs(net_cents) * rate_bp + 5000) // 10000 * (1 if net_cents >= 0 else -1)
 
 
+def it_number(n: int | float, decimals: int = 0) -> str:
+    """Italian number format: 1.234,56 (dot for thousands, comma for decimals), the same as the portal."""
+    return f"{n:,.{decimals}f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
 def money(p: int) -> str:
+    """1.234,56 € (and -1.234,56 € on credit notes), matching money() in the portal."""
     sign = "-" if p < 0 else ""
-    return f"{sign}€{abs(p) / 100:,.2f}"
+    return f"{sign}{it_number(abs(p) / 100, 2)} €"
 
 
 def pct(bp: int) -> str:
-    return f"{bp / 100:g}%"
+    return f"{bp / 100:g}%".replace(".", ",")
 
 
 def today() -> str:
@@ -310,7 +316,7 @@ def render(doc: dict) -> str:
     show_vat = doc["treatment"] != "none"
     rows = "".join(
         f"<tr><td>{_e(l['name'])}<small>{_e(' · '.join(x for x in (l.get('sku'), l.get('platform'), l.get('region')) if x))}</small></td>"
-        f"<td class='r'>{l['qty']:,}</td><td class='r'>{money(l['unit_pence'])}</td>"
+        f"<td class='r'>{it_number(l['qty'])}</td><td class='r'>{money(l['unit_pence'])}</td>"
         + (f"<td class='r'>{pct(doc['rate_bp']) if doc['treatment'] == 'standard' else 'RC' if doc['treatment'] == 'reverse' else 'N.I.'}</td>" if show_vat else "")
         + f"<td class='r'>{money(l['unit_pence'] * l['qty'] * (-1 if kind == 'credit' else 1))}</td></tr>"
         for l in doc["lines"]

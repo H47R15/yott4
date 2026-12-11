@@ -181,7 +181,9 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       setReg(null);
       // 4xx: their number is wrong, fix it. 5xx: the register is down, let them carry on by hand.
       // 409 for an Italian number: the checksum is fine but it isn't on VIES, so they fill in by hand and we check.
-      setRegState({ busy: false, error: err.message, manual: err.status >= 500 || (italian && err.status === 409) });
+      // unlisted: we'll need the certificato di attribuzione to check the number by hand.
+      const unlisted = italian && err.status === 409;
+      setRegState({ busy: false, error: err.message, manual: err.status >= 500 || unlisted, unlisted });
     }
   }
 
@@ -245,7 +247,10 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
     if (viaVat && lookup && numberOk && !reg) findCompany();
   }, [viaVat, lookup]); // eslint-disable-line react-hooks/exhaustive-deps
   const fdef = rules.forms.find((f) => f.key === form.business_form);
-  const needed = form.business_form ? rules.docs[form.business_form][form.vat_number.trim() ? 'vat' : 'novat'] : [];
+  const needed = (form.business_form ? rules.docs[form.business_form][form.vat_number.trim() ? 'vat' : 'novat'] : [])
+    .map((d) => (regState.unlisted && d.kind === rules.unlistedVatDoc
+      ? { ...d, required: true, help: "VIES doesn't list your Partita IVA, so we check it by hand: upload the certificato di attribuzione della Partita IVA." }
+      : d));
   const missing = needed.filter((d) => d.required && !docs.some((f) => f.kind === d.kind));
   const removeDoc = async (id) => {
     try { await api.removeDocument(id); setDocs((d) => d.filter((x) => x.id !== id)); }
@@ -265,7 +270,14 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
     if (!declared) { setError('Please confirm the declaration'); return; }
     setBusy(true);
     try { await api.submitApplication({ ...form, declared, turnstile: await human.getToken() }); onDone(); }
-    catch (err) { setError(err.message); setBusy(false); }
+    catch (err) {
+      // The server checks the number with VIES again; if VIES doesn't list it there, show the certificate as required.
+      const cert = needed.find((d) => d.kind === rules.unlistedVatDoc);
+      if (err.status === 400 && cert && err.message.startsWith('Please upload:') && err.message.includes(cert.label)) {
+        setRegState((r) => ({ ...r, unlisted: true }));
+      }
+      setError(err.message); setBusy(false);
+    }
   }
 
   return (

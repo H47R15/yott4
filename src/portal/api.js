@@ -37,6 +37,9 @@ export const api = {
   settings: () => call('GET', '/api/admin/settings'),
   saveSettings: (values) => call('POST', '/api/admin/settings', { values }),
   invoices: (frm, to) => call('GET', `/api/admin/invoices?frm=${frm}&to=${to}`),
+  setDelivery: (orderId, method, to) => call('POST', `/api/admin/orders/${orderId}/delivery`, { method, to }),
+  removeOrderFile: (orderId, fileId) => call('POST', `/api/admin/orders/${orderId}/files/${fileId}/remove`, {}),
+  sendOrderFiles: (orderId) => call('POST', `/api/admin/orders/${orderId}/send-files`, {}),
   issueInvoice: (orderId, treatment, supplyDate) => call('POST', `/api/admin/orders/${orderId}/invoice`, { treatment, supply_date: supplyDate }),
   creditInvoice: (id, reason) => call('POST', `/api/admin/invoices/${id}/credit`, { reason }),
   markPaid: (id, paidDate) => call('POST', `/api/admin/invoices/${id}/paid`, { paid_date: paidDate }),
@@ -73,7 +76,23 @@ export async function uploadDocument(kind, file) {
   return data;
 }
 
+// Staff: a file for digital delivery of an order (any of the types the server lists, up to 10 MB).
+export async function uploadOrderFile(orderId, file) {
+  const res = await fetch(`/api/admin/orders/${orderId}/files`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+    body: file,
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* empty */ }
+  if (!res.ok) throw new Error(res.status === 413 ? `${file.name} is over 10 MB. Zip it or split it into smaller files.` : data.error || 'Upload failed. Try again.');
+  return data;
+}
+
 export const docUrl = {
+  orderFile: (id) => `/api/documents/order-file/${id}`,
+  orderFiles: (orderId) => `/api/documents/order-files/${orderId}`,
   invoice: (number) => `/api/documents/invoice/${encodeURIComponent(number)}`,
   proforma: (orderId) => `/api/documents/proforma/${orderId}`,
   kyc: (id) => `/api/documents/kyc/${id}`,

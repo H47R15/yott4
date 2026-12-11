@@ -1,7 +1,7 @@
 // Staff: customer pre-orders, from pending through to delivered.
 import { useEffect, useState } from 'react';
-import { api, docUrl } from './api.js';
-import { Empty, Icon, fmtDate, money } from './ui.jsx';
+import { api, docUrl, uploadOrderFile } from './api.js';
+import { Empty, Icon, fmtDate, fmtSize, money } from './ui.jsx';
 import { OrderLines, OrderStatus } from './Shop.jsx';
 
 const FILTERS = [['pending', 'Pending'], ['confirmed', 'Confirmed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['all', 'All']];
@@ -12,6 +12,110 @@ const NEXT = {
   delivered: [],
   cancelled: [['pending', 'Reopen as pending', 'orders']],
 };
+
+// How a confirmed order reaches the customer: the business address on file, another address,
+// or email, where we upload the files and the customer downloads them from the portal.
+function Delivery({ order: o, busy, setBusy, setError, onDone }) {
+  const saved = o.delivery_method === 'email' ? 'email'
+    : o.delivery_method === 'address' ? (o.delivery_to === o.business_address ? 'business' : 'other') : '';
+  const [choice, setChoice] = useState(saved);
+  const [other, setOther] = useState(saved === 'other' ? o.delivery_to : '');
+  const [uploading, setUploading] = useState('');
+  const locked = !['confirmed', 'shipped'].includes(o.status);
+  const changed = choice !== saved || (choice === 'other' && other.trim() !== (o.delivery_to || ''));
+
+  async function run(fn, msg) {
+    setBusy(true); setError('');
+    try { await fn(); onDone(msg); } catch (e) { setError(e.message); }
+    setBusy(false);
+  }
+  const save = () => run(() => (choice === 'email' ? api.setDelivery(o.id, 'email', '')
+    : api.setDelivery(o.id, 'address', choice === 'business' ? o.business_address : other)), `Delivery saved on ${o.ref}`);
+
+  async function upload(e) {
+    const files = [...e.target.files]; e.target.value = '';
+    setError('');
+    let added = 0;
+    for (const f of files) {
+      setUploading(f.name);
+      try { await uploadOrderFile(o.id, f); added += 1; } catch (err) { setError(err.message); break; }
+    }
+    setUploading('');
+    if (added) onDone(`${added === 1 ? 'File' : `${added} files`} added to ${o.ref}`);
+  }
+
+  if (o.status === 'pending') return null; // chosen once the order is confirmed
+  if (locked) {
+    return o.delivery_method ? (
+      <div className="pt-delivery">
+        <span className="pt-delivery__label">Delivery</span>
+        <p>{o.delivery_method === 'email' ? `Digital, by email to ${o.delivery_to}` : o.delivery_to}</p>
+        {o.files.length > 0 && <FileList order={o} />}
+      </div>
+    ) : null;
+  }
+  return (
+    <div className="pt-delivery">
+      <label className="pt-field">
+        <span>Deliver to</span>
+        <select value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="" disabled>Choose a delivery address…</option>
+          {o.business_address && <option value="business">Business address: {o.business_address}</option>}
+          <option value="other">Another postal address</option>
+          <option value="email">Email: {o.email} (digital delivery)</option>
+        </select>
+      </label>
+      {choice === 'other' && (
+        <label className="pt-field">
+          <span>Postal address</span>
+          <textarea rows={3} maxLength={400} value={other} onChange={(e) => setOther(e.target.value)} placeholder={'Azienda, via e numero civico\nCAP Città (Prov.)\nPaese, se non è l\'Italia'} />
+        </label>
+      )}
+      {changed && choice && (
+        <div className="pt-actions">
+          <button className="btn btn--small" disabled={busy || (choice === 'other' && other.trim().length < 5)} onClick={save}><Icon name="check" /> Save delivery</button>
+        </div>
+      )}
+      {saved === 'email' && !changed && (
+        <>
+          <p className="pt-hint">Upload the codes or files for this order. The customer gets an email and downloads them from Orders in the portal.
+            {' '}Once they've downloaded every file, the order is marked as delivered.</p>
+          {o.files.length > 0 && <FileList order={o} onRemove={(f) => run(() => api.removeOrderFile(o.id, f.id), `${f.filename} removed`)} busy={busy} />}
+          <div className="pt-actions">
+            <label className={`btn btn--small btn--ghost ${uploading || busy ? 'is-disabled' : ''}`}>
+              <Icon name="upload" /> {uploading ? `Uploading ${uploading}…` : 'Add files'}
+              <input type="file" multiple hidden disabled={!!uploading || busy} onChange={upload}
+                accept=".pdf,.csv,.txt,.zip,.xlsx,.xls,.docx,.png,.jpg,.jpeg" />
+            </label>
+            {o.files.length > 0 && (
+              <button className="btn btn--small" disabled={busy || !!uploading}
+                onClick={() => run(() => api.sendOrderFiles(o.id), `Files sent. ${o.ref} is now shipped and the customer was emailed.`)}>
+                <Icon name="check" /> {o.files_sent_at ? 'Send again' : `Send ${o.files.length === 1 ? 'file' : `${o.files.length} files`} to customer`}
+              </button>
+            )}
+          </div>
+          <small className="pt-hint">PDF, CSV, TXT, Excel, Word, ZIP, PNG or JPG, up to 10 MB each.</small>
+        </>
+      )}
+    </div>
+  );
+}
+
+function FileList({ order: o, onRemove, busy }) {
+  return (
+    <ul className="pt-files">
+      {o.files.map((f) => (
+        <li key={f.id}>
+          <a href={docUrl.orderFile(f.id)}><Icon name="download" /> {f.filename}</a>
+          <small>{fmtSize(f.size)} · {f.first_downloaded_at ? `downloaded ${fmtDate(f.first_downloaded_at)}` : o.files_sent_at ? 'not downloaded yet' : 'not sent yet'}</small>
+          {onRemove && !f.first_downloaded_at && (
+            <button type="button" className="pt-iconbtn" disabled={busy} aria-label={`Remove ${f.filename}`} title="Remove" onClick={() => onRemove(f)}><Icon name="x" /></button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const cost = (o) => (o.items.some((i) => i.cost_pence == null) ? null : o.items.reduce((s, i) => s + i.cost_pence * i.qty, 0));
 
@@ -98,6 +202,8 @@ export default function AdminOrders({ onCount }) {
                       <div className="is-full"><dt>History</dt><dd>Placed {fmtDate(o.created_at)}{o.updated_by ? ` · last updated ${fmtDate(o.updated_at)} by ${o.updated_by}` : ''}</dd></div>
                     </dl>
                     <OrderLines order={o} staff />
+                    <Delivery key={`${o.id}-${o.updated_at}`} order={o} busy={busy} setBusy={setBusy} setError={setError}
+                      onDone={(msg) => { setFlash(msg); load(); onCount?.(); }} />
                     <div className="pt-docs">
                       <a className="btn btn--small btn--ghost" href={docUrl.proforma(o.id)} target="_blank" rel="noreferrer"><Icon name="invoices" /> Pro forma</a>
                       {o.invoice ? (
@@ -122,7 +228,7 @@ export default function AdminOrders({ onCount }) {
                       <input value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} placeholder="Supplier, tracking number, invoice number…" />
                     </label>
                     <div className="pt-actions">
-                      {NEXT[o.status].map(([s, label, icon]) => (
+                      {NEXT[o.status].filter(([s]) => !(s === 'shipped' && o.delivery_method === 'email')).map(([s, label, icon]) => (
                         <button key={s} className="btn btn--small" disabled={busy} onClick={() => move(o, s)}><Icon name={icon} /> {label}</button>
                       ))}
                       {note !== (o.staff_note || '') && <button className="btn btn--small btn--ghost" disabled={busy} onClick={() => saveNote(o)}>Save note</button>}

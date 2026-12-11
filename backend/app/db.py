@@ -372,6 +372,27 @@ MIGRATIONS = [
     """,
     # 17: profile photo URL from Google sign-in (only lh*.googleusercontent.com, checked in security.py).
     "ALTER TABLE users ADD COLUMN picture TEXT NOT NULL DEFAULT '';",
+    # 18: how an order is delivered (a postal address, or files the customer downloads) and the files for digital delivery.
+    """
+    ALTER TABLE orders ADD COLUMN delivery_method TEXT NOT NULL DEFAULT '';
+    ALTER TABLE orders ADD COLUMN delivery_to TEXT NOT NULL DEFAULT '';
+    ALTER TABLE orders ADD COLUMN files_sent_at INTEGER;
+    CREATE TABLE order_files (
+        id                  INTEGER PRIMARY KEY,
+        order_id            INTEGER NOT NULL REFERENCES orders(id),
+        filename            TEXT NOT NULL,
+        mime                TEXT NOT NULL,
+        size                INTEGER NOT NULL,
+        sha256              TEXT NOT NULL,
+        data                BLOB NOT NULL,
+        uploaded_at         INTEGER NOT NULL,
+        uploaded_by         TEXT NOT NULL,
+        removed_at          INTEGER,
+        downloads           INTEGER NOT NULL DEFAULT 0,
+        first_downloaded_at INTEGER
+    );
+    CREATE INDEX order_files_order ON order_files (order_id);
+    """,
 ]
 
 # No 0/O, 1/I/L: easy to read out over the phone. 31^7 is about 27 billion codes.

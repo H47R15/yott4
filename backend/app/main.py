@@ -508,7 +508,8 @@ def submit_application(body: ApplicationIn, request: Request, user: dict = Depen
         kinds = {d["kind"] for d in _docs(conn, user["id"])}
         updated = conn.execute("SELECT 1 FROM applications WHERE user_id = ?", (user["id"],)).fetchone() is not None
     data["register_json"] = json.dumps(register) if register else ""
-    gaps = kyc.missing(form, bool(data["vat_number"]), kinds)
+    # A Partita IVA VIES doesn't list is checked by hand, against the certificato di attribuzione.
+    gaps = kyc.missing(form, bool(data["vat_number"]), kinds, vat_unlisted=bool(register) and register.get("vies") is False)
     if gaps:
         raise HTTPException(400, "Please upload: " + ", ".join(gaps))
     now = int(time.time())
@@ -547,14 +548,15 @@ def list_applications(status: str = "pending", _: dict = Depends(require_admin))
         for r in rows:
             d = dict(r)
             d["documents"] = _docs(conn, d["user_id"])
-            d["missing"] = kyc.missing(d["business_form"], bool(d["vat_number"]), {x["kind"] for x in d["documents"]}) \
+            d["register"] = json.loads(d.pop("register_json") or "null")
+            d["missing"] = kyc.missing(d["business_form"], bool(d["vat_number"]), {x["kind"] for x in d["documents"]},
+                                       vat_unlisted=bool(d["register"]) and d["register"].get("vies") is False) \
                 if d["business_form"] in kyc.FORMS else []
             sig = conn.execute("SELECT r.ref AS id, a.terms_version, a.signer_name, a.signer_title, a.signed_at FROM agreements a "
                                "JOIN agreement_refs r ON r.agreement_id = a.id WHERE a.user_id = ? "
                                "ORDER BY a.signed_at DESC LIMIT 1", (d["user_id"],)).fetchone()
             d["agreement"] = dict(sig) if sig else None
             d["form_label"] = kyc.FORMS.get(d["business_form"], {}).get("label", "Not given (older application)")
-            d["register"] = json.loads(d.pop("register_json") or "null")
             out.append(d)
     return out
 
@@ -646,6 +648,15 @@ def remove_document(doc_id: int, user: dict = Depends(require_customer)):
     return {"ok": True}
 
 
+def _disposition(kind: str, name: str) -> str:
+    """ASCII fallback for old clients plus an RFC 5987 UTF-8 name, so non Latin-1 names never break the header."""
+    import unicodedata
+    from urllib.parse import quote
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    fallback = re.sub(r"[^A-Za-z0-9._ ()-]", "_", plain).strip() or "document"
+    return f"{kind}; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
+
+
 @app.get("/api/documents/kyc/{doc_id}")
 def view_document(doc_id: int, request: Request):
     user = _doc_user(request)
@@ -657,14 +668,8 @@ def view_document(doc_id: int, request: Request):
         return _doc_missing("kyc")
     if user["role"] == "admin":
         log.info("document %s viewed by %s", doc_id, user["email"])
-    # ASCII fallback for old clients plus an RFC 5987 UTF-8 name, so non Latin-1 names never break the header.
-    import unicodedata
-    from urllib.parse import quote
-    name = row["filename"] or "document"
-    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    fallback = re.sub(r"[^A-Za-z0-9._ ()-]", "_", plain).strip() or "document"
     return Response(row["data"], media_type=row["mime"], headers={
-        "Content-Disposition": f"inline; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}",
+        "Content-Disposition": _disposition("inline", row["filename"] or "document"),
         "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
         "Cache-Control": "private, no-store",
     })
@@ -1090,7 +1095,10 @@ def order_ref(order_id: int) -> str:
 def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
     orders = [dict(r) for r in conn.execute(
         f"""SELECT o.*, u.email, COALESCE(a.company_name, '') AS company, COALESCE(a.contact_name, u.name) AS contact,
-                   COALESCE(a.phone, '') AS phone
+                   COALESCE(a.phone, '') AS phone,
+                   TRIM(COALESCE(a.address, '') || ', ' || TRIM(COALESCE(a.postcode, '') || ' ' || COALESCE(a.city, ''))
+                        || CASE WHEN COALESCE(a.country, '') NOT IN ('', 'Italy') THEN ', ' || a.country ELSE '' END, ', ')
+                        AS business_address
             FROM orders o JOIN users u ON u.id = o.user_id LEFT JOIN applications a ON a.user_id = o.user_id
             {where} ORDER BY o.created_at DESC LIMIT 500""", args)]
     if not orders:
@@ -1103,12 +1111,19 @@ def _load_orders(conn, where: str, args: tuple, staff: bool) -> list[dict]:
     invs = {r["order_id"]: dict(r) for r in conn.execute(
         f"""SELECT order_id, number, status, gross_pence FROM invoices WHERE kind = 'invoice' AND status != 'credited'
             AND order_id IN ({','.join('?' * len(ids))})""", ids)}
+    files: dict[int, list] = {}
+    for r in conn.execute(
+            f"""SELECT id, order_id, filename, size, uploaded_at, downloads, first_downloaded_at FROM order_files
+                WHERE removed_at IS NULL AND order_id IN ({','.join('?' * len(ids))}) ORDER BY id""", ids):
+        files.setdefault(r["order_id"], []).append(dict(r))
     for o in orders:
         o["ref"] = order_ref(o["id"])
+        # Customers see the files only once we've sent them, and not on a cancelled or reopened order.
+        o["files"] = files.get(o["id"], []) if staff or (o["files_sent_at"] and o["status"] in FILES_OPEN) else []
         o["invoice"] = invs.get(o["id"])
         o["items"] = items.get(o["id"], [])
         if not staff:
-            for k in ("staff_note", "updated_by", "email", "phone"):
+            for k in ("staff_note", "updated_by", "email", "phone", "business_address"):
                 o.pop(k, None)
     return orders
 
@@ -1189,6 +1204,206 @@ def update_order(order_id: int, body: OrderUpdateIn, admin: dict = Depends(requi
         mail.order_status(order)
     log.info("order %s set to %s by %s", order_ref(order_id), body.status, admin["email"])
     return {"ok": True}
+
+
+# ───────────── delivery: a postal address, or files the customer downloads ─────────────
+
+ORDER_FILE_MAX = 10 * 1024 * 1024
+ORDER_FILE_LIMIT = 20
+TOO_BIG = "That file is over 10 MB. Zip it or split it into smaller files."
+# Codes and licences arrive as spreadsheets, text, PDFs or zips. Always served as downloads, never opened in the page,
+# with the type we choose from the extension (never the one the browser sent).
+ORDER_FILE_TYPES = {"pdf": "application/pdf", "csv": "text/csv", "txt": "text/plain", "zip": "application/zip",
+                    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xls": "application/vnd.ms-excel",
+                    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg"}
+
+
+class DeliveryIn(BaseModel):
+    method: str = Field(max_length=20)
+    to: str = Field(default="", max_length=400)
+
+
+def _staff_order(conn, order_id: int) -> dict:
+    rows = _load_orders(conn, "WHERE o.id = ?", (order_id,), staff=True)
+    if not rows:
+        raise HTTPException(404, "Order not found")
+    return rows[0]
+
+
+@app.post("/api/admin/orders/{order_id}/delivery")
+def set_delivery(order_id: int, body: DeliveryIn, admin: dict = Depends(require_admin)):
+    with db.session() as conn:
+        o = _staff_order(conn, order_id)
+        if o["status"] not in ("confirmed", "shipped"):
+            raise HTTPException(400, f"Confirm {o['ref']} first, then choose its delivery")
+        if body.method == "email":
+            to = o["email"]  # digital delivery always goes to the account the order belongs to
+        elif body.method == "address":
+            to = "\n".join(line.strip() for line in body.to.strip().splitlines() if line.strip())
+            if len(to) < 5:
+                raise HTTPException(400, "Enter the delivery address")
+        else:
+            raise HTTPException(400, "Choose how to deliver the order")
+        conn.execute("UPDATE orders SET delivery_method = ?, delivery_to = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                     (body.method, to, int(time.time()), admin["email"], order_id))
+    log.info("order %s delivery set to %s by %s", order_ref(order_id), body.method, admin["email"])
+    return {"ok": True}
+
+
+@app.post("/api/admin/orders/{order_id}/files")
+async def upload_order_file(order_id: int, request: Request, admin: dict = Depends(require_admin)):
+    from urllib.parse import unquote
+    try:
+        declared = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        raise HTTPException(400, "Bad upload")
+    if declared > ORDER_FILE_MAX:
+        raise HTTPException(413, TOO_BIG)
+    name = re.sub(r"[^\w.\- ()]+", "_", unquote(request.headers.get("x-filename", ""))).strip(" .")
+    stem, dot, ext = name.rpartition(".")
+    ext = ext.lower() if dot else ""
+    if ext not in ORDER_FILE_TYPES:
+        raise HTTPException(415, "Upload a PDF, CSV, TXT, Excel, Word, ZIP, PNG or JPG file")
+    stem = stem[:120 - len(ext) - 1].strip(" .") or "file"  # trim the name, never the extension
+    name = f"{stem}.{name.rpartition('.')[2]}"
+    data = await request.body()
+    if not data:
+        raise HTTPException(400, "That file is empty")
+    if len(data) > ORDER_FILE_MAX:
+        raise HTTPException(413, TOO_BIG)
+    with db.session() as conn:
+        o = _staff_order(conn, order_id)
+        if o["delivery_method"] != "email":
+            raise HTTPException(400, "Choose email delivery first")
+        if o["status"] not in ("confirmed", "shipped"):
+            raise HTTPException(400, "Confirm the order before adding files")
+        if len(o["files"]) >= ORDER_FILE_LIMIT:
+            raise HTTPException(400, f"An order can have up to {ORDER_FILE_LIMIT} files. Zip some together.")
+        digest = hashlib.sha256(data).hexdigest()
+        cur = conn.execute(
+            """INSERT INTO order_files (order_id, filename, mime, size, sha256, data, uploaded_at, uploaded_by)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (order_id, name, ORDER_FILE_TYPES[ext], len(data), digest, data, int(time.time()), admin["email"]))
+        row = conn.execute("SELECT id, order_id, filename, size, uploaded_at, downloads, first_downloaded_at FROM order_files WHERE id = ?",
+                           (cur.lastrowid,)).fetchone()
+    log.info("file %s added to order %s by %s (%d bytes, sha256 %s)", name, order_ref(order_id), admin["email"], len(data), digest)
+    return dict(row)
+
+
+@app.post("/api/admin/orders/{order_id}/files/{file_id}/remove")
+def remove_order_file(order_id: int, file_id: int, admin: dict = Depends(require_admin)):
+    with db.session() as conn:
+        n = conn.execute("UPDATE order_files SET removed_at = ? WHERE id = ? AND order_id = ? AND removed_at IS NULL",
+                         (int(time.time()), file_id, order_id)).rowcount
+    if not n:
+        raise HTTPException(404, "File not found")
+    log.info("file %s removed from order %s by %s", file_id, order_ref(order_id), admin["email"])
+    return {"ok": True}
+
+
+@app.post("/api/admin/orders/{order_id}/send-files")
+def send_order_files(order_id: int, admin: dict = Depends(require_admin)):
+    with db.session() as conn:
+        o = _staff_order(conn, order_id)
+        if o["delivery_method"] != "email":
+            raise HTTPException(400, "Choose email delivery first")
+        if o["status"] not in ("confirmed", "shipped"):
+            raise HTTPException(400, "Confirm the order before sending files")
+        if not o["files"]:
+            raise HTTPException(400, "Add at least one file first")
+        now = int(time.time())
+        conn.execute("UPDATE orders SET status = 'shipped', files_sent_at = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                     (now, now, admin["email"], order_id))
+        db.move_order_stock(conn, order_id, "shipped")
+        o = _staff_order(conn, order_id)
+    mail.files_ready(o)
+    log.info("files for order %s sent by %s", o["ref"], admin["email"])
+    return {"ok": True}
+
+
+def _file_download(rows: list, user: dict, conn, request: Request) -> None:
+    """Count a customer's download. Once every file of a sent email delivery is downloaded, the order is delivered.
+    Staff downloads are not counted, and neither are downloads another site started (a cross-site link or redirect),
+    so a third party cannot mark an order delivered."""
+    if user["role"] == "admin" or not rows:
+        return
+    if request.headers.get("sec-fetch-site", "none") not in ("same-origin", "none"):
+        return
+    now = int(time.time())
+    for r in rows:
+        conn.execute("UPDATE order_files SET downloads = downloads + 1, first_downloaded_at = COALESCE(first_downloaded_at, ?) WHERE id = ?",
+                     (now, r["id"]))
+    order_id = rows[0]["order_id"]
+    o = conn.execute("SELECT status, delivery_method FROM orders WHERE id = ?", (order_id,)).fetchone()
+    left = conn.execute("SELECT COUNT(*) FROM order_files WHERE order_id = ? AND removed_at IS NULL AND first_downloaded_at IS NULL",
+                        (order_id,)).fetchone()[0]
+    if o["delivery_method"] == "email" and o["status"] in ("confirmed", "shipped") and not left:
+        conn.execute("UPDATE orders SET status = 'delivered', updated_at = ?, updated_by = ? WHERE id = ?",
+                     (now, "customer download", order_id))
+        db.move_order_stock(conn, order_id, "delivered")
+        log.info("order %s delivered: the customer downloaded every file", order_ref(order_id))
+
+
+FILES_OPEN = ("shipped", "delivered")  # order statuses in which a customer may download sent files
+
+
+def _file_access(conn, user: dict, order_id: int) -> bool:
+    """Staff, or the order's own customer once the files have been sent and while the order is shipped or delivered."""
+    o = conn.execute("SELECT user_id, status, files_sent_at FROM orders WHERE id = ?", (order_id,)).fetchone()
+    return bool(o) and (user["role"] == "admin" or (o["user_id"] == user["id"] and bool(o["files_sent_at"])
+                                                    and o["status"] in FILES_OPEN))
+
+
+DOWNLOAD_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+                    "Content-Security-Policy": "default-src 'none'; sandbox", "Referrer-Policy": "no-referrer",
+                    "X-Robots-Tag": "noindex"}
+
+
+@app.get("/api/documents/order-file/{file_id}")
+def download_order_file(file_id: int, request: Request):
+    user = _doc_user(request)
+    if not user:
+        return _html(SIGN_IN_PAGE, 401)
+    with db.session() as conn:
+        row = conn.execute("SELECT id, order_id, filename, mime, data FROM order_files WHERE id = ? AND removed_at IS NULL",
+                           (file_id,)).fetchone()
+        if not row or not _file_access(conn, user, row["order_id"]):
+            return _doc_missing("file")
+        _file_download([row], user, conn, request)
+    return Response(row["data"], media_type=row["mime"], headers=DOWNLOAD_HEADERS | {
+        "Content-Disposition": _disposition("attachment", row["filename"])})
+
+
+@app.get("/api/documents/order-files/{order_id}")
+def download_all_order_files(order_id: int, request: Request):
+    import io
+    import zipfile
+    user = _doc_user(request)
+    if not user:
+        return _html(SIGN_IN_PAGE, 401)
+    with db.session() as conn:
+        if not _file_access(conn, user, order_id):
+            return _doc_missing("file")
+        rows = conn.execute("SELECT id, order_id, filename, data FROM order_files WHERE order_id = ? AND removed_at IS NULL ORDER BY id",
+                            (order_id,)).fetchall()
+        if not rows:
+            return _doc_missing("file")
+        buf, seen = io.BytesIO(), set()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            for r in rows:
+                name, n = r["filename"], 1
+                # two files with the same name both go in the zip; compared case-insensitively,
+                # as Windows and macOS would overwrite one with the other on extraction
+                while name.lower() in seen:
+                    stem, dot, ext = r["filename"].rpartition(".")
+                    n += 1
+                    name = f"{stem} ({n}).{ext}" if dot else f"{r['filename']} ({n})"
+                seen.add(name.lower())
+                z.writestr(name, r["data"])
+        _file_download(rows, user, conn, request)
+    return Response(buf.getvalue(), media_type="application/zip", headers=DOWNLOAD_HEADERS | {
+        "Content-Disposition": _disposition("attachment", f"{order_ref(order_id)}-files.zip")})
 
 
 # ───────────── website quote requests ─────────────
@@ -1502,7 +1717,7 @@ SIGN_IN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><me
 background:#eef2f7;font:16px/1.5 Helvetica,Arial,sans-serif;color:#0a0e16}main{max-width:420px;margin:24px;padding:36px;background:#fff;border-radius:12px;
 text-align:center}a{display:inline-block;margin-top:12px;padding:12px 22px;border-radius:999px;background:#018dff;color:#0a0e16;text-decoration:none;font-weight:600}
 </style></head><body><main><h1 style="font-size:22px;margin:0 0 8px">Sign in to view this document</h1><p style="margin:0;color:#5b6676">
-Invoices and pro formas are only shown to the account they belong to. Sign in, then open the link again.</p><a href="/login">Sign in</a></main></body></html>"""
+Invoices, pro formas and order files are only shown to the account they belong to. Sign in, then open the link again.</p><a href="/login">Sign in</a></main></body></html>"""
 
 
 def _html(body: str, status: int = 200) -> Response:

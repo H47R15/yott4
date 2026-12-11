@@ -33,6 +33,10 @@ export function Icon({ name }) {
 // Italian number format: 1.039,96 € (grouping forced so 4-digit amounts get the dot too).
 export const money = (p) => (p == null ? '' : `${(p / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} €`);
 
+// File sizes in the same Italian format: 840 KB, 2,4 MB.
+export const fmtSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB`
+  : `${(n / 1024 / 1024).toLocaleString('it-IT', { maximumFractionDigits: 1 })} MB`);
+
 export const fmtDate = (ts) =>
   ts ? new Date(ts * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';
 
