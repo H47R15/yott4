@@ -7,7 +7,7 @@ import './portal.css';
 
 const BUSINESS_TYPES = ['Independent retailer', 'Online retailer', 'Retail chain', 'Distributor or wholesaler', 'Marketplace seller', 'Other'];
 const VOLUMES = ['Under €1,000 a month', '€1,000 to €5,000 a month', '€5,000 to €20,000 a month', 'Over €20,000 a month'];
-const INTERESTS = ['Video games', 'Consoles', 'Accessories', 'Merchandise', 'Collectibles', 'Logistics only'];
+const INTERESTS = ['New releases', 'Pre-orders', 'Back catalogue', 'Collector editions', 'Storage', 'Shipping / dropshipping'];
 
 const EMPTY = {
   company_name: '', business_type: '', company_number: '', vat_number: '', website: '',

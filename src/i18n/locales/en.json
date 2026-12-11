@@ -6,23 +6,23 @@
     "routing": "Routing shipments"
   },
   "nav": {
-    "divisions": "Divisions",
+    "divisions": "Services",
     "network": "Network",
     "games": "Games",
     "process": "Process",
     "signIn": "Sign in",
-    "quote": "Get a quote",
-    "quoteShort": "Quote"
+    "quote": "Get prices",
+    "quoteShort": "Prices"
   },
   "hero": {
-    "eyebrow": "Logistics · Merchandise · Video Games",
+    "eyebrow": "Wholesale · Storage · Fast shipping",
     "line1": "We move the",
-    "line2Em": "things",
+    "line2Em": "games",
     "line2Rest": " people",
     "line3": "love",
-    "lede": "Yott4 connects brands, studios and retailers to every shelf, screen and doorstep, from the container yard to launch day.",
-    "ctaPrimary": "Start shipping",
-    "ctaSecondary": "Explore divisions",
+    "lede": "Yott4 supplies video games wholesale to shops and online retailers. We hold the stock, you order what you need, and we ship it fast, on demand.",
+    "ctaPrimary": "Start ordering",
+    "ctaSecondary": "Our services",
     "scroll": "Scroll"
   },
   "login": {

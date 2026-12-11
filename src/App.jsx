@@ -190,7 +190,7 @@ function Hero() {
   );
 }
 
-const MANIFESTO = 'Every hoodie, collector box and day-one game key travels a chain of a hundred hands. We make that chain invisible: fast, traceable and green from first mile to last.';
+const MANIFESTO = 'Every game on a shop shelf has travelled through a long chain of distributors, warehouses and couriers. We keep that chain short: wholesale stock in our own warehouse, packed and shipped the moment you order.';
 
 function Manifesto() {
   const words = MANIFESTO.split(' ');
@@ -199,17 +199,17 @@ function Manifesto() {
       <p className="eyebrow">( 01 ) Who we are</p>
       <p className="manifesto__text" style={{ '--n': words.length }}>
         {words.map((w, i) => (
-          <span key={i} style={{ '--i': i }} className={/invisible|green|day-one/.test(w) ? 'hl' : ''}>{w} </span>
+          <span key={i} style={{ '--i': i }} className={/short:|wholesale|moment/.test(w) ? 'hl' : ''}>{w} </span>
         ))}
       </p>
     </section>
   );
 }
 
-function MerchArt() {
+function ShipArt() {
   return (
     <div className="art art--merch" aria-hidden="true">
-      {['TEE / 240GSM', 'HOODIE / ORGANIC', 'PIN / ENAMEL', 'CAP / 6-PANEL'].map((t, i) => (
+      {['EXPRESS / 24H', 'NEXT DAY / IT', 'PALLET / EU', 'DROPSHIP / B2C'].map((t, i) => (
         <div key={t} className="tag" style={{ '--i': i }}>
           <span className="tag__hole" />
           <span className="tag__sku">YT-{(4821 + i * 137).toString()}</span>
@@ -235,19 +235,19 @@ function GameArt() {
 
 const DIVISIONS = [
   {
-    no: '02', name: 'Logistics', art: <LogisticsScene />,
-    copy: 'Road, rail and port freight with bonded warehousing across Italy. One dashboard, every pallet, live.',
-    points: ['Freight forwarding', 'Bonded warehousing', 'Customs brokerage', 'Last-mile delivery'],
+    no: '02', name: 'Wholesale', art: <GameArt />,
+    copy: 'New releases and back catalogue for PlayStation, Xbox, Nintendo and PC at trade prices, for game shops, chains and online sellers.',
+    points: ['New releases & pre-orders', 'Back catalogue', 'Collector & special editions', 'Bulk trade pricing'],
   },
   {
-    no: '03', name: 'Merchandise', art: <MerchArt />,
-    copy: 'Sourcing, production and fulfilment for brands, artists and franchises, sustainably made and shipped on time.',
-    points: ['Ethical sourcing', 'Print & production', 'Drop fulfilment', 'Retail replenishment'],
+    no: '03', name: 'Storage', art: <LogisticsScene />,
+    copy: 'Secure warehousing in Napoli. Stock is counted, tracked and ready to leave the moment an order comes in.',
+    points: ['Secure, insured storage', 'Live stock levels', 'Street-date lock', 'Returns handling'],
   },
   {
-    no: '04', name: 'Video Games', art: <GameArt />,
-    copy: 'Physical and digital distribution for publishers of every size. Street-date secure, region-ready, launch-day perfect.',
-    points: ['Physical distribution', 'Collector editions', 'Digital key supply', 'Street-date control'],
+    no: '04', name: 'Fast shipping', art: <ShipArt />,
+    copy: 'Shipping on demand, from a single copy to full pallets: to your shop, your warehouse or straight to your customer’s door.',
+    points: ['Same-day dispatch', 'Next-day delivery in Italy', 'Parcels and pallets', 'Dropshipping for e-commerce'],
   },
 ];
 
@@ -258,8 +258,8 @@ function Divisions() {
         <div className="divisions__progress"><span /></div>
         <div className="divisions__track" data-track>
           <div className="panel panel--intro">
-            <p className="eyebrow">Three divisions</p>
-            <h2 className="display">One chain.<br /><em>Three</em> engines.</h2>
+            <p className="eyebrow">What we do</p>
+            <h2 className="display">One partner.<br /><em>Three</em> services.</h2>
             <p className="muted">Scroll to move through what we do →</p>
           </div>
           {DIVISIONS.map((d) => (
@@ -309,13 +309,13 @@ function Network() {
           <div className="network__head">
             <p className="eyebrow">( 05 ) Italy network</p>
             <h2 className="display">Linked across<br /><em>every</em> corner<br />of Italy.</h2>
-            <p className="muted">Headquartered in Napoli, on the Tyrrhenian coast and next to one of the Mediterranean’s busiest ports. From here our network reaches the north, the south, Sicily and Sardinia, with road, rail and ferry links into every region.</p>
+            <p className="muted">Our warehouse is in Napoli. From here, orders reach shops and customers in the north, the south, Sicily and Sardinia, most of them within 24 to 48 hours.</p>
           </div>
           <div className="network__stats">
-            <div><strong><Counter to={13} /></strong><span>Italian hubs & depots</span></div>
-            <div><strong><Counter to={98} suffix="%" /></strong><span>of Italian postcodes in 48 hours</span></div>
-            <div><strong><Counter to={99.7} decimals={1} suffix="%" /></strong><span>on-time delivery</span></div>
-            <div><strong><Counter to={60} suffix="%" /></strong><span>lower-carbon lanes</span></div>
+            <div><strong><Counter to={24} suffix="h" /></strong><span>dispatch on in-stock orders</span></div>
+            <div><strong><Counter to={48} suffix="h" /></strong><span>to most of Italy</span></div>
+            <div><strong><Counter to={99.7} decimals={1} suffix="%" /></strong><span>order accuracy</span></div>
+            <div><strong><Counter to={1} /></strong><span>minimum order: one box</span></div>
           </div>
         </div>
         <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of Italy showing the Yott4 headquarters in Napoli and routes to twelve hubs">
@@ -401,24 +401,24 @@ function Network() {
 const RELEASES = [
   { title: 'Neon Harbor', meta: 'Collector’s Edition · PS5 / Xbox', hue: 207 },
   { title: 'Iron Bloom', meta: 'Standard + Steelbook · Switch 2', hue: 34 },
-  { title: 'Skyline Rush', meta: 'Digital keys · PC', hue: 222 },
+  { title: 'Skyline Rush', meta: 'Standard Edition · PC', hue: 222 },
 ];
 
 function Games() {
   return (
     <section className="games" id="games">
       <div className="games__bg"><PixelBeams /></div>
-      <Marquee className="marquee--outline" items={['Launch day', 'Street date', 'Collector boxes', 'Digital keys']} />
+      <Marquee className="marquee--outline" items={['Launch day', 'Street date', 'Pre-orders', 'Collector editions']} />
       <div className="games__inner">
         <div className="games__copy" data-reveal>
           <p className="eyebrow">( 06 ) Video games</p>
           <h2 className="display">Launch day,<br /><em>everywhere</em> at once.</h2>
           <p className="muted">
-            We hold your stock under lock until the second it drops, then land it in stores and homes
-            across every Italian region, islands included, at the same moment. Physical, digital and the deluxe box in between.
+            We hold new releases under lock until street date, then ship them to every reseller at the
+            same moment, so your shelves are full on day one. Standard, special and collector’s editions.
           </p>
           <div className="platforms">
-            {['PlayStation', 'Xbox', 'Nintendo', 'PC / Steam', 'Retail', 'Direct-to-fan'].map((p) => <span key={p}>{p}</span>)}
+            {['PlayStation 5', 'Xbox Series X|S', 'Nintendo Switch 2', 'PC'].map((p) => <span key={p}>{p}</span>)}
           </div>
         </div>
         <div className="games__cards">
@@ -426,7 +426,7 @@ function Games() {
             <div key={r.title} data-reveal style={{ '--delay': `${i * 0.12}s` }}>
               <Tilt className="release">
                 <div className="release__cover" style={{ '--h': r.hue }}>
-                  <span className="release__badge">Shipping</span>
+                  <span className="release__badge">In stock</span>
                   <span className="release__title">{r.title}</span>
                 </div>
                 <p className="release__meta">{r.meta}</p>
@@ -440,10 +440,10 @@ function Games() {
 }
 
 const STEPS = [
-  { t: 'Plan', d: 'We map your products, markets and launch dates into one supply plan.' },
-  { t: 'Source', d: 'Factories, printers and publishers vetted for quality and footprint.' },
-  { t: 'Store', d: 'Bonded, secure, climate-controlled hubs close to your customers.' },
-  { t: 'Deliver', d: 'Freight, retail and last-mile, tracked live to the doorstep.' },
+  { t: 'Apply', d: 'Open a trade account with your company and VAT details. We confirm it quickly.' },
+  { t: 'Order', d: 'Pick from our price list, in any quantity, from one box to full pallets.' },
+  { t: 'Pack', d: 'We pick, check and pack your order in our Napoli warehouse the same day.' },
+  { t: 'Deliver', d: 'Tracked shipping to your shop, your warehouse or your customer’s door.' },
 ];
 
 function Process() {
@@ -451,7 +451,7 @@ function Process() {
     <section className="process" id="process" data-progress="view">
       <div className="process__head" data-reveal>
         <p className="eyebrow">( 07 ) How it works</p>
-        <h2 className="display">From factory floor<br />to <em>front door.</em></h2>
+        <h2 className="display">From our warehouse<br />to your <em>shelf.</em></h2>
       </div>
       <ol className="steps">
         <span className="steps__line"><span /></span>
@@ -495,11 +495,11 @@ function Contact() {
   const [sent, setSent] = useState(false);
   return (
     <section className="contact" id="contact">
-      <Marquee items={['Let’s link up', 'Ship smarter', 'Go green']} />
+      <Marquee items={['Stock up', 'Ship faster', 'Sell more']} />
       <div className="contact__inner">
         <div data-reveal>
-          <h2 className="display contact__title">Ready to<br /><em>move?</em></h2>
-          <p className="muted">Tell us what you ship and where. A specialist replies within one business day.</p>
+          <h2 className="display contact__title">Ready to<br /><em>order?</em></h2>
+          <p className="muted">Tell us what you sell and how much you need. We reply within one business day with prices and availability.</p>
           <div className="contact__direct">
             <a href="mailto:b2b@yott4.com"><span>B2B</span>b2b@yott4.com</a>
           </div>
@@ -512,8 +512,8 @@ function Contact() {
               <label><span>Name</span><input required name="name" autoComplete="name" /></label>
               <label><span>Work email</span><input required type="email" name="email" autoComplete="email" /></label>
               <label><span>What do you need?</span>
-                <select name="need" defaultValue="Logistics">
-                  <option>Logistics</option><option>Merchandise</option><option>Video game distribution</option><option>All of it</option>
+                <select name="need" defaultValue="Wholesale purchasing">
+                  <option>Wholesale purchasing</option><option>Storage</option><option>Fast shipping / dropshipping</option><option>All of it</option>
                 </select>
               </label>
               <label><span>Tell us more</span><textarea name="msg" rows="3" /></label>
