@@ -80,7 +80,7 @@ export default function AdminOrders({ onCount }) {
                 <button className="pt-app-row__head" onClick={() => { setOpen(open === o.id ? null : o.id); setNote(o.staff_note || ''); setTreatment(o.default_treatment || 'standard'); }} aria-expanded={open === o.id}>
                   <div>
                     <strong>{o.ref} · {o.company || o.email}</strong>
-                    <span>{[`${o.items.length} product${o.items.length === 1 ? '' : 's'}`, `${o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('en-GB')} units`, o.contact].filter(Boolean).join(' · ')}</span>
+                    <span>{[`${o.items.length} product${o.items.length === 1 ? '' : 's'}`, `${o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('it-IT', { useGrouping: 'always' })} units`, o.contact].filter(Boolean).join(' · ')}</span>
                   </div>
                   <span className="pt-app-row__meta"><span>{money(o.total_pence)}</span><span>{fmtDate(o.created_at)}</span></span>
                   <OrderStatus status={o.status} />

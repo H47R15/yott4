@@ -283,7 +283,7 @@ export default function Wholesale() {
     <>
       <div className="pt-stats">
         <Stat label="Products" value={items ? all.length : null} note={items ? `${live} visible, ${all.length - live} hidden` : ''} />
-        <Stat label="Units in stock" value={items ? all.reduce((s, p) => s + p.stock, 0).toLocaleString('en-GB') : null} note={items ? `${all.filter((p) => p.stock <= 0).length} out of stock` : ''} />
+        <Stat label="Units in stock" value={items ? all.reduce((s, p) => s + p.stock, 0).toLocaleString('it-IT', { useGrouping: 'always' }) : null} note={items ? `${all.filter((p) => p.stock <= 0).length} out of stock` : ''} />
         <Stat label="Stock at WSP" value={items ? money(stockValue) : null} note="Quantity × buying price" />
       </div>
 
@@ -293,7 +293,7 @@ export default function Wholesale() {
           <ProductForm
             key={edit}
             initial={editing
-              ? { ...editing, wsp: toEuros(editing.cost_pence), srp: toEuros(editing.price_pence), stock: String(editing.stock) }
+              ? { ...editing, wsp: toEuros(editing.cost_pence).replace('.', ','), srp: toEuros(editing.price_pence).replace('.', ','), stock: String(editing.stock) }
               : BLANK}
             platforms={platforms} regions={regions}
             onSave={save}
@@ -344,7 +344,7 @@ export default function Wholesale() {
                 <span className="pt-staffcell">{p.cost_pence == null ? 'Not set' : money(p.cost_pence)}</span>
                 <span className="pt-td-main">{money(p.price_pence)}</span>
                 <span className={margin(p) != null && margin(p) < 0 ? 'pt-neg' : ''}>{margin(p) == null ? '' : <>{money(margin(p))}<small>{pct(p)}%</small></>}</span>
-                <span className={p.stock <= 0 ? 'pt-warn' : ''}>{p.stock > 0 ? p.stock.toLocaleString('en-GB') : 'Out'}</span>
+                <span className={p.stock <= 0 ? 'pt-warn' : ''}>{p.stock > 0 ? p.stock.toLocaleString('it-IT', { useGrouping: 'always' }) : 'Out'}</span>
                 <span title={p.lead_time}>{p.lead_time || 'Not set'}</span>
                 <span><i className={`pt-role pt-role--${p.active ? 'approved' : 'new'}`}>{p.active ? 'Visible' : 'Hidden'}</i></span>
                 <span className="pt-rowbtns">

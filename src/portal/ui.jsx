@@ -30,7 +30,8 @@ export function Icon({ name }) {
   );
 }
 
-export const money = (p) => (p == null ? '' : `€${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`);
+// Italian number format: 1.039,96 € (grouping forced so 4-digit amounts get the dot too).
+export const money = (p) => (p == null ? '' : `${(p / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} €`);
 
 export const fmtDate = (ts) =>
   ts ? new Date(ts * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never';

@@ -496,7 +496,7 @@ function CartToast({ toast, onLand, onOpen }) {
       <span className="pt-toast__tick" aria-hidden="true"><Icon name="check" /></span>
       <div className="pt-toast__text">
         <strong>Added to cart</strong>
-        <span><b>{toast.n.toLocaleString('en-GB')} ×</b> {toast.name}{toast.meta ? ` · ${toast.meta}` : ''}</span>
+        <span><b>{toast.n.toLocaleString('it-IT', { useGrouping: 'always' })} ×</b> {toast.name}{toast.meta ? ` · ${toast.meta}` : ''}</span>
       </div>
       <button type="button" className="pt-toast__btn" onClick={onOpen} aria-haspopup="dialog">View cart</button>
     </div>,
@@ -535,7 +535,7 @@ export default function Dashboard({ role }) {
     if (!toast) setBefore(cart);
     setToast({ ...item, id: Date.now() });
     const total = units + item.n;
-    setAnnounce(`Added ${item.n.toLocaleString('en-GB')} × ${item.name} to your cart. ${total.toLocaleString('en-GB')} unit${total === 1 ? '' : 's'} in the cart.`);
+    setAnnounce(`Added ${item.n.toLocaleString('it-IT', { useGrouping: 'always' })} × ${item.name} to your cart. ${total.toLocaleString('it-IT', { useGrouping: 'always' })} unit${total === 1 ? '' : 's'} in the cart.`);
   };
   const landed = useCallback(() => { setToast(null); setBump((b) => b + 1); }, []);
   const closeCart = useCallback(() => setCartOpen(false), []);
@@ -606,9 +606,9 @@ export default function Dashboard({ role }) {
         </nav>
         {role === 'customer' && (
           <button type="button" className={`pt-sidecart ${shownUnits ? 'has-items' : ''}`} onClick={openCart} aria-haspopup="dialog"
-            aria-label={`Cart, ${units ? `${units.toLocaleString('en-GB')} unit${units === 1 ? '' : 's'}` : 'empty'}`}>
+            aria-label={`Cart, ${units ? `${units.toLocaleString('it-IT', { useGrouping: 'always' })} unit${units === 1 ? '' : 's'}` : 'empty'}`}>
             <span className="pt-sidecart__ico" key={`i${bump}`}><Icon name="cart" /></span>
-            <span className="pt-sidecart__label">Cart<small>{shownUnits ? `${shownUnits.toLocaleString('en-GB')} unit${shownUnits === 1 ? '' : 's'}` : 'Empty'}</small></span>
+            <span className="pt-sidecart__label">Cart<small>{shownUnits ? `${shownUnits.toLocaleString('it-IT', { useGrouping: 'always' })} unit${shownUnits === 1 ? '' : 's'}` : 'Empty'}</small></span>
             {shownUnits > 0 && <b className="pt-sidecart__count" key={`c${bump}`}>{shownUnits > 999 ? '999+' : shownUnits}</b>}
           </button>
         )}
@@ -623,7 +623,7 @@ export default function Dashboard({ role }) {
       <main className="pt-main" inert={menuOpen || cartOpen}>
         <header className="pt-top">
           <button ref={burgerRef} type="button" className="pt-burger" onClick={() => setDrawer(true)}
-            aria-label={role === 'customer' && units ? `Open menu, ${units.toLocaleString('en-GB')} unit${units === 1 ? '' : 's'} in cart` : 'Open menu'}
+            aria-label={role === 'customer' && units ? `Open menu, ${units.toLocaleString('it-IT', { useGrouping: 'always' })} unit${units === 1 ? '' : 's'} in cart` : 'Open menu'}
             aria-expanded={menuOpen} aria-controls="pt-drawer"><i /><i />
             {role === 'customer' && shownUnits > 0 && <b className="pt-burger__count" key={`b${bump}`} aria-hidden="true">{shownUnits > 99 ? '99+' : shownUnits}</b>}
           </button>

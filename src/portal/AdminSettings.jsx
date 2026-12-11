@@ -11,7 +11,7 @@ const SECTIONS = [
         help: 'Printed only on invoices, pro formas and contracts. Never on the website or in emails.' }],
       ['trading_name', 'Trading name', { placeholder: 'Yotta', help: 'Shown on the website and as the sender of emails.' }],
       ['company_number', 'REA number', { placeholder: 'NA-1234567' }],
-      ['share_capital', 'Share capital', { placeholder: 'e.g. €10,000 fully paid' }],
+      ['share_capital', 'Share capital', { placeholder: 'e.g. 10.000 € fully paid' }],
       ['address', 'Registered office (sede legale)', { area: true, req: true }],
       ['email', 'Accounts email'],
       ['pec', 'PEC address', { placeholder: 'yott4@pec.it' }],

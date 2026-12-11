@@ -129,14 +129,14 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
             {shown.map((p) => (
               <div className="pt-tr pt-tr--shop" role="row" key={p.id}>
                 <span className="pt-td-main pt-wrap" title={p.name}>{p.name}<small>{[p.platform, p.region, p.sku].filter(Boolean).join(' · ')}</small></span>
-                <span className="pt-wrap" data-label="Delivery">{p.lead_time || 'Ask us'}<small>{p.stock > 0 ? `${p.stock.toLocaleString('en-GB')} available` : 'Pre-order'}</small></span>
+                <span className="pt-wrap" data-label="Delivery">{p.lead_time || 'Ask us'}<small>{p.stock > 0 ? `${p.stock.toLocaleString('it-IT', { useGrouping: 'always' })} available` : 'Pre-order'}</small></span>
                 <span className="pt-td-main pt-shopprice" data-label="Price">{money(p.price_pence)}</span>
                 <span className="pt-addcell">
                   <input className="pt-qty" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" aria-label={`Quantity of ${p.name}`} value={qty[p.id] ?? '1'}
                     onChange={(e) => setQty((x) => ({ ...x, [p.id]: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
                     onKeyDown={(e) => { if (e.key === 'Enter') add(p); }} />
                   <button className="pt-addbtn" onClick={() => add(p)} aria-label={`Add ${p.name} to cart`}><Icon name="plus" /> Add</button>
-                  {inCart(cart, p.id) ? <small className="pt-incart">{inCart(cart, p.id).toLocaleString('en-GB')} in cart</small> : null}
+                  {inCart(cart, p.id) ? <small className="pt-incart">{inCart(cart, p.id).toLocaleString('it-IT', { useGrouping: 'always' })} in cart</small> : null}
                 </span>
               </div>
             ))}
@@ -150,7 +150,7 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
         <div className={`pt-cartbar ${cartOpen ? 'is-hidden' : ''}`} aria-hidden={cartOpen || undefined} lang="en">
           <div className="pt-cartbar__sum">
             <strong>{money(total)}</strong>
-            <span>{units.toLocaleString('en-GB')} unit{units === 1 ? '' : 's'} in your cart</span>
+            <span>{units.toLocaleString('it-IT', { useGrouping: 'always' })} unit{units === 1 ? '' : 's'} in your cart</span>
           </div>
           <button type="button" className="btn pt-cartbar__btn" tabIndex={cartOpen ? -1 : undefined} onClick={onOpenCart}
             aria-haspopup="dialog">
@@ -242,7 +242,7 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
     const to = (lines[i + 1] || lines[i - 1])?.p.id;
     const left = units - lines[i].n;
     setLine(id, 0);
-    setSaid(`Removed ${lines[i].p.name}. ${left ? `${left.toLocaleString('en-GB')} unit${left === 1 ? '' : 's'} in the cart.` : 'Your cart is empty.'}`);
+    setSaid(`Removed ${lines[i].p.name}. ${left ? `${left.toLocaleString('it-IT', { useGrouping: 'always' })} unit${left === 1 ? '' : 's'} in the cart.` : 'Your cart is empty.'}`);
     requestAnimationFrame(() => {
       const panel = panelRef.current;
       (to != null && panel?.querySelector(`[data-remove="${to}"]`) || panel?.querySelector('.pt-cartsheet__close'))?.focus();
@@ -324,7 +324,7 @@ export function CartDrawer({ open, onClose, cart, setCart, onOrdered, onBrowse, 
         <header className="pt-cartsheet__head">
           <span className="pt-cartsheet__grab" aria-hidden="true" />
           <h3 id="pt-cart-title">Your cart</h3>
-          <span className="pt-chip">{units.toLocaleString('en-GB')} unit{units === 1 ? '' : 's'}</span>
+          <span className="pt-chip">{units.toLocaleString('it-IT', { useGrouping: 'always' })} unit{units === 1 ? '' : 's'}</span>
           <button type="button" className="pt-iconbtn pt-cartsheet__close" onClick={onClose} aria-label="Close cart" title="Close"><Icon name="x" /></button>
         </header>
         <p className="pt-sr" aria-live="polite" aria-atomic="true">{said}</p>
@@ -381,7 +381,7 @@ function OrderLines({ order, staff = false }) {
       {order.items.map((i) => (
         <div className={`pt-tr pt-tr--lines ${staff ? 'is-staff' : ''}`} role="row" key={`${i.sku}-${i.product_id}`}>
           <span className="pt-td-main" title={i.name}>{i.name}<small>{[i.sku, i.platform, i.region, i.lead_time].filter(Boolean).join(' · ')}</small></span>
-          <span data-label="Qty">{i.qty.toLocaleString('en-GB')}</span>
+          <span data-label="Qty">{i.qty.toLocaleString('it-IT', { useGrouping: 'always' })}</span>
           {staff && <span className="pt-staffcell" data-label="WSP">{i.cost_pence == null ? 'Not set' : money(i.cost_pence)}</span>}
           <span data-label="Price">{money(i.unit_pence)}</span>
           <span className="pt-td-main" data-label="Line total">{money(i.unit_pence * i.qty)}</span>
@@ -407,7 +407,7 @@ export function MyOrders({ justPlaced }) {
           {orders.map((o) => (
             <article key={o.id} className={`pt-app-row ${open === o.id ? 'is-open' : ''}`}>
               <button className="pt-app-row__head" onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>
-                <div><strong>{o.ref}</strong><span>{o.items.length} product{o.items.length === 1 ? '' : 's'} · {o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('en-GB')} units</span></div>
+                <div><strong>{o.ref}</strong><span>{o.items.length} product{o.items.length === 1 ? '' : 's'} · {o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('it-IT', { useGrouping: 'always' })} units</span></div>
                 <span className="pt-app-row__meta">{money(o.total_pence)}<br />{fmtDate(o.created_at)}</span>
                 <OrderStatus status={o.status} />
               </button>
