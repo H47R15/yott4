@@ -1,4 +1,4 @@
-// HorizonX "Pixel Beams" shader — exported via HorizonX, tuned to the Greenlinks palette.
+// HorizonX "Pixel Beams" shader — exported via HorizonX, tuned to the Yott4 palette.
 import { useLayoutEffect, useRef } from 'react';
 
 const CSS = `

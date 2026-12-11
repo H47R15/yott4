@@ -1,8 +1,8 @@
 """Transactional email. Uses Resend when RESEND_API_KEY is set, otherwise logs.
 
-Every email carries the same branded layout and a UK GDPR footer: who the controller is,
+Every email carries the same branded layout and a GDPR footer: who the controller is,
 why the recipient got the email, where the privacy notice is, how to exercise their rights,
-and the company's registered details (Companies Act 2006 requires them on business email).
+and the company's registered office.
 """
 import html as _html
 import logging
@@ -11,7 +11,7 @@ import httpx
 
 from . import config
 
-log = logging.getLogger("greenlinks.mail")
+log = logging.getLogger("yott4.mail")
 
 INK = "#0d1f15"
 MUTED = "#5f6f66"
@@ -19,11 +19,9 @@ FAINT = "#7d8a83"
 ACCENT = "#0f7a43"
 FONT = "Helvetica,Arial,sans-serif"
 
-COMPANY = "Green Links Logistics LTD"
-COMPANY_NO = "16856885"
-OFFICE = "8 Sturrock Close, Thurnby, Leicestershire, LE7 9QP"
-CONTACT = "wholesale@greenlinksltd.co.uk"
-PHONE = "+44 7456 622547"
+COMPANY = "Yott4"
+OFFICE = "Corso Bruno Buozzi 170, 80147 Napoli, Italy"
+CONTACT = "b2b@yott4.com"
 
 
 def _privacy_url() -> str:
@@ -33,14 +31,14 @@ def _privacy_url() -> str:
 def _footer_text(reason: str) -> str:
     return (
         "\n\n--\n"
-        f"{COMPANY}\n{CONTACT} · {PHONE} · {config.SITE_URL}\n\n"
+        f"{COMPANY}\n{CONTACT} · {config.SITE_URL}\n\n"
         f"You're receiving this email because {reason}. It's a service email about your account, "
         "not marketing, so there's nothing to unsubscribe from.\n\n"
-        f"{COMPANY} is the controller of your personal data, which we handle under the UK GDPR and the "
-        f"Data Protection Act 2018. Privacy notice: {_privacy_url()}\n"
+        f"{COMPANY} is the controller of your personal data, which we handle under the EU General Data Protection "
+        f"Regulation (GDPR). Privacy notice: {_privacy_url()}\n"
         f"To access, correct or delete your data, or object to how we use it, email {CONTACT}. "
-        "You can also complain to the Information Commissioner's Office: https://ico.org.uk/make-a-complaint/\n\n"
-        f"Registered in England and Wales, company no. {COMPANY_NO}. Registered office: {OFFICE}.\n"
+        "You can also complain to the Garante per la protezione dei dati personali: https://www.garanteprivacy.it/\n\n"
+        f"Registered office: {OFFICE}.\n"
         "This email is confidential and meant only for the person it was sent to. If you got it by mistake, "
         "please tell us and delete it."
     )
@@ -67,14 +65,14 @@ def _wrap(body: str, reason: str, preheader: str = "") -> str:
 {body}
 </td></tr>
 <tr><td style="padding:22px 36px 30px;font-family:{FONT};font-size:14px;line-height:1.55;color:{INK}">
-<p style="margin:0">The Green Links team</p>
-<p style="margin:2px 0 0;color:{MUTED};font-size:13px"><a href="mailto:{CONTACT}" style="color:{ACCENT};text-decoration:none">{CONTACT}</a> · {PHONE}</p>
+<p style="margin:0">The Yott4 team</p>
+<p style="margin:2px 0 0;color:{MUTED};font-size:13px"><a href="mailto:{CONTACT}" style="color:{ACCENT};text-decoration:none">{CONTACT}</a></p>
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td style="padding:22px 36px 0;text-align:left">
 <p style="{small}">You're receiving this email because {_html.escape(reason)}. It's a service email about your account, not marketing, so there's nothing to unsubscribe from.</p>
-<p style="{small}">{COMPANY} is the controller of your personal data, which we handle under the UK GDPR and the Data Protection Act 2018. Read our <a href="{_privacy_url()}" style="{link}">privacy notice</a>. To access, correct or delete your data, or object to how we use it, email <a href="mailto:{CONTACT}" style="{link}">{CONTACT}</a>. You can also complain to the <a href="https://ico.org.uk/make-a-complaint/" style="{link}">Information Commissioner's Office</a>.</p>
+<p style="{small}">{COMPANY} is the controller of your personal data, which we handle under the EU General Data Protection Regulation (GDPR). Read our <a href="{_privacy_url()}" style="{link}">privacy notice</a>. To access, correct or delete your data, or object to how we use it, email <a href="mailto:{CONTACT}" style="{link}">{CONTACT}</a>. You can also complain to the <a href="https://www.garanteprivacy.it/" style="{link}">Garante per la protezione dei dati personali</a>.</p>
 <p style="{small}">This email is confidential and meant only for the person it was sent to. If you got it by mistake, please tell us and delete it.</p>
-<p style="margin:16px 0 0;padding-top:14px;border-top:1px solid #dfe6e1;font-family:{FONT};font-size:11px;line-height:1.55;color:{FAINT}">{COMPANY} · Registered in England and Wales, company no. {COMPANY_NO}<br>Registered office: {OFFICE}</p>
+<p style="margin:16px 0 0;padding-top:14px;border-top:1px solid #dfe6e1;font-family:{FONT};font-size:11px;line-height:1.55;color:{FAINT}">{COMPANY}<br>Registered office: {OFFICE}</p>
 </td></tr></table>
 </td></tr></table></body></html>"""
 
@@ -122,14 +120,14 @@ def _button(href: str, label: str) -> str:
 def send_code(email: str, code: str) -> None:
     send(
         email,
-        f"{code} is your Green Links sign-in code",
-        f"Your Green Links sign-in code is {code}\n\nIt expires in 10 minutes and can only be used once. "
+        f"{code} is your Yott4 sign-in code",
+        f"Your Yott4 sign-in code is {code}\n\nIt expires in 10 minutes and can only be used once. "
         "We will never ask you for this code. If you didn't try to sign in, you can ignore this email.",
         _h1("Your sign-in code")
-        + f"""<p style="margin:0 0 18px">Enter this code on the Green Links client portal to sign in:</p>
+        + f"""<p style="margin:0 0 18px">Enter this code on the Yott4 client portal to sign in:</p>
 <p style="margin:0 0 20px;padding:18px 0;background:#eef7f1;border:1px solid #cfe6d7;border-radius:12px;text-align:center;font-family:Menlo,Consolas,monospace;font-size:34px;letter-spacing:10px;font-weight:700;color:{INK}">{code}</p>
 <p style="margin:0;color:{MUTED};font-size:13px">It expires in 10 minutes and can only be used once. We will never ask you for this code. If you didn't try to sign in, you can ignore this email.</p>""",
-        reason="someone asked to sign in to the Green Links client portal with this address",
+        reason="someone asked to sign in to the Yott4 client portal with this address",
         preheader="Your code expires in 10 minutes.",
     )
 
@@ -158,7 +156,7 @@ def notify_new_application(app: dict, email: str) -> None:
         + f'<p style="margin:0 0 16px">A new trade account application is waiting for your review.</p>'
         f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #edf1ee;width:100%">{table}</table>'
         + _button(f"{config.SITE_URL}/admin", "Review in the admin panel"),
-        reason="you are an administrator of the Green Links client portal",
+        reason="you are an administrator of the Yott4 client portal",
         preheader=f"{app['company_name']} applied for a trade account.",
     )
 
@@ -166,13 +164,13 @@ def notify_new_application(app: dict, email: str) -> None:
 def notify_approved(email: str, company: str) -> None:
     safe_send(
         email,
-        "Your Green Links trade account is approved",
-        f"Good news: {company} is approved for trade with Green Links.\n\n"
+        "Your Yott4 trade account is approved",
+        f"Good news: {company} is approved for trade with Yott4.\n\n"
         f"Sign in to see our product and price list and place orders: {config.SITE_URL}/login",
         _h1("Your trade account is approved")
-        + f"""<p style="margin:0 0 12px">Good news: <b>{_html.escape(company)}</b> is approved for trade with Green Links.</p>
+        + f"""<p style="margin:0 0 12px">Good news: <b>{_html.escape(company)}</b> is approved for trade with Yott4.</p>
 <p style="margin:0 0 24px;color:{MUTED}">You can now sign in to see our product and price list and place orders.</p>"""
         + _button(f"{config.SITE_URL}/login", "Open the client portal"),
-        reason="you applied for a Green Links trade account",
+        reason="you applied for a Yott4 trade account",
         preheader="You can now see our price list and place orders.",
     )

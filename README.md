@@ -1,4 +1,4 @@
-# Green Links Logistics LTD website
+# Yott4 website
 
 Vite + React site.
 
@@ -13,8 +13,8 @@ npm run dev
 
 1. Push to `main`.
 2. GitHub Actions (`.github/workflows/build.yml`) runs `npm ci && npm run build` and force-pushes the contents of `dist/` to the `build` branch.
-3. The server (`ssh greenlinks`) holds a read-only deploy key for this repo. A systemd timer (`greenlinks-pull.timer`) runs every minute and resets `/var/www/greenlinks` to `origin/build`.
-4. nginx serves `/var/www/greenlinks`.
+3. The server (`ssh yott4`) holds a read-only deploy key for this repo. A systemd timer (`yott4-pull.timer`) runs every minute and resets `/var/www/yott4` to `origin/build`.
+4. nginx serves `/var/www/yott4`.
 
 Pull requests are built but not published.
 

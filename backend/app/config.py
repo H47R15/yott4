@@ -1,6 +1,6 @@
 """Settings, read from the environment.
 
-Production: systemd loads /etc/greenlinks/api.env.
+Production: systemd loads /etc/yott4/api.env.
 Local dev:  ENV_FILE=backend/.env.development (see backend/README.md).
 """
 import os
@@ -21,24 +21,24 @@ def _load_env_file() -> None:
 _load_env_file()
 env = os.environ
 
-STAFF_DOMAIN = env.get("STAFF_DOMAIN", "greenlinksltd.co.uk").lower()
+STAFF_DOMAIN = env.get("STAFF_DOMAIN", "yott4.com").lower()
 GOOGLE_CLIENT_ID = env.get("GOOGLE_CLIENT_ID", "")
 SESSION_SECRET = env.get("SESSION_SECRET", "")
-DB_PATH = env.get("DB_PATH", "/var/lib/greenlinks/greenlinks.db")
+DB_PATH = env.get("DB_PATH", "/var/lib/yott4/yott4.db")
 DEV_AUTH = env.get("DEV_AUTH") == "1"
 COOKIE_SECURE = env.get("COOKIE_SECURE", "1") != "0"
 ALLOWED_ORIGINS = [
     o.strip()
     for o in env.get(
-        "ALLOWED_ORIGINS", "https://greenlinksltd.co.uk,https://www.greenlinksltd.co.uk"
+        "ALLOWED_ORIGINS", "https://yott4.com,https://www.yott4.com"
     ).split(",")
     if o.strip()
 ]
-MAIL_FROM = env.get("MAIL_FROM", "Green Links <no-reply@greenlinksltd.co.uk>")
+MAIL_FROM = env.get("MAIL_FROM", "Yott4 <no-reply@yott4.com>")
 RESEND_API_KEY = env.get("RESEND_API_KEY", "")
 # Who hears about new trade applications
-ADMIN_NOTIFY = env.get("ADMIN_NOTIFY", "wholesale@greenlinksltd.co.uk")
-SITE_URL = env.get("SITE_URL", "https://greenlinksltd.co.uk")
+ADMIN_NOTIFY = env.get("ADMIN_NOTIFY", "b2b@yott4.com")
+SITE_URL = env.get("SITE_URL", "https://yott4.com")
 
 CODE_TTL = 10 * 60
 CODE_ATTEMPTS = 5

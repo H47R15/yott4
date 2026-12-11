@@ -138,8 +138,7 @@ function CustomerOverview() {
         <section className="pt-panel">
           <header><h3>Need a hand?</h3></header>
           <div className="pt-help">
-            <a href="mailto:wholesale@greenlinksltd.co.uk"><span>Email</span>wholesale@greenlinksltd.co.uk</a>
-            <a href="tel:+447456622547"><span>Phone</span>+44 7456 622547</a>
+            <a href="mailto:b2b@yott4.com"><span>Email</span>b2b@yott4.com</a>
           </div>
         </section>
       </div>
@@ -182,7 +181,7 @@ function Applications() {
       {error && <p className="pt-error">{error}</p>}
       {!rows ? <Empty icon="customers" title="Loading…" text="" /> : !rows.length ? (
         <Empty icon="customers" title={filter === 'pending' ? 'Nothing waiting' : 'None here'}
-          text={filter === 'pending' ? 'New applications appear here, and we email wholesale@ when one arrives.' : 'No applications with this status yet.'} />
+          text={filter === 'pending' ? 'New applications appear here, and we email b2b@ when one arrives.' : 'No applications with this status yet.'} />
       ) : (
         <div className="pt-apps">
           {rows.map((a) => (
@@ -247,7 +246,7 @@ function Products() {
       </header>
       {!items ? <Empty icon="products" title="Loading…" text="" /> : !items.length ? (
         <Empty icon="products" title="Your price list is being prepared"
-          text="Trade prices will appear here. In the meantime, email wholesale@greenlinksltd.co.uk for a quote." />
+          text="Trade prices will appear here. In the meantime, email b2b@yott4.com for a quote." />
       ) : (
         <div className="pt-table" role="table">
           <div className="pt-tr pt-tr--products pt-th" role="row"><span>Product</span><span>Platform</span><span>Trade price</span><span>Stock</span></div>
@@ -279,7 +278,7 @@ export default function Dashboard({ role }) {
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    document.title = `${role === 'admin' ? 'Admin' : 'Your account'} · Green Links`;
+    document.title = `${role === 'admin' ? 'Admin' : 'Your account'} · Yott4`;
     api.me()
       .then((user) => {
         const home = user.home || panelFor(user.role, user.status);
@@ -303,9 +302,9 @@ export default function Dashboard({ role }) {
   return (
     <div className={`pt-app ${menu ? 'menu-open' : ''}`}>
       <aside className="pt-side">
-        <a className="logo" href="/" aria-label="Green Links home">
+        <a className="logo" href="/" aria-label="Yott4 home">
           <LogoMark />
-          <span className="logo__text">Green Links<small>{role === 'admin' ? 'Admin' : 'Customer portal'}</small></span>
+          <span className="logo__text"><small>{role === 'admin' ? 'Admin' : 'Customer portal'}</small></span>
         </a>
         <nav className="pt-nav">
           {items.map(([key, label]) => (

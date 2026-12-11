@@ -111,7 +111,7 @@
 
 /* ───────────── portal: app shell ───────────── */
 .pt-boot { min-height: 100svh; display: grid; place-items: center; }
-.pt-boot__mark { width: 64px; height: 44px; color: var(--green); animation: pt-pulse 1.4s ease-in-out infinite; }
+.pt-boot__mark { width: 147px; height: 44px; animation: pt-pulse 1.4s ease-in-out infinite; }
 @keyframes pt-pulse { 50% { opacity: 0.4; transform: scale(0.94); } }
 
 .pt-app { display: grid; grid-template-columns: 260px 1fr; min-height: 100svh; background: radial-gradient(80% 60% at 100% 0%, rgba(15,61,38,0.35), transparent 60%), var(--bg); }

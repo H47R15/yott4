@@ -1,4 +1,4 @@
-// HorizonX "Filament Flow" shader — exported via HorizonX, tuned to the Greenlinks palette.
+// HorizonX "Filament Flow" shader — exported via HorizonX, tuned to the Yott4 palette.
 import { useLayoutEffect, useRef } from 'react';
 
 const CSS = `

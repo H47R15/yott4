@@ -143,7 +143,7 @@ export default function Login({ shared = false, active = true }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (active) document.title = 'Sign in · Green Links Logistics LTD';
+    if (active) document.title = 'Sign in · Yott4';
   }, [active]);
 
   // Shared mode: back to the hero by reversing the crossfade (Esc works too).
@@ -223,9 +223,9 @@ export default function Login({ shared = false, active = true }) {
       {!shared && <div className="grain" aria-hidden="true" />}
 
       <header className="pt-login__top">
-        <a className="logo" href="/" onClick={leave} aria-label="Green Links Logistics LTD home">
+        <a className="logo" href="/" onClick={leave} aria-label="Yott4 home">
           <LogoMark />
-          <span className="logo__text">Green Links<small>Logistics LTD</small></span>
+          
         </a>
         <a className="pt-link" href="/" onClick={leave}>← Back to site</a>
       </header>
@@ -254,7 +254,7 @@ export default function Login({ shared = false, active = true }) {
           {step === 'email' && (
             <form key="email" className="pt-step" onSubmit={submitEmail} noValidate>
               <h2>Sign in</h2>
-              <p className="pt-card__sub">Welcome to the Green Links client portal.</p>
+              <p className="pt-card__sub">Welcome to the Yott4 client portal.</p>
               <GoogleButton
                 clientId={cfg.googleClientId} devAuth={cfg.devAuth} disabled={busy} attempt={attempt}
                 onCredential={onGoogle} onDev={devLogin} onError={showError}
@@ -323,8 +323,8 @@ export default function Login({ shared = false, active = true }) {
       </main>
 
       <footer className="pt-login__foot">
-        <span>© {new Date().getFullYear()} Green Links Logistics LTD · Company no. 16856885</span>
-        <a className="pt-link" href="mailto:wholesale@greenlinksltd.co.uk">Need help? wholesale@greenlinksltd.co.uk</a>
+        <span>© {new Date().getFullYear()} Yott4</span>
+        <a className="pt-link" href="mailto:b2b@yott4.com">Need help? b2b@yott4.com</a>
       </footer>
     </div>
   );

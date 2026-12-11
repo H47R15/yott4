@@ -120,7 +120,7 @@ export default function Welcome() {
   });
 
   useEffect(() => {
-    document.title = 'Welcome · Green Links client portal';
+    document.title = 'Welcome · Yott4 client portal';
     api.config().then((c) => setSiteKey(c.turnstileSiteKey)).catch(() => {});
     api.me()
       .then((user) => {
@@ -146,9 +146,9 @@ export default function Welcome() {
       <div className="grain" aria-hidden="true" />
 
       <header className="pt-login__top pt-welcome__top">
-        <a className="logo" href="/" aria-label="Green Links home">
+        <a className="logo" href="/" aria-label="Yott4 home">
           <LogoMark />
-          <span className="logo__text">Green Links<small>Client portal</small></span>
+          <span className="logo__text"><small>Client portal</small></span>
         </a>
         {me && (
           <div className="pt-welcome__me">
@@ -162,7 +162,7 @@ export default function Welcome() {
         <main className="pt-welcome__main">
           <section className="pt-welcome__intro">
             <p className="eyebrow"><span className="dot" /> Trade account</p>
-            <h1 className="pt-welcome__title">Welcome to <em>Green Links</em><b>.</b></h1>
+            <h1 className="pt-welcome__title">Welcome to <em>Yott4</em><b>.</b></h1>
             <p className="pt-login__lede">
               We supply approved trade customers only. Tell us about your business and we'll open
               your account, usually within one working day.
@@ -205,7 +205,7 @@ export default function Welcome() {
                 </dl>
                 <div className="pt-row">
                   <button className="pt-link" onClick={() => setEditing(true)}>Edit details</button>
-                  <a className="pt-link" href="mailto:wholesale@greenlinksltd.co.uk">Questions? Email us</a>
+                  <a className="pt-link" href="mailto:b2b@yott4.com">Questions? Email us</a>
                 </div>
               </div>
             )}
@@ -217,7 +217,7 @@ export default function Welcome() {
                   {app?.review_note || "We weren't able to open a trade account from the details provided."}
                 </p>
                 <button className="btn pt-btn" onClick={() => setEditing(true)}>Update and resubmit <span className="btn__arrow">→</span></button>
-                <a className="pt-link pt-back" href="mailto:wholesale@greenlinksltd.co.uk">Talk to us: wholesale@greenlinksltd.co.uk</a>
+                <a className="pt-link pt-back" href="mailto:b2b@yott4.com">Talk to us: b2b@yott4.com</a>
               </div>
             )}
           </section>

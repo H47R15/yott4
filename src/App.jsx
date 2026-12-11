@@ -14,9 +14,9 @@ import { MAP_W, MAP_H, UK_PATH, IE_PATH, UK_DOTS, HUB_POS, SHETLAND_PATH, SHETLA
 
 function Logo() {
   return (
-    <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label="Green Links Logistics LTD home">
+    <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }} aria-label="Yott4 home">
       <LogoMark />
-      <span className="logo__text">Green Links<small>Logistics LTD</small></span>
+      
     </a>
   );
 }
@@ -167,7 +167,7 @@ function Hero() {
         </h1>
         <div className="hero__foot">
           <p className="hero__lede">
-            Green Links connects brands, studios and retailers to every shelf, screen and doorstep,
+            Yott4 connects brands, studios and retailers to every shelf, screen and doorstep,
             from the container yard to launch day.
           </p>
           <div className="hero__cta">
@@ -317,7 +317,7 @@ function Network() {
             <div><strong><Counter to={60} suffix="%" /></strong><span>lower-carbon lanes</span></div>
           </div>
         </div>
-        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of the UK showing the Green Links headquarters in Leicester and routes to twelve hubs">
+        <svg className="map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid meet" aria-label="Map of the UK showing the Yott4 headquarters in Leicester and routes to twelve hubs">
           <defs>
             <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#5cff9d" stopOpacity="0.07" />
@@ -480,8 +480,7 @@ function Contact() {
           <h2 className="display contact__title">Ready to<br /><em>move?</em></h2>
           <p className="muted">Tell us what you ship and where. A specialist replies within one business day.</p>
           <div className="contact__direct">
-            <a href="tel:+447456622547"><span>Call us</span>+44 7456 622547</a>
-            <a href="mailto:wholesale@greenlinksltd.co.uk"><span>Wholesale</span>wholesale@greenlinksltd.co.uk</a>
+            <a href="mailto:b2b@yott4.com"><span>B2B</span>b2b@yott4.com</a>
           </div>
         </div>
         <form className="form" data-reveal onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
@@ -505,10 +504,10 @@ function Contact() {
       <footer className="footer">
         <Logo />
         <address className="footer__legal">
-          <span>© {new Date().getFullYear()} Green Links Logistics LTD. All rights reserved.</span>
-          <span>Registered in England &amp; Wales, company no. 16856885 · Registered office: 8 Sturrock Close, Thurnby, Leicestershire, LE7 9QP</span>
+          <span>© {new Date().getFullYear()} Yott4. All rights reserved.</span>
+          <span>Registered office: Corso Bruno Buozzi 170, 80147 Napoli, Italy</span>
         </address>
-        <div className="footer__links"><a href="tel:+447456622547">+44 7456 622547</a><a href="mailto:wholesale@greenlinksltd.co.uk">wholesale@greenlinksltd.co.uk</a><a href="/privacy.html">Privacy</a><a href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }}>Back to top ↑</a></div>
+        <div className="footer__links"><a href="mailto:b2b@yott4.com">b2b@yott4.com</a><a href="/privacy.html">Privacy</a><a href="#top" onClick={(e) => { e.preventDefault(); scrollTo('#top'); }}>Back to top ↑</a></div>
       </footer>
     </section>
   );
@@ -529,7 +528,7 @@ export default function App({ login = false }) {
     root.classList.toggle('is-login', login);
     lockScroll(login);
     if (login) { setLoginMounted(true); return undefined; }
-    document.title = 'Green Links Logistics LTD';
+    document.title = 'Yott4';
     const t = setTimeout(() => { setLoginMounted(false); root.classList.remove('login-anim'); }, 900);
     return () => clearTimeout(t);
   }, [login]);

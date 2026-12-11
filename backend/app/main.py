@@ -1,4 +1,4 @@
-"""Green Links API (FastAPI + SQLite).
+"""Yott4 API (FastAPI + SQLite).
 
 Who gets in where is decided here, never in the browser:
   staff    = Google account verified by Google as @STAFF_DOMAIN       -> role "admin"
@@ -17,7 +17,7 @@ from . import config, db, mail, security
 from .security import is_staff_email, norm_email, rate_limited
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("greenlinks")
+log = logging.getLogger("yott4")
 
 
 @asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(_: FastAPI):
     db.migrate()
     db.cleanup()
     log.info(
-        "greenlinks-api ready (staff domain %s, google %s, mail %s, turnstile %s%s)",
+        "yott4-api ready (staff domain %s, google %s, mail %s, turnstile %s%s)",
         config.STAFF_DOMAIN,
         "on" if config.GOOGLE_CLIENT_ID else "off",
         "resend" if config.RESEND_API_KEY else "log",
@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Green Links API",
+    title="Yott4 API",
     lifespan=lifespan,
     docs_url="/api/docs" if config.DEV_AUTH else None,
     redoc_url=None,
