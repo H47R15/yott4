@@ -24,6 +24,8 @@ from .security import is_staff_email, norm_email, rate_limited
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("yott4")
+# httpx logs every request URL at INFO; keep tokens and secrets out of the journal.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
@@ -298,6 +300,9 @@ def auth_google(body: GoogleIn, request: Request, response: Response):
         user = security.verify_google(body.credential)
     except RuntimeError:
         raise HTTPException(502, "Couldn't reach Google. Try again.")
+    except security.StaffNeedsWorkspace as e:
+        log.warning("google sign-in refused for %s: staff address on a personal Google account", e)
+        raise HTTPException(403, f"Team addresses on {config.STAFF_DOMAIN} sign in with an email code, not Google.")
     if not user:
         raise HTTPException(403, "Google couldn't verify that account. Try again.")
     # Replay protection: the token must carry the nonce we issued to this browser, used once.
