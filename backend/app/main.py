@@ -654,6 +654,8 @@ def _disposition(kind: str, name: str) -> str:
     from urllib.parse import quote
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     fallback = re.sub(r"[^A-Za-z0-9._ ()-]", "_", plain).strip() or "document"
+    if fallback.startswith("."):  # nothing left of the name but its extension (e.g. an all-Cyrillic name)
+        fallback = "file" + fallback
     return f"{kind}; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
 
 

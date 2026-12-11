@@ -1210,7 +1210,10 @@ html.pt-cart-lock body { overflow: clip; }
 .pt-files .pt-iconbtn { width: 28px; height: 28px; }
 label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
 @media (max-width: 640px) {
-  .pt-files li { flex-wrap: wrap; }
-  .pt-files small { margin-left: 0; width: 100%; white-space: normal; }
-  .pt-files .pt-iconbtn { width: 44px; height: 44px; margin-left: auto; }
+  .pt-files li { flex-wrap: wrap; row-gap: 2px; padding-right: 6px; }
+  .pt-files a { flex: 1 1 100%; }
+  .pt-files small { flex: 1; margin-left: 0; white-space: normal; }
+  .pt-files .pt-iconbtn { width: 44px; height: 44px; margin: -6px 0 -8px auto; }
+  /* order lines card: big totals (e.g. 1.200 units) must not be cut off with an ellipsis */
+  .pt-tr--lines .pt-td-main { overflow: visible; text-overflow: clip; }
 }

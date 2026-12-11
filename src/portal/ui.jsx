@@ -34,6 +34,8 @@ export function Icon({ name }) {
 export const money = (p) => (p == null ? '' : `${(p / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' })} €`);
 
 // File sizes in the same Italian format: 840 KB, 2,4 MB.
+// "1 unit", "1.200 units" (Italian grouping, English portal text).
+export const unitsLabel = (n) => `${n.toLocaleString('it-IT', { useGrouping: 'always' })} unit${n === 1 ? '' : 's'}`;
 export const fmtSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB`
   : `${(n / 1024 / 1024).toLocaleString('it-IT', { maximumFractionDigits: 1 })} MB`);
 

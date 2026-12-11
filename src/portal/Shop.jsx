@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, docUrl } from './api.js';
-import { Empty, Icon, Stat, fmtDate, fmtSize, money } from './ui.jsx';
+import { Empty, Icon, Stat, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
 
 export const ORDER_STATUS = {
   pending: ['Pending', 'pending'],
@@ -414,7 +414,7 @@ export function MyOrders({ justPlaced }) {
           {orders.map((o) => (
             <article key={o.id} className={`pt-app-row ${open === o.id ? 'is-open' : ''}`}>
               <button className="pt-app-row__head" onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>
-                <div><strong>{o.ref}</strong><span>{o.items.length} product{o.items.length === 1 ? '' : 's'} · {o.items.reduce((s, i) => s + i.qty, 0).toLocaleString('it-IT', { useGrouping: 'always' })} units</span></div>
+                <div><strong>{o.ref}</strong><span>{o.items.length} product{o.items.length === 1 ? '' : 's'} · {unitsLabel(o.items.reduce((s, i) => s + i.qty, 0))}</span></div>
                 <span className="pt-app-row__meta">{money(o.total_pence)}<br />{fmtDate(o.created_at)}</span>
                 <OrderStatus status={o.status} />
               </button>
