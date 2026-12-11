@@ -300,9 +300,6 @@ def auth_google(body: GoogleIn, request: Request, response: Response):
         user = security.verify_google(body.credential)
     except RuntimeError:
         raise HTTPException(502, "Couldn't reach Google. Try again.")
-    except security.StaffNeedsWorkspace as e:
-        log.warning("google sign-in refused for %s: staff address on a personal Google account", e)
-        raise HTTPException(403, f"Team addresses on {config.STAFF_DOMAIN} sign in with an email code, not Google.")
     if not user:
         raise HTTPException(403, "Google couldn't verify that account. Try again.")
     # Replay protection: the token must carry the nonce we issued to this browser, used once.
@@ -310,6 +307,8 @@ def auth_google(body: GoogleIn, request: Request, response: Response):
         raise HTTPException(403, "Sign-in expired. Please try again.")
     response.delete_cookie(config.NONCE_COOKIE, path="/", secure=config.COOKIE_SECURE, httponly=True, samesite="strict")
     role = "admin" if user["staff"] else "customer"
+    if user["staff"] and not user["workspace"]:
+        log.info("admin %s signed in with a personal Google account", user["email"])
     return start_session(response, request, user["email"], role, user["name"], provider="google")
 
 

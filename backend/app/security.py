@@ -84,13 +84,9 @@ def rate_limited(key: str, limit: int, window: int) -> bool:
     return len(q) > limit
 
 
-class StaffNeedsWorkspace(Exception):
-    """A @staff-domain address on a personal Google account, not one issued by our Workspace."""
-
-
 def verify_google(credential: str) -> dict | None:
     """Ask Google to validate the ID token. Any verified Google account is accepted;
-    the caller decides the role. Staff = Workspace account (hd) on our domain."""
+    the caller decides the role. Staff = verified address on our domain."""
     try:
         # POST, so the token never ends up in a URL (or in a request log line).
         r = httpx.post(
@@ -113,10 +109,11 @@ def verify_google(credential: str) -> dict | None:
     )
     if not valid:
         return None
-    hosted = str(t.get("hd", "")).lower()
-    if is_staff_email(email) and hosted != config.STAFF_DOMAIN:
-        raise StaffNeedsWorkspace(email)  # our domain, but not issued by our Workspace: refuse
-    return {"email": email, "name": t.get("name", ""), "staff": is_staff_email(email), "nonce": t.get("nonce", "")}
+    # Our mail is not on Google Workspace, so team addresses arrive as personal Google accounts (no hd claim).
+    # Owner's decision (Dec 2026): accept them, like an email code to the same mailbox. Note the trade-off:
+    # such a Google account keeps working after the mailbox is taken away, so a leaver needs their Google account removed or the staff domain check tightened.
+    return {"email": email, "name": t.get("name", ""), "staff": is_staff_email(email), "nonce": t.get("nonce", ""),
+            "workspace": str(t.get("hd", "")).lower() == config.STAFF_DOMAIN}
 
 
 def verify_turnstile(token: str, ip: str, action: str) -> bool:
