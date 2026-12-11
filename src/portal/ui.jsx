@@ -1,5 +1,6 @@
 // Shared building blocks for the portal screens.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 export const ICONS = {
   overview: 'M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z',
   shipments: 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
@@ -222,3 +223,36 @@ export function saveCsv(name, cols, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export const csvDate = (t) => (t ? new Date(t * 1000).toLocaleDateString('it-IT') : '');
+
+// A dialog over the page: centred on a computer, a sheet from the bottom on phones. Escape, the scrim or Close shut it.
+export function Dialog({ title, onClose, className = '', children }) {
+  const close = useRef(null);
+  const id = useId();
+  const done = useRef(onClose);
+  done.current = onClose;
+  useEffect(() => {
+    const back = document.activeElement;
+    close.current?.focus();
+    const esc = (e) => { if (e.key === 'Escape') done.current(); };
+    document.addEventListener('keydown', esc);
+    document.documentElement.classList.add('pt-modal-open');
+    return () => {
+      document.removeEventListener('keydown', esc);
+      document.documentElement.classList.remove('pt-modal-open');
+      back?.focus?.(); // focus returns to the button that opened it
+    };
+  }, []);
+  return createPortal(
+    <div className="pt-modal">
+      <div className="pt-modal__scrim" onClick={onClose} />
+      <section className={`pt-modal__panel ${className}`} role="dialog" aria-modal="true" aria-labelledby={id}>
+        <header>
+          <h3 id={id}>{title}</h3>
+          <button ref={close} type="button" className="pt-iconbtn" onClick={onClose} aria-label="Close" title="Close"><Icon name="x" /></button>
+        </header>
+        {children}
+      </section>
+    </div>,
+    document.body,
+  );
+}

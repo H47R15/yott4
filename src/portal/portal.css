@@ -1257,14 +1257,27 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
   .pt-period.pt-phead--tools > .pt-filter .pt-filter__menu { right: 0; }
 }
 
-/* Invoices export cards on phones: a 2×2 grid of tap targets, title only (the descriptions are for the computer view) */
+/* Dialog (Invoices export): centred on a computer, a sheet from the bottom on phones */
+html.pt-modal-open { overflow: hidden; }
+.pt-modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; }
+.pt-modal__scrim { position: absolute; inset: 0; background: rgba(10,14,22,0.45); animation: pt-dlg-fade 0.25s ease; }
+.pt-modal__panel { position: relative; width: min(620px, 100%); max-height: calc(100svh - 48px); overflow: auto; overscroll-behavior: contain;
+  padding: 22px 24px 24px; border-radius: 22px; background: #fff; color: var(--ink);
+  box-shadow: 0 1px 2px rgba(16,24,40,0.06), 0 30px 80px -20px rgba(16,24,40,0.35); animation: pt-dlg-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pt-modal__panel > header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.pt-modal__panel > header h3 { flex: 1; margin: 0; font-size: 20px; line-height: 1.25; }
+.pt-modal__panel > header .pt-iconbtn { margin: -6px -8px 0 0; width: 44px; height: 44px; }
+.pt-modal__panel > .pt-chip { display: inline-block; margin-bottom: 16px; }
+.pt-modal__panel .pt-exports { grid-template-columns: 1fr; gap: 10px; }
+.pt-modal__panel .pt-note { margin-bottom: 0; }
+@keyframes pt-dlg-fade { from { opacity: 0; } }
+@keyframes pt-dlg-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes pt-dlg-up { from { opacity: 0; transform: translateY(40px); } }
 @media (max-width: 640px) {
-  .pt-exports { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pt-exp { flex-direction: column; gap: 8px; min-height: 92px; padding: 12px; }
-  .pt-exp .pt-ico { margin: 0; width: 20px; height: 20px; }
-  .pt-exp strong { font-size: 13.5px; line-height: 1.3; }
-  .pt-exp small { display: none; }
+  .pt-modal { padding: 0; place-items: end stretch; }
+  .pt-modal__panel { width: 100%; max-height: 92svh; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; animation-name: pt-dlg-up; }
 }
+@media (prefers-reduced-motion: reduce) { .pt-modal__scrim, .pt-modal__panel { animation: none; } }
 
 /* staff pre-order form: one row per product line */
 .pt-olines { display: grid; gap: 10px; justify-items: start; }

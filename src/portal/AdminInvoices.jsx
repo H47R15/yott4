@@ -1,7 +1,7 @@
 // Staff: every invoice and credit note, payments, and exports for the accountant (commercialista).
 import { useEffect, useState } from 'react';
 import { api, docUrl, exportUrl } from './api.js';
-import { Empty, FilterMenu, Icon, ListToolbar, Stat, matches, money } from './ui.jsx';
+import { Dialog, Empty, FilterMenu, Icon, ListToolbar, Stat, matches, money } from './ui.jsx';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const qStart = (d) => new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1);
@@ -32,12 +32,40 @@ const KIND_TEST = {
   credit: (i) => i.kind === 'credit',
 };
 
+// The accountant's downloads for the chosen period, opened from Export on the invoice list.
+function ExportDialog({ range, onClose }) {
+  return (
+    <Dialog title="Export for your accountant" onClose={onClose} className="pt-export">
+      <span className="pt-chip">{nice(range[0])} to {nice(range[1])}</span>
+      <div className="pt-exports">
+        <a className="pt-exp" href={exportUrl('records.zip', range[0], range[1])}>
+          <Icon name="download" /><div><strong>Full records pack (.zip)</strong><small>Courtesy copies of every invoice and credit note, the sales ledger, IVA summary and EU sales list. Send this to your accountant.</small></div>
+        </a>
+        <a className="pt-exp" href={exportUrl('sales-ledger.csv', range[0], range[1])}>
+          <Icon name="download" /><div><strong>Sales ledger (.csv)</strong><small>One row per document with taxable amount, IVA, total, customer VAT number and SDI code. Opens in Excel.</small></div>
+        </a>
+        <a className="pt-exp" href={exportUrl('iva-summary.csv', range[0], range[1])}>
+          <Icon name="download" /><div><strong>IVA return figures (.csv)</strong><small>Sales side of the periodic IVA return (LIPE) for the period. Your accountant adds purchases.</small></div>
+        </a>
+        <a className="pt-exp" href={exportUrl('intra-eu-sales.csv', range[0], range[1])}>
+          <Icon name="download" /><div><strong>EU sales list (.csv)</strong><small>Non-taxable sales to other EU countries, per customer VAT number, for Intrastat.</small></div>
+        </a>
+      </div>
+      <p className="pt-note pt-note--plain">
+        The legal invoices are the electronic ones on the SdI: these figures help your accountant check them and file the IVA return.
+        Records are grouped by date of supply. Issued invoices can't be edited or deleted, so the numbers always match what customers received. Keep records for 10 years.
+      </p>
+    </Dialog>
+  );
+}
+
 export default function AdminInvoices() {
   const P = presets();
   const [range, setRange] = useState([P[0][1], P[0][2]]);
   const [data, setData] = useState(null);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('all');
+  const [exporting, setExporting] = useState(false);
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState('');
   const [paid, setPaid] = useState('');
@@ -85,30 +113,12 @@ export default function AdminInvoices() {
         <Stat label="Unpaid" value={data ? money(unpaid.reduce((t, i) => t + i.gross_pence, 0)) : null} note={data ? `${unpaid.length} open, ${overdue.length} overdue` : ''} />
       </div>
 
-      <section className="pt-panel pt-export">
-        <header><h3>Export for your accountant</h3><span className="pt-chip">{nice(range[0])} to {nice(range[1])}</span></header>
-        <div className="pt-exports">
-          <a className="pt-exp" href={exportUrl('records.zip', range[0], range[1])}>
-            <Icon name="download" /><div><strong>Full records pack (.zip)</strong><small>Courtesy copies of every invoice and credit note, the sales ledger, IVA summary and EU sales list. Send this to your accountant.</small></div>
-          </a>
-          <a className="pt-exp" href={exportUrl('sales-ledger.csv', range[0], range[1])}>
-            <Icon name="download" /><div><strong>Sales ledger (.csv)</strong><small>One row per document with taxable amount, IVA, total, customer VAT number and SDI code. Opens in Excel.</small></div>
-          </a>
-          <a className="pt-exp" href={exportUrl('iva-summary.csv', range[0], range[1])}>
-            <Icon name="download" /><div><strong>IVA return figures (.csv)</strong><small>Sales side of the periodic IVA return (LIPE) for the period. Your accountant adds purchases.</small></div>
-          </a>
-          <a className="pt-exp" href={exportUrl('intra-eu-sales.csv', range[0], range[1])}>
-            <Icon name="download" /><div><strong>EU sales list (.csv)</strong><small>Non-taxable sales to other EU countries, per customer VAT number, for Intrastat.</small></div>
-          </a>
-        </div>
-        <p className="pt-note pt-note--plain">
-          The legal invoices are the electronic ones on the SdI: these figures help your accountant check them and file the IVA return.
-          Records are grouped by date of supply. Issued invoices can't be edited or deleted, so the numbers always match what customers received. Keep records for 10 years.
-        </p>
-      </section>
 
       <section className="pt-panel">
-        <ListToolbar q={q} onQ={setQ} placeholder="Search number, customer, order" filters={KINDS} filter={kind} onFilter={setKind} />
+        <ListToolbar q={q} onQ={setQ} placeholder="Search number, customer, order" filters={KINDS} filter={kind} onFilter={setKind}>
+          <button className="btn btn--small btn--ghost" onClick={() => setExporting(true)} aria-label="Export for your accountant" title="Export for your accountant"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>
+        </ListToolbar>
+        {exporting && <ExportDialog range={range} onClose={() => setExporting(false)} />}
         {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
         {error && <p className="pt-error">{error}</p>}
         {!data ? <Empty icon="invoices" title="Loading…" text="" /> : !data.items.length ? (
