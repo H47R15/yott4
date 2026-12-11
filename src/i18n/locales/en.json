@@ -11,7 +11,8 @@
     "games": "Games",
     "process": "Process",
     "signIn": "Sign in",
-    "quote": "Get a quote"
+    "quote": "Get a quote",
+    "quoteShort": "Quote"
   },
   "hero": {
     "eyebrow": "Logistics · Merchandise · Video Games",
@@ -61,5 +62,9 @@
     "doneTitle": "You're in",
     "doneSub": "Opening your dashboard…",
     "help": "Need help?"
+  },
+  "footer": {
+    "x": "Yott4 on X",
+    "facebook": "Yott4 on Facebook"
   }
 }

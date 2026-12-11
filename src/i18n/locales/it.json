@@ -11,7 +11,8 @@
     "games": "Videogiochi",
     "process": "Processo",
     "signIn": "Accedi",
-    "quote": "Richiedi un preventivo"
+    "quote": "Richiedi un preventivo",
+    "quoteShort": "Preventivo"
   },
   "hero": {
     "eyebrow": "Logistica · Merchandising · Videogiochi",
@@ -61,5 +62,9 @@
     "doneTitle": "Accesso eseguito",
     "doneSub": "Apertura della dashboard…",
     "help": "Serve aiuto?"
+  },
+  "footer": {
+    "x": "Yott4 su X",
+    "facebook": "Yott4 su Facebook"
   }
 }
