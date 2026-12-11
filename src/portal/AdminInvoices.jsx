@@ -1,7 +1,7 @@
 // Staff: every invoice and credit note, payments, and exports for the accountant (commercialista).
 import { useEffect, useState } from 'react';
 import { api, docUrl, exportUrl } from './api.js';
-import { Empty, FilterMenu, Icon, Stat, money } from './ui.jsx';
+import { Empty, FilterMenu, Icon, ListToolbar, Stat, matches, money } from './ui.jsx';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const qStart = (d) => new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1);
@@ -23,10 +23,21 @@ function presets() {
 const nice = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const TREAT = { standard: 'IVA 22%', zero: 'Non-taxable (EU or export)', reverse: 'Reverse charge (art. 17 c.6)', none: 'No IVA' };
 
+const KINDS = [['all', 'All'], ['unpaid', 'Unpaid'], ['overdue', 'Overdue'], ['paid', 'Paid'], ['credit', 'Credit notes']];
+const KIND_TEST = {
+  all: () => true,
+  unpaid: (i) => i.kind === 'invoice' && i.status === 'issued',
+  overdue: (i, today) => i.kind === 'invoice' && i.status === 'issued' && i.due_date && i.due_date < today,
+  paid: (i) => i.kind === 'invoice' && i.status === 'paid',
+  credit: (i) => i.kind === 'credit',
+};
+
 export default function AdminInvoices() {
   const P = presets();
   const [range, setRange] = useState([P[0][1], P[0][2]]);
   const [data, setData] = useState(null);
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState('all');
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState('');
   const [paid, setPaid] = useState('');
@@ -46,6 +57,7 @@ export default function AdminInvoices() {
   const s = data?.summary || {};
   const unpaid = (data?.items || []).filter((i) => i.kind === 'invoice' && i.status === 'issued');
   const overdue = unpaid.filter((i) => i.due_date && i.due_date < iso(new Date()));
+  const shown = (data?.items || []).filter((i) => KIND_TEST[kind](i, iso(new Date())) && matches(i, q));
 
   return (
     <>
@@ -96,15 +108,17 @@ export default function AdminInvoices() {
       </section>
 
       <section className="pt-panel">
-        <header><h3>Invoices and credit notes</h3>{data && <span className="pt-chip">{data.items.length} in period</span>}</header>
+        <ListToolbar q={q} onQ={setQ} placeholder="Search number, customer, order" filters={KINDS} filter={kind} onFilter={setKind} />
         {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
         {error && <p className="pt-error">{error}</p>}
         {!data ? <Empty icon="invoices" title="Loading…" text="" /> : !data.items.length ? (
           <Empty icon="invoices" title="No invoices in this period"
             text={data.bankReady ? 'Issue an invoice from a confirmed order in Shipments.' : 'Issue invoices from confirmed orders in Shipments. Until you add bank details in Settings, invoices ask customers to contact you for them.'} />
+        ) : !shown.length ? (
+          <Empty icon="invoices" title="Nothing matches" text="Try another search or filter." />
         ) : (
           <div className="pt-apps">
-            {data.items.map((i) => (
+            {shown.map((i) => (
               <article key={i.id} className={`pt-app-row ${open === i.id ? 'is-open' : ''}`}>
                 <button className="pt-app-row__head" onClick={() => { setOpen(open === i.id ? null : i.id); setReason(''); setPaid(iso(new Date())); }} aria-expanded={open === i.id}>
                   <div><strong>{i.number} · {i.customer}</strong><span>{i.kind === 'credit' ? `Credits ${i.credits_number}` : i.order_ref} · {TREAT[i.vat_treatment]} · supplied {nice(i.supply_date)}</span></div>

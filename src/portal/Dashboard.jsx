@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LogoMark from '../LogoMark.jsx';
 import { api, docUrl, panelFor } from './api.js';
-import { Empty, Icon, Stat, fmtDate, useScrollableTabs } from './ui.jsx';
+import { Empty, Icon, ListToolbar, Stat, fmtDate, matches, useScrollableTabs } from './ui.jsx';
 import Wholesale from './Wholesale.jsx';
 import AdminOrders from './AdminOrders.jsx';
 import { CustomerOverview, Catalogue, CartDrawer, MyOrders, MyInvoices, useCart, usePruneCart, cartUnits } from './Shop.jsx';
@@ -261,6 +261,7 @@ function MyAccount({ me }) {
 
 function Applications() {
   const [filter, setFilter] = useState('pending');
+  const [q, setQ] = useState('');
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
   const [note, setNote] = useState('');
@@ -279,23 +280,17 @@ function Applications() {
 
   return (
     <section className="pt-panel">
-      <header>
-        <h3>Trade applications</h3>
-        <div className="pt-tabs" role="tablist">
-          {['pending', 'approved', 'rejected', 'all'].map((f) => (
-            <button key={f} role="tab" aria-selected={filter === f} className={filter === f ? 'is-on' : ''} onClick={() => setFilter(f)}>
-              {f === 'all' ? 'All' : STATUS_LABEL[f]}
-            </button>
-          ))}
-        </div>
-      </header>
+      <ListToolbar q={q} onQ={setQ} placeholder="Search company, name, email, VAT number" filter={filter} onFilter={setFilter}
+        filters={['pending', 'approved', 'rejected', 'all'].map((f) => [f, f === 'all' ? 'All' : STATUS_LABEL[f]])} />
       {error && <p className="pt-error">{error}</p>}
       {!rows ? <Empty icon="customers" title="Loading…" text="" /> : !rows.length ? (
         <Empty icon="customers" title={filter === 'pending' ? 'Nothing waiting' : 'None here'}
           text={filter === 'pending' ? 'New applications appear here, and we email b2b@ when one arrives.' : 'No applications with this status yet.'} />
+      ) : !rows.some((a) => matches(a, q)) ? (
+        <Empty icon="customers" title="Nothing matches" text="Try another search or status." />
       ) : (
         <div className="pt-apps">
-          {rows.map((a) => (
+          {rows.filter((a) => matches(a, q)).map((a) => (
             <article key={a.user_id} className={`pt-app-row ${open === a.user_id ? 'is-open' : ''}`}>
               <button className="pt-app-row__head" onClick={() => { setOpen(open === a.user_id ? null : a.user_id); setNote(a.review_note || ''); }}>
                 <div>
@@ -389,6 +384,7 @@ function Applications() {
 
 function Messages({ onCount }) {
   const [filter, setFilter] = useState('inbox');
+  const [q, setQ] = useState('');
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(null);
   const [error, setError] = useState('');
@@ -417,21 +413,17 @@ function Messages({ onCount }) {
 
   return (
     <section className="pt-panel">
-      <header>
-        <h3>Quote requests</h3>
-        <div className="pt-tabs" role="tablist">
-          {[['inbox', 'Inbox'], ['new', 'Unread'], ['archived', 'Archived'], ['all', 'All']].map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>{label}</button>
-          ))}
-        </div>
-      </header>
+      <ListToolbar q={q} onQ={setQ} placeholder="Search name, company, email, message" filter={filter} onFilter={setFilter}
+        filters={[['inbox', 'Inbox'], ['new', 'Unread'], ['archived', 'Archived'], ['all', 'All']]} />
       {error && <p className="pt-error">{error}</p>}
       {!rows ? <Empty icon="messages" title="Loading…" text="" /> : !rows.length ? (
         <Empty icon="messages" title={filter === 'archived' ? 'Nothing archived' : 'No messages'}
           text="Requests sent from the contact form on the website appear here, and we email b2b@ when one arrives." />
+      ) : !rows.some((m) => matches(m, q)) ? (
+        <Empty icon="messages" title="Nothing matches" text="Try another search or folder." />
       ) : (
         <div className="pt-apps">
-          {rows.map((m) => (
+          {rows.filter((m) => matches(m, q)).map((m) => (
             <article key={m.id} className={`pt-app-row pt-msg ${open === m.id ? 'is-open' : ''} ${m.status === 'new' ? 'is-new' : ''}`}>
               <button className="pt-app-row__head" onClick={() => toggle(m)} aria-expanded={open === m.id}>
                 <div>

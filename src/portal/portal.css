@@ -1247,12 +1247,7 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
   .pt-phead--tools .pt-actions > .btn .pt-btnlabel { display: none; }
   .pt-phead--tools .pt-actions .pt-ico { width: 20px; height: 20px; }
   .pt-phead--tools .pt-filter .btn { --h: 44px; height: 44px; padding: 0 14px; gap: 8px; }
-  /* Orders: the filter sits on the title row, at the right */
-  .pt-phead--tools > .pt-filter--end { display: block; margin: 0 0 0 auto; }
-  .pt-filter--end .btn { padding: 0 12px; }
-  .pt-filter--end .btn .pt-ico:last-child { display: none; }
   .pt-phead--tools > .pt-filter { display: block; }
-  .pt-filter--end .pt-filter__menu { left: auto; right: 0; }
   /* Invoices: period menu on its own row above the two dates */
   .pt-period.pt-phead--tools > .pt-filter .btn { width: 100%; justify-content: flex-start; }
   .pt-period.pt-phead--tools > .pt-filter .btn .pt-ico:last-child { margin-left: auto; }

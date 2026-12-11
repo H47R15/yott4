@@ -1,7 +1,7 @@
 // Staff wholesale table. WSP (our buying price) is staff only; customers see SRP.
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { Empty, FilterMenu, Icon, Stat, fmtDate, money } from './ui.jsx';
+import { Empty, Icon, ListToolbar, Stat, fmtDate, money } from './ui.jsx';
 
 const CSV_COLS = ['sku', 'name', 'platform', 'region', 'wsp', 'srp', 'quantity', 'delivery', 'visible'];
 const BLANK = { sku: '', name: '', platform: '', region: '', wsp: '', srp: '', stock: '0', lead_time: '', active: true };
@@ -319,21 +319,11 @@ export default function Wholesale() {
       )}
 
       <section className="pt-panel">
-        <header className="pt-phead pt-phead--tools">
-          <div className="pt-tabs" role="tablist">
-            {VIEWS.map(([k, label]) => (
-              <button key={k} role="tab" aria-selected={view === k} className={view === k ? 'is-on' : ''} onClick={() => setView(k)}>{label}</button>
-            ))}
-          </div>
-          <input className="pt-search" type="search" placeholder="Search name, SKU, platform, region" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="pt-actions">
-            {/* phones: the filter tabs fold into this menu */}
-            <FilterMenu options={VIEWS} value={view} onChange={setView} />
+        <ListToolbar q={q} onQ={setQ} placeholder="Search name, SKU, platform, region" filters={VIEWS} filter={view} onFilter={setView}>
             <button className="btn btn--small" onClick={() => setEdit('new')} aria-label="Add product" title="Add product"><Icon name="plus" /><span className="pt-btnlabel">Add product</span></button>
             <button className="btn btn--small btn--ghost" onClick={() => setEdit('import')} aria-label="Import from CSV" title="Import from CSV"><Icon name="upload" /><span className="pt-btnlabel">Import</span></button>
             <button className="btn btn--small btn--ghost" disabled={!all.length} onClick={() => downloadCsv(all)} aria-label="Export to CSV" title="Export to CSV"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>
-          </div>
-        </header>
+        </ListToolbar>
         {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
         {error && <p className="pt-error">{error}</p>}
         {!items ? <Empty icon="wholesale" title="Loading…" text="" /> : !all.length ? (

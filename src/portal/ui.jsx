@@ -169,3 +169,36 @@ export function FilterMenu({ options, value, onChange, label: forced, end = fals
     </div>
   );
 }
+
+// Free-text search over a row: every word must appear somewhere in its text (nested items included).
+const rowText = (v) => (v == null ? '' : typeof v === 'object' ? Object.values(v).map(rowText).join(' ') : String(v));
+export const matches = (row, q) => {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = rowText(row).toLowerCase();
+  return words.every((w) => hay.includes(w));
+};
+
+// The one list header used on every page: no title (the page header already names it).
+// Computer: filter tabs, search, actions on one row. Phones: search on top, then the filter menu on the left and
+// icon-only actions on the right. Actions are .btn buttons with an aria-label and their text in .pt-btnlabel.
+export function ListToolbar({ q, onQ, placeholder = 'Search', filters, filter, onFilter, base, children }) {
+  return (
+    <header className="pt-phead pt-phead--tools">
+      {filters && (
+        <div className="pt-tabs" role="tablist">
+          {filters.map(([k, label]) => (
+            <button key={k || 'all'} role="tab" aria-selected={filter === k} className={filter === k ? 'is-on' : ''} onClick={() => onFilter(k)}>{label}</button>
+          ))}
+        </div>
+      )}
+      {onQ && <input className="pt-search" type="search" placeholder={placeholder} aria-label={placeholder} value={q} onChange={(e) => onQ(e.target.value)} />}
+      {(filters || children) && (
+        <div className="pt-actions">
+          {filters && <FilterMenu options={filters} value={filter} onChange={onFilter} base={base} />}
+          {children}
+        </div>
+      )}
+    </header>
+  );
+}

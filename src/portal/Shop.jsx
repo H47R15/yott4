@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, docUrl } from './api.js';
-import { Empty, Icon, Stat, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
+import { Empty, Icon, ListToolbar, Stat, fmtDate, fmtSize, matches, money, unitsLabel } from './ui.jsx';
 
 export const ORDER_STATUS = {
   pending: ['Pending', 'pending'],
@@ -107,17 +107,8 @@ export function Catalogue({ cart, barCart, setCart, onAdded, onOpenCart, cartOpe
   return (
     <div className={`pt-shop ${lines.length ? 'has-cartbar' : ''}`}>
       <section className="pt-panel">
-        <header className="pt-phead">
-          <h3>Product and price list</h3>
-          {items?.length > 0 && <input className="pt-search" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} />}
-        </header>
-        {plats.length > 1 && (
-          <div className="pt-tabs pt-tabs--cats" role="tablist">
-            {[['', 'All'], ...plats.map((c) => [c, c])].map(([k, label]) => (
-              <button key={k || 'all'} role="tab" aria-selected={plat === k} className={plat === k ? 'is-on' : ''} onClick={() => setPlat(k)}>{label}</button>
-            ))}
-          </div>
-        )}
+        <ListToolbar q={q} onQ={setQ} placeholder="Search product, platform, region, SKU"
+          filters={plats.length > 1 ? [['', 'All platforms'], ...plats.map((c) => [c, c])] : undefined} filter={plat} onFilter={setPlat} />
         {!items ? <Empty icon="products" title="Loading…" text="" /> : !items.length ? (
           <Empty icon="products" title="Your price list is being prepared"
             text="Trade prices will appear here. In the meantime, email b2b@yott4.com for a quote." />
@@ -392,9 +383,28 @@ function OrderLines({ order, staff = false }) {
 }
 export { OrderLines };
 
+const ORDER_VIEWS = [['all', 'All'], ['open', 'Open'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
+const ORDER_VIEW = {
+  all: () => true,
+  open: (o) => ['pending', 'confirmed', 'shipped'].includes(o.status),
+  delivered: (o) => o.status === 'delivered',
+  cancelled: (o) => o.status === 'cancelled',
+};
+const INV_VIEWS = [['all', 'All'], ['due', 'To pay'], ['overdue', 'Overdue'], ['paid', 'Paid'], ['credit', 'Credit notes']];
+const INV_VIEW = {
+  all: () => true,
+  due: (i) => i.kind === 'invoice' && i.status === 'issued',
+  overdue: (i, today) => i.kind === 'invoice' && i.status === 'issued' && i.due_date < today,
+  paid: (i) => i.kind === 'invoice' && i.status === 'paid',
+  credit: (i) => i.kind === 'credit',
+};
+
 export function MyOrders({ justPlaced }) {
   const [orders, setOrders] = useState(null);
   const [open, setOpen] = useState(justPlaced?.id ?? null);
+  const [q, setQ] = useState('');
+  const [view, setView] = useState('all');
+  const shown = (orders || []).filter((o) => ORDER_VIEW[view](o) && matches(o, q));
   useEffect(() => { api.myOrders().then(setOrders).catch(() => setOrders([])); }, []);
   // A download can complete the order, so look again once it has started.
   const refresh = useRef(0);
@@ -405,13 +415,15 @@ export function MyOrders({ justPlaced }) {
   };
   return (
     <section className="pt-panel">
-      <header><h3>Your orders</h3>{orders && <span className="pt-chip">{orders.length} order{orders.length === 1 ? '' : 's'}</span>}</header>
+      <ListToolbar q={q} onQ={setQ} placeholder="Search order or product" filters={ORDER_VIEWS} filter={view} onFilter={setView} />
       {justPlaced && <p className="pt-flash" role="status"><Icon name="check" /> Thanks! Pre-order {justPlaced.ref} is with our team. We've emailed you a copy.</p>}
       {!orders ? <Empty icon="orders" title="Loading…" text="" /> : !orders.length ? (
         <Empty icon="orders" title="No orders yet" text="Add products to your cart from the Products page and place a pre-order." />
+      ) : !shown.length ? (
+        <Empty icon="orders" title="Nothing matches" text="Try another search or filter." />
       ) : (
         <div className="pt-apps">
-          {orders.map((o) => (
+          {shown.map((o) => (
             <article key={o.id} className={`pt-app-row ${open === o.id ? 'is-open' : ''}`}>
               <button className="pt-app-row__head" onClick={() => setOpen(open === o.id ? null : o.id)} aria-expanded={open === o.id}>
                 <div><strong>{o.ref}</strong><span>{o.items.length} product{o.items.length === 1 ? '' : 's'} · {unitsLabel(o.items.reduce((s, i) => s + i.qty, 0))}</span></div>
@@ -501,10 +513,13 @@ export function CustomerOverview({ go }) {
 
 export function MyInvoices() {
   const [rows, setRows] = useState(null);
+  const [q, setQ] = useState('');
+  const [view, setView] = useState('all');
   useEffect(() => { api.myInvoices().then(setRows).catch(() => setRows([])); }, []);
   const today = new Date().toISOString().slice(0, 10);
   const nice = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const due = (rows || []).filter((i) => i.kind === 'invoice' && i.status === 'issued');
+  const shown = (rows || []).filter((i) => INV_VIEW[view](i, today) && matches(i, q));
   return (
     <>
       <div className="pt-stats">
@@ -512,13 +527,15 @@ export function MyInvoices() {
         <Stat label="Overdue" value={rows ? due.filter((i) => i.due_date < today).length : null} note="Past the due date" />
       </div>
       <section className="pt-panel">
-        <header><h3>Invoices and credit notes</h3></header>
+        <ListToolbar q={q} onQ={setQ} placeholder="Search number or order" filters={INV_VIEWS} filter={view} onFilter={setView} />
         {!rows ? <Empty icon="invoices" title="Loading…" text="" /> : !rows.length ? (
           <Empty icon="invoices" title="No invoices yet" text="We issue your invoice (fattura) once your order is confirmed. You'll get an email when it's ready." />
+        ) : !shown.length ? (
+          <Empty icon="invoices" title="Nothing matches" text="Try another search or filter." />
         ) : (
           <div className="pt-table pt-table--stack" role="table">
             <div className="pt-tr pt-tr--inv pt-th" role="row"><span>Document</span><span>Date</span><span>Due</span><span>Amount</span><span>Status</span></div>
-            {rows.map((i) => (
+            {shown.map((i) => (
               <div className="pt-tr pt-tr--inv" role="row" key={i.id}>
                 <a className="pt-td-main pt-linkcell" href={docUrl.invoice(i.number)} target="_blank" rel="noreferrer">{i.number}<small>{i.kind === 'credit' ? `Credit for ${i.credits_number}` : i.order_ref}</small></a>
                 <span data-label="Date">{nice(i.issue_date)}</span>
