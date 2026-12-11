@@ -26,6 +26,30 @@
     "ctaSecondary": "Our services",
     "scroll": "Scroll"
   },
+  "notFound": {
+    "docTitle": "Not found · Yott4",
+    "home": "Yott4 home",
+    "portal": "Client portal",
+    "eyebrow": "Error 404",
+    "eyebrowDoc": "Not on this account",
+    "title": "Page not",
+    "titleEm": "found",
+    "titleDoc": "Can't find that",
+    "lede": "The link may be old or mistyped. Everything we do is a click away from the home page.",
+    "ledeDocMe": "You're signed in as <b>{{email}}</b>, and this {{noun}} isn't on that account. If it was sent to a different email address, sign in with that one.",
+    "ledeDoc": "Sign in with the email address this {{noun}} was sent to.",
+    "switch": "Sign in with another email",
+    "signIn": "Sign in",
+    "toHome": "Go to the home page",
+    "toPortal": "Back to your portal",
+    "portalSignIn": "Client portal sign in",
+    "doc": {
+      "agreement": ["signed copy", "signed copy of our terms"],
+      "invoice": ["invoice", "invoice"],
+      "proforma": ["pro forma", "pro forma invoice"],
+      "kyc": ["document", "document"]
+    }
+  },
   "login": {
     "docTitle": "Sign in · Yott4",
     "home": "Yott4 home",

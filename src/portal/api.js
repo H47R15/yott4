@@ -49,8 +49,14 @@ export const api = {
   companyLookup: (number, country) => call('GET', `/api/company-lookup/${encodeURIComponent(number)}?country=${encodeURIComponent(country || 'IT')}`),
   removeDocument: (id) => call('POST', `/api/application/documents/${id}/remove`, {}),
   terms: () => call('GET', '/api/terms'),
-  signTerms: (version, name, title, agree, specificApproval) =>
-    call('POST', '/api/terms/sign', { version, name, title, agree, specific_approval: specificApproval }),
+  signTerms: (version, name, title, agree, specificApproval, strokes) =>
+    call('POST', '/api/terms/sign', { version, name, title, agree, specific_approval: specificApproval, strokes }),
+  phoneLink: (version, name, title) => call('POST', '/api/terms/phone-link', { version, name, title }),
+  phoneLinkSigner: (id, name, title) => call('POST', `/api/terms/phone-link/${id}/signer`, { name, title }),
+  phoneLinkStatus: (id) => call('GET', `/api/terms/phone-link/${id}`),
+  signPage: (token) => call('GET', `/api/sign/${encodeURIComponent(token)}`),
+  signOnPhone: (token, strokes, agree, specificApproval) =>
+    call('POST', `/api/sign/${encodeURIComponent(token)}`, { strokes, agree, specific_approval: specificApproval }),
 };
 
 // Uploads send the file itself as the body (PDF, JPG or PNG, up to 10 MB).

@@ -26,6 +26,30 @@
     "ctaSecondary": "I nostri servizi",
     "scroll": "Scorri"
   },
+  "notFound": {
+    "docTitle": "Pagina non trovata · Yott4",
+    "home": "Home Yott4",
+    "portal": "Area clienti",
+    "eyebrow": "Errore 404",
+    "eyebrowDoc": "Non su questo account",
+    "title": "Pagina non",
+    "titleEm": "trovata",
+    "titleDoc": "Non troviamo",
+    "lede": "Il link potrebbe essere vecchio o scritto male. Dalla home page trovi tutto quello che facciamo.",
+    "ledeDocMe": "Hai effettuato l'accesso come <b>{{email}}</b> e questo {{noun}} non è su questo account. Se ti è stato inviato a un altro indirizzo email, accedi con quello.",
+    "ledeDoc": "Accedi con l'indirizzo email a cui è stato inviato questo {{noun}}.",
+    "switch": "Accedi con un'altra email",
+    "signIn": "Accedi",
+    "toHome": "Vai alla home page",
+    "toPortal": "Torna alla tua area clienti",
+    "portalSignIn": "Accedi all'area clienti",
+    "doc": {
+      "agreement": ["la copia firmata", "documento firmato"],
+      "invoice": ["la fattura", "documento"],
+      "proforma": ["la fattura proforma", "documento"],
+      "kyc": ["il documento", "documento"]
+    }
+  },
   "login": {
     "docTitle": "Accedi · Yott4",
     "home": "Home Yott4",

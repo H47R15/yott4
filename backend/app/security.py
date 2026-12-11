@@ -58,6 +58,15 @@ def new_session_token() -> tuple[str, str]:
     return token, hash_token(token)
 
 
+def new_token() -> str:
+    """Random URL-safe secret, e.g. for a one-time link."""
+    return secrets.token_urlsafe(32)
+
+
+def hash_secret(value: str) -> str:
+    return _hmac(value)
+
+
 def hash_token(token: str) -> str:
     return _hmac(f"session:{token}")
 

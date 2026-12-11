@@ -199,6 +199,8 @@ h2{font-size:15px;margin:24px 0 6px}ol{padding-left:22px;margin:0}li{margin:0 0 
 .sig{margin-top:32px;padding:20px 22px;border:1px solid #cfe0f5;border-radius:10px;background:#f5f9fe}
 .sig h3{margin:0 0 10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7d8796}
 .sig .name{font:italic 26px Georgia,serif;margin:4px 0 10px}
+.sig .drawn{margin:4px 0 0;padding:4px 0 6px;border-bottom:1px solid #b9cfe8;max-width:360px}.sig .drawn svg{display:block;max-width:100%;max-height:120px;width:auto;height:auto}
+.sig .drawn+.name{font:600 14px Helvetica,Arial,sans-serif;margin:6px 0 14px}
 dl{margin:0;display:grid;grid-template-columns:170px 1fr;gap:3px 12px}dt{color:#7d8796}dd{margin:0;word-break:break-word}
 .foot{margin-top:28px;padding-top:14px;border-top:1px solid #e3e8ef;color:#7d8796;font-size:11.5px}
 @media print{body{background:#fff}.bar{display:none}.doc{margin:0;max-width:none;box-shadow:none;border-radius:0;padding:0}@page{size:A4;margin:16mm}}
@@ -210,9 +212,65 @@ def _e(v) -> str:
     return html.escape(str(v or ""))
 
 
+MAX_STROKES = 80
+MAX_POINTS = 3000
+
+
+def clean_strokes(raw) -> list[list[tuple[float, float]]]:
+    """A drawn signature as pen strokes of (x, y) points in screen pixels. Raises ValueError if it isn't one."""
+    if not isinstance(raw, list) or not 0 < len(raw) <= MAX_STROKES:
+        raise ValueError("Please draw your signature")
+    out, total = [], 0
+    for stroke in raw:
+        if not isinstance(stroke, list) or not stroke:
+            raise ValueError("Please draw your signature")
+        pts = []
+        for p in stroke:
+            if not (isinstance(p, (list, tuple)) and len(p) == 2):
+                raise ValueError("Please draw your signature")
+            x, y = float(p[0]), float(p[1])
+            if not (0 <= x <= 4000 and 0 <= y <= 4000):
+                raise ValueError("Please draw your signature")
+            pts.append((round(x, 1), round(y, 1)))
+        total += len(pts)
+        out.append(pts)
+    if total > MAX_POINTS:
+        raise ValueError("That signature is too detailed. Clear it and sign again.")
+    xs = [x for st in out for x, _ in st]
+    ys = [y for st in out for _, y in st]
+    if total < 8 or max(max(xs) - min(xs), max(ys) - min(ys)) < 30:
+        raise ValueError("Your signature is too small. Please sign across the box.")
+    return out
+
+
+def signature_svg(strokes: list[list[tuple[float, float]]]) -> str:
+    """Smooth pen lines, cropped to the signature. Built from numbers only, so it is safe to embed."""
+    pad = 6
+    xs = [x for st in strokes for x, _ in st]
+    ys = [y for st in strokes for _, y in st]
+    x0, y0 = min(xs) - pad, min(ys) - pad
+    w, h = max(xs) - x0 + pad, max(ys) - y0 + pad
+    paths = []
+    for st in strokes:
+        pts = [(x - x0, y - y0) for x, y in st]
+        if len(pts) == 1:
+            x, y = pts[0]
+            paths.append(f"M{x:.1f} {y:.1f}l0.1 0")
+            continue
+        d = [f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"]
+        for (ax, ay), (bx, by) in zip(pts[1:], pts[2:]):
+            d.append(f"Q{ax:.1f} {ay:.1f} {(ax + bx) / 2:.1f} {(ay + by) / 2:.1f}")
+        d.append(f"L{pts[-1][0]:.1f} {pts[-1][1]:.1f}")
+        paths.append("".join(d))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.1f}" width="{w:.0f}" height="{h:.0f}" '
+            f'role="img" aria-label="Signature"><path d="{" ".join(paths)}" fill="none" stroke="#0a0e16" stroke-width="2.6" '
+            f'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
 def render_signed(s: dict, sig: dict) -> str:
     """The signed copy, stored as-is. sig: company, name, title, email, signed_at, ip, user_agent, sha256,
-    and specific_approval_at (when the separate art. 1341/1342 box was approved)."""
+    specific_approval_at (when the separate art. 1341/1342 box was approved), and optionally svg (the drawn
+    signature, from signature_svg) and via_note (where it was drawn)."""
     fmt = "%-d %B %Y at %H:%M:%S UTC"
     when = time.strftime(fmt, time.gmtime(sig["signed_at"]))
     secs = sections(s)
@@ -237,12 +295,14 @@ specifically approved clauses {_e(clauses)}, on {_e(approved_when)}.</p>""" if a
 {body}
 <section class="sig"><h3>Signed electronically</h3>
 <p>Signed for and on behalf of <b>{_e(sig['company'])}</b>, by a person confirming they are authorised to bind it:</p>
+{f'<div class="drawn">{sig["svg"]}</div>' if sig.get("svg") else ""}
 <p class="name">{_e(sig['name'])}</p>
 {approval}
 <dl><dt>Name</dt><dd>{_e(sig['name'])}</dd><dt>Position</dt><dd>{_e(sig['title'])}</dd>
 <dt>Signed in as</dt><dd>{_e(sig['email'])}</dd><dt>Date and time</dt><dd>{_e(when)}</dd>
 {f"<dt>Specific approval (art. 1341, 1342 c.c.)</dt><dd>{_e(approved_when)}</dd>" if approved_at else ""}
 <dt>IP address</dt><dd>{_e(sig['ip'])}</dd><dt>Browser</dt><dd>{_e(sig['user_agent'])}</dd>
+{f"<dt>Signature drawn on</dt><dd>{_e(sig['via_note'])}</dd>" if sig.get("via_note") else ""}
 <dt>Terms version</dt><dd>{_e(VERSION)}</dd><dt>Document fingerprint</dt><dd>SHA-256 {_e(sig['sha256'])}</dd></dl>
 </section>
 <p class="foot">{_e(billing.company_line(s))}

@@ -60,6 +60,32 @@ function Marquee({ items, reverse, className = '' }) {
   );
 }
 
+// Official logos (public/brands), shown in one colour so the band reads as a set.
+const BRANDS = [
+  { src: '/brands/playstation.svg', alt: 'PlayStation', h: 0.62 },
+  { src: '/brands/switch2.svg', alt: 'Nintendo Switch 2', h: 1.15 },
+  { src: '/brands/xbox.svg', alt: 'Xbox', h: 0.78 },
+  { src: '/brands/windows.svg', alt: 'PC', h: 0.7, label: 'PC' },
+  { src: '/brands/funko.svg', alt: 'Funko', h: 0.9 },
+];
+
+function BrandMarquee() {
+  const row = [...BRANDS, ...BRANDS, ...BRANDS, ...BRANDS];
+  return (
+    <div className="marquee marquee--brands" role="img" aria-label="We supply PlayStation, Nintendo Switch 2, Xbox, PC and Funko">
+      <div className="marquee__track" aria-hidden="true">
+        {row.map((b, i) => (
+          <span key={i} className="brand">
+            <img src={b.src} alt="" style={{ height: `${b.h}em` }} loading="lazy" draggable="false" />
+            {b.label && <b>{b.label}</b>}
+            <i>✦</i>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Tilt({ children, className = '' }) {
   const ref = useRef(null);
   const onMove = (e) => {
@@ -587,6 +613,7 @@ export default function App({ login = false }) {
       <Nav />
       <main>
         <Hero />
+        <BrandMarquee />
         <Manifesto />
         <Divisions />
         <Network />

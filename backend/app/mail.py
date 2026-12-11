@@ -4,6 +4,7 @@ Every email carries the same branded layout and a GDPR footer: who the controlle
 why the recipient got the email, where the privacy notice is, how to exercise their rights,
 and the company's registered office.
 """
+import base64
 import html as _html
 import logging
 
@@ -94,10 +95,12 @@ def _wrap(body: str, reason: str, preheader: str = "", short: bool = False) -> s
 
 
 def send(to: str, subject: str, text: str, html: str, reason: str, preheader: str = "", reply_to: str = "",
-         short: bool = False) -> None:
+         short: bool = False, attachments: list[tuple[str, bytes]] | None = None) -> None:
+    """attachments: (filename, bytes) pairs, e.g. the signed contract PDF."""
     text = text + _footer_text(reason, short)
     if not config.RESEND_API_KEY:
-        log.warning("[mail:log] to=%s subject=%s\n%s", to, subject, text)
+        log.warning("[mail:log] to=%s subject=%s attachments=%s\n%s", to, subject,
+                    [f"{n} ({len(b)} bytes)" for n, b in attachments or []], text)
         return
     r = httpx.post(
         "https://api.resend.com/emails",
@@ -109,6 +112,8 @@ def send(to: str, subject: str, text: str, html: str, reason: str, preheader: st
             "subject": subject,
             "text": text,
             "html": _wrap(html, reason, preheader, short),
+            **({"attachments": [{"filename": n, "content": base64.b64encode(b).decode()} for n, b in attachments]}
+               if attachments else {}),
         },
         timeout=10,
     )
@@ -179,6 +184,64 @@ def notify_new_application(app: dict, email: str) -> None:
         + _button(f"{config.SITE_URL}/admin", "Review in the admin panel"),
         reason="you are an administrator of the Yott4 client portal",
         preheader=f"{app['company_name']} applied for a trade account.",
+    )
+
+
+FORM_LABEL = {"it_company": "Italian company", "it_sole": "Italian sole trader",
+              "eu": "Business registered in another EU country", "overseas": "Business registered outside the EU"}
+
+
+def application_received(email: str, app: dict, documents: int, updated: bool = False) -> None:
+    """Confirmation to the applicant, so they know we have it and what happens next."""
+    e = _html.escape
+    name = app["contact_name"].strip()
+    first = name.split()[0] if name else ""
+    company = app["company_name"].strip()
+    dot = "" if company.endswith(".") else "."  # 'ESEMPIO S.R.L.' already ends the sentence
+    italian = app.get("business_form") in ("it_company", "it_sole")
+    rows = [
+        ("Company", app["company_name"]),
+        ("Registered as", FORM_LABEL.get(app.get("business_form", ""), "")),
+        ("Partita IVA" if italian else "VAT number", app.get("vat_number", "")),
+        ("Registration number", app.get("company_number", "")),
+        ("SDI code or PEC", app.get("sdi_code", "")),
+        ("Person ordering", f"{name}, {app.get('job_title', '')}".strip(", ")),
+        ("Phone", app["phone"]),
+        ("Address", ", ".join(x for x in (app["address"], app["city"], app["postcode"], app.get("country", "")) if x)),
+        ("Documents", f"{documents} uploaded"),
+    ]
+    rows = [(k, v) for k, v in rows if v]
+    table = "".join(
+        f'<tr><td style="padding:7px 16px 7px 0;color:{MUTED};font-size:13px;white-space:nowrap;vertical-align:top">{e(k)}</td>'
+        f'<td style="padding:7px 0;font-size:14px">{e(v)}</td></tr>'
+        for k, v in rows
+    )
+    what = "your updated application" if updated else "your trade account application"
+    steps = (
+        "We check your company and documents, usually within one working day.",
+        "We email you as soon as your account is approved, or if we need anything else.",
+        "When you next sign in, you read and sign our wholesale terms, and your price list opens.",
+    )
+    safe_send(
+        email,
+        "We've received your updated application" if updated else "We've received your Yott4 trade account application",
+        f"Dear {first},\n\nThank you for applying for a trade account with Yott4. We've received {what} for "
+        f"{company}{dot}\n\n"
+        + "\n".join(f"{k}: {v}" for k, v in rows)
+        + "\n\nWhat happens next:\n"
+        + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
+        + f"\n\nYou can check or update your application at any time: {config.SITE_URL}/welcome",
+        _h1("Application received")
+        + f"""<p style="margin:0 0 12px">Dear {e(first)},</p>
+<p style="margin:0 0 18px">Thank you for applying for a trade account with Yott4. We've received {e(what)} for <b>{e(company)}</b>{dot}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;border-top:1px solid #edf1f6;width:100%">{table}</table>
+<p style="margin:0 0 8px;font-weight:700">What happens next</p>
+<ol style="margin:0 0 22px;padding-left:20px;color:{INK}">"""
+        + "".join(f'<li style="margin:0 0 6px">{e(s)}</li>' for s in steps)
+        + "</ol>"
+        + _button(f"{config.SITE_URL}/welcome", "View your application"),
+        reason="you applied for a Yott4 trade account",
+        preheader="We'll review it, usually within one working day.",
     )
 
 
@@ -353,14 +416,17 @@ def invoice_issued(inv: dict, bank: dict) -> None:
     )
 
 
-def notify_approved(email: str, company: str) -> None:
+def notify_approved(email: str, company: str, name: str = "") -> None:
+    first = (name.split() or [""])[0]
+    dear = f"Dear {first},\n\n" if first else ""
     safe_send(
         email,
         "Your Yott4 trade account is approved",
-        f"Good news: {company} is approved for trade with Yott4.\n\n"
+        f"{dear}Good news: {company} is approved for trade with Yott4.\n\n"
         "One last step: next time you sign in, we'll ask you to read and sign our wholesale terms of trade. "
         f"Then our product and price list opens and you can place orders.\n\nSign in: {config.SITE_URL}/login",
         _h1("Your trade account is approved")
+        + (f'<p style="margin:0 0 12px">Dear {_html.escape(first)},</p>' if first else "")
         + f"""<p style="margin:0 0 12px">Good news: <b>{_html.escape(company)}</b> is approved for trade with Yott4.</p>
 <p style="margin:0 0 24px;color:{MUTED}">One last step: when you sign in, we'll ask you to read and sign our wholesale terms of trade. Then our product and price list opens and you can place orders.</p>"""
         + _button(f"{config.SITE_URL}/login", "Sign in and sign the terms"),
@@ -369,18 +435,22 @@ def notify_approved(email: str, company: str) -> None:
     )
 
 
-def terms_signed(email: str, company: str, signer: str, agreement_id: int) -> None:
+def terms_signed(email: str, company: str, signer: str, agreement_id: int, pdf: bytes | None = None) -> None:
     link = f"{config.SITE_URL}/api/documents/agreement/{agreement_id}"
+    name = signer.strip()
     safe_send(
         email,
         "Your signed Yott4 wholesale terms",
-        f"Thank you. {signer} signed our wholesale terms of trade for {company}.\n\n"
-        f"Your signed copy: {link}\n\nYour client portal is now open: {config.SITE_URL}/account",
+        f"Dear {name},\n\nThank you. You signed our wholesale terms of trade for {company}.\n\n"
+        + ("Your signed copy is attached as a PDF. Please keep it for your records.\n\n" if pdf else "")
+        + f"Your signed copy online: {link}\n\nYour client portal is now open: {config.SITE_URL}/account",
         _h1("Wholesale terms signed")
-        + f"""<p style="margin:0 0 12px">Thank you. <b>{_html.escape(signer)}</b> signed our wholesale terms of trade for <b>{_html.escape(company)}</b>.</p>
-<p style="margin:0 0 20px;color:{MUTED}">Keep a copy for your records. Open it below and choose Print, then Save as PDF. You can also find it in the portal under Account.</p>"""
+        + f"""<p style="margin:0 0 12px">Dear {_html.escape(name)},</p>
+<p style="margin:0 0 12px">Thank you. You signed our wholesale terms of trade for <b>{_html.escape(company)}</b>.</p>
+<p style="margin:0 0 20px;color:{MUTED}">{"Your signed copy, with your signature, is attached as a PDF. Please keep it for your records. " if pdf else "Keep a copy for your records. Open it below and choose Print, then Save as PDF. "}You can also find it in the portal under Account.</p>"""
         + _button(link, "View your signed copy")
         + f'<p style="margin:20px 0 0"><a href="{config.SITE_URL}/account" style="color:{ACCENT}">Open your client portal</a></p>',
         reason="you signed the Yott4 wholesale terms in the client portal",
         preheader="Your signed copy of our wholesale terms.",
+        attachments=[(f"Yott4 wholesale terms - {company} - signed.pdf".replace("/", "-"), pdf)] if pdf else None,
     )

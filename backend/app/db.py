@@ -289,6 +289,38 @@ MIGRATIONS = [
         net_pence, vat_pence, gross_pence, seller_json, buyer_json, lines_json, bank_json ON invoices
         BEGIN SELECT RAISE(ABORT, 'Issued invoices cannot be changed. Issue a credit note instead'); END;
     """,
+    # 11: drawn signatures, the time of the separate art. 1341/1342 c.c. approval, and one-time links to sign on a phone
+    """
+    ALTER TABLE agreements ADD COLUMN signature_svg TEXT NOT NULL DEFAULT '';
+    ALTER TABLE agreements ADD COLUMN signature_via TEXT NOT NULL DEFAULT '';
+    ALTER TABLE agreements ADD COLUMN specific_approval_at INTEGER;
+    CREATE TABLE sign_links (
+        id          INTEGER PRIMARY KEY,
+        user_id     INTEGER NOT NULL REFERENCES users(id),
+        token_hash  TEXT NOT NULL UNIQUE,
+        created_at  INTEGER NOT NULL,
+        expires_at  INTEGER NOT NULL,
+        strokes     TEXT NOT NULL DEFAULT '',
+        signed_at   INTEGER,
+        ip          TEXT NOT NULL DEFAULT '',
+        user_agent  TEXT NOT NULL DEFAULT '',
+        used_at     INTEGER
+    );
+    CREATE INDEX sign_links_user ON sign_links (user_id, created_at);
+    """,
+    # 12: the phone finishes the signing, so the link carries who signs and where it was started
+    """
+    ALTER TABLE sign_links ADD COLUMN signer_name TEXT NOT NULL DEFAULT '';
+    ALTER TABLE sign_links ADD COLUMN signer_title TEXT NOT NULL DEFAULT '';
+    ALTER TABLE sign_links ADD COLUMN desktop_ip TEXT NOT NULL DEFAULT '';
+    ALTER TABLE sign_links ADD COLUMN desktop_user_agent TEXT NOT NULL DEFAULT '';
+    ALTER TABLE sign_links ADD COLUMN agreement_id INTEGER;
+    """,
+    # 13: a phone link signs only the exact terms that were on the computer's screen
+    """
+    ALTER TABLE sign_links ADD COLUMN terms_version TEXT NOT NULL DEFAULT '';
+    ALTER TABLE sign_links ADD COLUMN terms_sha256 TEXT NOT NULL DEFAULT '';
+    """,
 ]
 
 

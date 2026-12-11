@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import FilamentFlow from '../horizonx/FilamentFlow.jsx';
 import LogoMark from '../LogoMark.jsx';
 import { api, docUrl } from './api.js';
+import QrCode from './QrCode.jsx';
+import SignaturePad, { looksSigned } from './SignaturePad.jsx';
 import './portal.css';
 
 // Approved customers read and sign our wholesale terms once (and again whenever we change them).
@@ -17,6 +19,50 @@ export default function Terms() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const box = useRef(null);
+  const pad = useRef(null);
+  const [strokes, setStrokes] = useState([]);
+  // Phone signing: a one-time link shown as a QR code. Signing on the phone finishes everything (both boxes are
+  // ticked there too); we ask every 2 seconds whether it has, then open the portal here as well.
+  const [link, setLink] = useState(null);
+  const [linkState, setLinkState] = useState('off'); // off | loading | waiting | complete | expired | error
+  const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches;
+
+  const newLink = async () => {
+    setLinkState('loading');
+    try { setLink(await api.phoneLink(t.version, name, title)); setLinkState('waiting'); }
+    catch { setLinkState('error'); }
+  };
+
+  // The code appears once they have read to the end, like the Sign button.
+  useEffect(() => { if (t && !t.signed && wide && read && linkState === 'off') newLink(); }, [t, read]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keep the phone's copy of the name and role up to date as they type.
+  useEffect(() => {
+    if (!link || linkState !== 'waiting') return;
+    const timer = setTimeout(() => api.phoneLinkSigner(link.id, name, title).catch(() => {}), 500);
+    return () => clearTimeout(timer);
+  }, [name, title]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (linkState !== 'waiting' || !link) return;
+    let stop = false;
+    const tick = async () => {
+      if (stop || document.hidden) return;
+      try {
+        const r = await api.phoneLinkStatus(link.id);
+        if (stop) return;
+        if (r.status === 'complete') {
+          setLinkState('complete'); setError('');
+          setTimeout(() => location.assign(r.redirect), 1800);
+        } else if (r.status === 'expired') setLinkState('expired');
+      } catch { /* try again on the next tick */ }
+    };
+    const timer = setInterval(tick, 2000);
+    return () => { stop = true; clearInterval(timer); };
+  }, [linkState, link]);
+
+  const onDraw = (s) => { setStrokes(s); setError(''); };
+  const clearPad = () => pad.current?.clear();
 
   const load = () => api.terms().then((d) => {
     setT(d); setName(d.name || ''); setTitle(d.title || '');
@@ -50,10 +96,11 @@ export default function Terms() {
     e.preventDefault();
     if (!read) { setError('Please read to the end of the terms first'); return; }
     if (name.trim().length < 2 || title.trim().length < 2) { setError('Type your full name and role'); return; }
+    if (!looksSigned(strokes)) { setError('Please draw your signature in the box'); return; }
     if (!agree) { setError('Tick the box to confirm'); return; }
     if (!approve) { setError('Tick the second box to specifically approve the listed clauses'); return; }
     setBusy(true); setError('');
-    try { location.assign((await api.signTerms(t.version, name, title, agree, approve)).redirect); }
+    try { location.assign((await api.signTerms(t.version, name, title, agree, approve, strokes)).redirect); }
     catch (err) {
       setError(err.message); setBusy(false);
       if (err.status === 409) load();
@@ -95,7 +142,8 @@ export default function Terms() {
             <ol className="pt-steps">
               <li className="is-done"><b>1</b><div><strong>Company details and ID</strong><span>Received</span></div></li>
               <li className="is-done"><b>2</b><div><strong>We review</strong><span>Approved</span></div></li>
-              <li className="is-now"><b>3</b><div><strong>Sign our terms</strong><span>Takes a couple of minutes</span></div></li>
+              <li className={linkState === 'complete' ? 'is-done is-fresh' : 'is-now'}><b>{linkState === 'complete' ? '✓' : 3}</b><div><strong>Sign our terms</strong>
+                <span>{linkState === 'complete' ? 'Signed on your phone. Opening your portal...' : 'Takes a couple of minutes'}</span></div></li>
               <li><b>4</b><div><strong>Start ordering</strong><span>Your product and price list unlock</span></div></li>
             </ol>
           </section>
@@ -126,12 +174,45 @@ export default function Terms() {
                     <span>Role<i aria-hidden="true"> *</i></span>
                     <input value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} placeholder="e.g. Director" maxLength={60} />
                   </label>
-                  {name.trim().length > 1 && <p className="pt-terms__sig pt-field--wide" aria-hidden="true">{name}</p>}
+                  <div className={`pt-sigrow pt-field--wide ${wide ? '' : 'is-solo'}`}>
+                    <div className="pt-sigbox">
+                      <div className="pt-sigbox__head">
+                        <span>Signature<i aria-hidden="true"> *</i></span>
+                        {strokes.length > 0 && <button type="button" className="pt-link" onClick={clearPad}>Clear</button>}
+                      </div>
+                      <div className={`pt-sigbox__paper ${strokes.length ? 'has-ink' : ''}`}>
+                        <SignaturePad ref={pad} onChange={onDraw} label={`Signature of ${name || 'the signer'}`} />
+                        <span className="pt-sigbox__x" aria-hidden="true">×</span>
+                        {!strokes.length && <span className="pt-sigbox__hint" aria-hidden="true">{wide ? 'Sign here with your mouse or trackpad' : 'Sign here with your finger'}</span>}
+                      </div>
+                    </div>
+                    {wide && (
+                      <div className={`pt-phone pt-phone--${linkState === 'complete' ? 'signed' : linkState}`}>
+                        <strong>Or sign on your phone</strong>
+                        <div className="pt-phone__qr">
+                          {link && linkState === 'waiting' && <QrCode value={`${location.origin}/sign/${link.token}`} size={132} label="QR code to sign on your phone" />}
+                          {linkState === 'loading' && <span className="pt-spin" />}
+                          {linkState === 'complete' && <span className="pt-phone__tick" aria-hidden="true">✓</span>}
+                          {linkState === 'off' && !read && <span className="pt-phone__wait" aria-hidden="true">↓</span>}
+                          {(linkState === 'expired' || linkState === 'error') && (
+                            <button type="button" className="pt-link" onClick={newLink}>Show a new code</button>
+                          )}
+                        </div>
+                        <span className="pt-phone__note" aria-live="polite">
+                          {linkState === 'complete' ? 'Signed on your phone. Opening your portal...'
+                            : !read ? 'Scroll to the end of the terms, then scan to sign with your finger.'
+                            : linkState === 'expired' ? 'That code expired.'
+                            : linkState === 'error' ? "We couldn't make a code."
+                            : 'Scan with your camera and sign with your finger.'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </fieldset>
                 <label className="pt-declare">
                   <input type="checkbox" checked={agree} onChange={(e) => { setAgree(e.target.checked); setError(''); }} />
                   <span>I have read these terms and agree to them on behalf of <b>{t.company}</b>, and I am authorised to sign for it.
-                    Typing my name and clicking Sign is my electronic signature.</span>
+                    My signature above, with my name and clicking Sign, is my electronic signature.</span>
                 </label>
                 <label className="pt-declare">
                   <input type="checkbox" checked={approve} onChange={(e) => { setApprove(e.target.checked); setError(''); }} />

@@ -14,10 +14,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from typing import Annotated
+
 from pydantic import BaseModel, Field
 
-from . import billing, companies, config, db, kyc, mail, security, terms
+from . import billing, companies, config, contract_pdf, db, kyc, mail, security, terms
 from .security import is_staff_email, norm_email, rate_limited
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -74,6 +76,18 @@ def client_ip(request: Request) -> str:
 def too_many(*checks: bool) -> None:
     if any(checks):
         raise HTTPException(429, "Too many attempts. Try again later.")
+
+
+SIGN_BODY_MAX = 256 * 1024  # a drawn signature is a few KB; anything bigger is refused before it is parsed
+
+
+@app.middleware("http")
+async def sign_body_cap(request: Request, call_next):
+    if request.method == "POST" and (request.url.path.startswith("/api/sign/") or request.url.path == "/api/terms/sign"):
+        size = request.headers.get("content-length")
+        if not size or not size.isdigit() or int(size) > SIGN_BODY_MAX:
+            return JSONResponse({"error": "The signature is too large"}, status_code=413)
+    return await call_next(request)
 
 
 # ───────────── sessions ─────────────
@@ -452,7 +466,20 @@ def submit_application(body: ApplicationIn, request: Request, user: dict = Depen
                 else:
                     log.warning("VIES check skipped for %s: %s", data["vat_number"], exc.message)
             if register and register.get("name"):
+                # Name and registered office come from the register, never from the browser. Only when VIES
+                # shares them: Italian numbers not on VIES, and countries like Germany, stay as typed.
                 data["company_name"] = register["name"]
+                ra = register.get("address") or {}
+                # Only when VIES's address split into street, town and postcode: formats like '110 00 Praha 1'
+                # don't, and stay as typed (the browser leaves them editable too).
+                if form in ("it_company", "eu") and ra.get("city") and ra.get("postcode"):
+                    street = ", ".join(x for x in (ra.get("line1", ""), ra.get("line2", "")) if x)
+                    if street:
+                        data["address"] = street
+                    if ra.get("city"):
+                        data["city"] = " ".join(x for x in (ra["city"], ra.get("province") and f"({ra['province']})") if x)
+                    if ra.get("postcode"):
+                        data["postcode"] = ra["postcode"].upper()
     elif data["vat_number"]:
         data["vat_number"] = " ".join(data["vat_number"].split()).upper()
     if cc == "IT":
@@ -472,6 +499,7 @@ def submit_application(body: ApplicationIn, request: Request, user: dict = Depen
         data["company_number"] = ""
     with db.session() as conn:
         kinds = {d["kind"] for d in _docs(conn, user["id"])}
+        updated = conn.execute("SELECT 1 FROM applications WHERE user_id = ?", (user["id"],)).fetchone() is not None
     data["register_json"] = json.dumps(register) if register else ""
     gaps = kyc.missing(form, bool(data["vat_number"]), kinds)
     if gaps:
@@ -493,6 +521,7 @@ def submit_application(body: ApplicationIn, request: Request, user: dict = Depen
         conn.execute("UPDATE users SET status = 'pending', name = CASE WHEN name = '' THEN ? ELSE name END WHERE id = ?",
                      (data["contact_name"], user["id"]))
     mail.notify_new_application(data, user["email"])
+    mail.application_received(user["email"], data, len(kinds), updated)
     return {"status": "pending"}
 
 
@@ -533,7 +562,7 @@ def review_application(user_id: int, body: ReviewIn, admin: dict = Depends(requi
         raise HTTPException(400, "Unknown decision")
     with db.session() as conn:
         row = conn.execute(
-            "SELECT u.email, u.status, a.company_name FROM users u JOIN applications a ON a.user_id = u.id WHERE u.id = ? AND u.role = 'customer'",
+            "SELECT u.email, u.status, a.company_name, a.contact_name FROM users u JOIN applications a ON a.user_id = u.id WHERE u.id = ? AND u.role = 'customer'",
             (user_id,),
         ).fetchone()
         if not row:
@@ -544,7 +573,7 @@ def review_application(user_id: int, body: ReviewIn, admin: dict = Depends(requi
             (int(time.time()), admin["email"], body.note.strip(), user_id),
         )
     if body.decision == "approved" and row["status"] != "approved":
-        mail.notify_approved(row["email"], row["company_name"])
+        mail.notify_approved(row["email"], row["company_name"], row["contact_name"])
     log.info("application %s %s by %s", user_id, body.decision, admin["email"])
     return {"ok": True, "status": body.decision}
 
@@ -617,7 +646,7 @@ def view_document(doc_id: int, request: Request):
     with db.session() as conn:
         row = conn.execute("SELECT user_id, filename, mime, data FROM kyc_documents WHERE id = ?", (doc_id,)).fetchone()
     if not row or (user["role"] != "admin" and row["user_id"] != user["id"]):
-        raise HTTPException(404, "Document not found")
+        return _doc_missing("kyc")
     if user["role"] == "admin":
         log.info("document %s viewed by %s", doc_id, user["email"])
     # ASCII fallback for old clients plus an RFC 5987 UTF-8 name, so non Latin-1 names never break the header.
@@ -635,12 +664,17 @@ def view_document(doc_id: int, request: Request):
 
 # ───────────── wholesale terms (approved customers sign before using the portal) ─────────────
 
+Point = Annotated[list[float], Field(min_length=2, max_length=2)]
+Strokes = list[Annotated[list[Point], Field(min_length=1, max_length=terms.MAX_POINTS)]]
+
+
 class SignIn(BaseModel):
     version: str = Field(max_length=20)
     name: str = Field(min_length=2, max_length=80)
     title: str = Field(min_length=2, max_length=60)
     agree: bool = False
     specific_approval: bool = False  # separate art. 1341/1342 c.c. approval of the onerous clauses
+    strokes: Strokes | None = Field(default=None, max_length=terms.MAX_STROKES)  # the drawn signature
 
 
 def _approved_customer(user: dict = Depends(require_customer)) -> dict:
@@ -662,6 +696,187 @@ def get_terms(user: dict = Depends(_approved_customer)):
             "signed": user["terms_version"] == terms.VERSION, "agreements": signed}
 
 
+SPECIFIC_APPROVAL_NEEDED = "Tick the second box to specifically approve the clauses listed under articles 1341 and 1342 of the Civil Code"
+
+
+def _record_agreement(conn, user_id: int, email: str, name: str, title: str, strokes, ip: str, user_agent: str,
+                      via: str, via_note: str, specific_approval_at: int) -> tuple[int, str, dict, dict]:
+    """Store the signed copy (immutable) and unlock the portal. Returns (agreement id, company, sig, settings)."""
+    now = int(time.time())
+    s = billing.load_settings(conn)
+    app_row = conn.execute("SELECT company_name FROM applications WHERE user_id = ?", (user_id,)).fetchone()
+    company = app_row["company_name"] if app_row else email
+    sig = {"company": company, "name": name.strip(), "title": title.strip(), "email": email, "signed_at": now,
+           "ip": ip, "user_agent": user_agent[:300], "sha256": terms.fingerprint(s),
+           "specific_approval_at": specific_approval_at, "svg": terms.signature_svg(strokes), "via_note": via_note}
+    cur = conn.execute(
+        """INSERT INTO agreements (user_id, terms_version, terms_sha256, document_html, company_name, signer_name, signer_title,
+           signer_email, signed_at, ip, user_agent, signature_svg, signature_via, specific_approval_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (user_id, terms.VERSION, sig["sha256"], terms.render_signed(s, sig), company, sig["name"], sig["title"], email,
+         now, ip, sig["user_agent"], sig["svg"], via, specific_approval_at))
+    conn.execute("UPDATE users SET terms_version = ? WHERE id = ?", (terms.VERSION, user_id))
+    return cur.lastrowid, company, sig, s
+
+
+def _contract_pdf(settings: dict, sig: dict, strokes) -> bytes | None:
+    """The PDF for the email. If it can't be made, the email still goes, with the link to the signed copy."""
+    try:
+        return contract_pdf.build(settings, sig, strokes)
+    except Exception:
+        log.exception("signed contract PDF failed")
+        return None
+
+
+SIGN_LINK_TTL = 15 * 60
+
+
+def _sign_link(token: str) -> dict:
+    """A phone signing link by its token. 404 for unknown, 410 once it has expired or been used."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{30,60}", token):
+        raise HTTPException(404, "This signing link isn't valid")
+    with db.session() as conn:
+        row = conn.execute(
+            """SELECT l.*, l.terms_version AS link_version, l.terms_sha256 AS link_sha256, u.email,
+               u.terms_version AS user_terms_version, u.status, a.company_name FROM sign_links l
+               JOIN users u ON u.id = l.user_id LEFT JOIN applications a ON a.user_id = l.user_id
+               WHERE l.token_hash = ?""", (security.hash_secret(f"sign:{token}"),)).fetchone()
+        s = billing.load_settings(conn)
+    if not row:
+        raise HTTPException(404, "This signing link isn't valid")
+    if row["agreement_id"]:
+        raise HTTPException(410, "These terms are already signed. You can close this page.")
+    if row["used_at"] or row["expires_at"] < time.time() or row["user_terms_version"] == terms.VERSION or row["status"] != "approved":
+        raise HTTPException(410, "This signing link has expired. Make a new QR code on your computer.")
+    _same_terms(row["link_version"], row["link_sha256"], s)
+    return dict(row)
+
+
+TERMS_CHANGED = "Our terms were just updated. Reload the terms on your computer, read the new version and make a new QR code."
+
+
+def _same_terms(version: str, sha256: str, settings: dict) -> None:
+    """A phone link signs only the terms that were on the computer's screen when its QR code was made."""
+    if version != terms.VERSION or sha256 != terms.fingerprint(settings):
+        raise HTTPException(410, TERMS_CHANGED)
+
+
+class SignerIn(BaseModel):
+    name: str = Field(default="", max_length=80)
+    title: str = Field(default="", max_length=60)
+
+
+class PhoneLinkIn(SignerIn):
+    version: str = Field(max_length=20)  # the terms version on the computer's screen
+
+
+@app.post("/api/terms/phone-link")
+def new_phone_link(body: PhoneLinkIn, request: Request, user: dict = Depends(_approved_customer)):
+    """A one-time link (shown as a QR code) to sign on a phone. Lasts 15 minutes. The phone finishes the signing."""
+    too_many(rate_limited(f"signlink:{user['id']}", 12, 3600))
+    if body.version != terms.VERSION:
+        raise HTTPException(409, "Our terms were just updated. Please read the new version and sign again.")
+    token = security.new_token()
+    now = int(time.time())
+    with db.session() as conn:
+        sha256 = terms.fingerprint(billing.load_settings(conn))
+        # Only the newest link works, so an old QR code left on screen can't be used.
+        conn.execute("UPDATE sign_links SET expires_at = ? WHERE user_id = ? AND expires_at > ? AND used_at IS NULL",
+                     (now, user["id"], now))
+        cur = conn.execute(
+            """INSERT INTO sign_links (user_id, token_hash, created_at, expires_at, signer_name, signer_title, desktop_ip,
+               desktop_user_agent, terms_version, terms_sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (user["id"], security.hash_secret(f"sign:{token}"), now, now + SIGN_LINK_TTL, body.name.strip(),
+             body.title.strip(), client_ip(request), request.headers.get("user-agent", "")[:300], terms.VERSION, sha256))
+    return {"id": cur.lastrowid, "token": token, "expires_at": now + SIGN_LINK_TTL}
+
+
+@app.post("/api/terms/phone-link/{link_id}/signer")
+def phone_link_signer(link_id: int, body: SignerIn, user: dict = Depends(_approved_customer)):
+    """The name and role typed on the computer, kept up to date for when the phone signs."""
+    too_many(rate_limited(f"signer:{user['id']}", 300, 3600))
+    with db.session() as conn:
+        conn.execute("UPDATE sign_links SET signer_name = ?, signer_title = ? WHERE id = ? AND user_id = ? AND used_at IS NULL",
+                     (body.name.strip(), body.title.strip(), link_id, user["id"]))
+    return {"ok": True}
+
+
+@app.get("/api/terms/phone-link/{link_id}")
+def phone_link_status(link_id: int, user: dict = Depends(_approved_customer)):
+    """The computer asks every couple of seconds whether the phone has signed yet."""
+    too_many(rate_limited(f"signpoll:{user['id']}", 1200, 3600))
+    with db.session() as conn:
+        row = conn.execute("SELECT expires_at, used_at, agreement_id FROM sign_links WHERE id = ? AND user_id = ?",
+                           (link_id, user["id"])).fetchone()
+    if not row:
+        raise HTTPException(404, "Link not found")
+    if row["agreement_id"]:
+        return {"status": "complete", "agreement": row["agreement_id"], "redirect": "/account"}
+    if row["used_at"] or row["expires_at"] < time.time():
+        return {"status": "expired"}
+    return {"status": "waiting", "expires_at": row["expires_at"]}
+
+
+class PhoneSignature(BaseModel):
+    strokes: Strokes = Field(max_length=terms.MAX_STROKES)
+    agree: bool = False
+    specific_approval: bool = False  # the same separate art. 1341/1342 c.c. approval as on the computer
+
+
+def _sign_page_limit(request: Request) -> None:
+    """A dependency, so the per-IP limit runs before the request body is validated."""
+    too_many(rate_limited(f"signpage:{client_ip(request)}", 60, 600))
+
+
+@app.get("/api/sign/{token}", dependencies=[Depends(_sign_page_limit)])
+def phone_sign_info(token: str):
+    link = _sign_link(token)
+    with db.session() as conn:
+        s = billing.load_settings(conn)
+    return {"company": link["company_name"] or "", "name": link["signer_name"], "title": link["signer_title"],
+            "version": terms.VERSION, "expires_at": link["expires_at"],
+            "specific_clauses": terms.specific_clauses(terms.sections(s))}
+
+
+@app.post("/api/sign/{token}", dependencies=[Depends(_sign_page_limit)])
+def phone_sign(token: str, body: PhoneSignature, request: Request):
+    """Signing on the phone: the drawn signature, both agreement boxes, and the name and role from the computer."""
+    link = _sign_link(token)
+    if not body.agree:
+        raise HTTPException(400, "Tick the box to confirm you agree and are authorised to sign")
+    if not body.specific_approval:
+        raise HTTPException(400, SPECIFIC_APPROVAL_NEEDED)
+    if len(link["signer_name"]) < 2 or len(link["signer_title"]) < 2:
+        raise HTTPException(400, "Type your full name and role on your computer first")
+    try:
+        strokes = terms.clean_strokes(body.strokes)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    now = int(time.time())
+    ip, ua = client_ip(request), request.headers.get("user-agent", "")[:300]
+    with db.session() as conn:
+        # Claim the link first, so a double tap can't sign twice. The claim takes the write lock, so everything
+        # checked again below (still live, still unsigned, same terms) can't change before the agreement is stored.
+        claimed = conn.execute("UPDATE sign_links SET used_at = ?, signed_at = ?, strokes = ?, ip = ?, user_agent = ? "
+                               "WHERE id = ? AND used_at IS NULL AND agreement_id IS NULL AND expires_at > ?",
+                               (now, now, json.dumps(strokes), ip, ua, link["id"], now))
+        if claimed.rowcount != 1:
+            raise HTTPException(410, "This signing link has expired or was already used. Make a new QR code on your computer.")
+        u = conn.execute("SELECT terms_version, status FROM users WHERE id = ?", (link["user_id"],)).fetchone()
+        if u["terms_version"] == terms.VERSION:
+            raise HTTPException(410, "These terms are already signed. You can close this page.")
+        if u["status"] != "approved":
+            raise HTTPException(410, "This signing link has expired. Make a new QR code on your computer.")
+        _same_terms(link["link_version"], link["link_sha256"], billing.load_settings(conn))
+        agreement_id, company, sig, settings = _record_agreement(
+            conn, link["user_id"], link["email"], link["signer_name"], link["signer_title"], strokes, ip, ua, "phone",
+            f"Phone (scanned from the terms page opened on IP {link['desktop_ip']}, {link['desktop_user_agent']})", now)
+        conn.execute("UPDATE sign_links SET agreement_id = ? WHERE id = ?", (agreement_id, link["id"]))
+    log.info("terms %s signed on phone by user %s", terms.VERSION, link["user_id"])
+    mail.terms_signed(link["email"], company, link["signer_name"], agreement_id, _contract_pdf(settings, sig, strokes))
+    return {"ok": True}
+
+
 @app.post("/api/terms/sign")
 def sign_terms(body: SignIn, request: Request, user: dict = Depends(_approved_customer)):
     too_many(rate_limited(f"sign:{user['id']}", 10, 3600))
@@ -670,25 +885,25 @@ def sign_terms(body: SignIn, request: Request, user: dict = Depends(_approved_cu
     if not body.agree:
         raise HTTPException(400, "Tick the box to confirm you agree and are authorised to sign")
     if not body.specific_approval:
-        raise HTTPException(400, "Tick the second box to specifically approve the clauses listed under articles 1341 and 1342 of the Civil Code")
-    now = int(time.time())
+        raise HTTPException(400, SPECIFIC_APPROVAL_NEEDED)
+    try:
+        strokes = terms.clean_strokes(body.strokes)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
     with db.session() as conn:
-        s = billing.load_settings(conn)
-        app_row = conn.execute("SELECT company_name FROM applications WHERE user_id = ?", (user["id"],)).fetchone()
-        company = app_row["company_name"] if app_row else user["email"]
-        sig = {"company": company, "name": body.name.strip(), "title": body.title.strip(), "email": user["email"],
-               "signed_at": now, "ip": client_ip(request), "user_agent": request.headers.get("user-agent", "")[:300],
-               "sha256": terms.fingerprint(s), "specific_approval_at": int(time.time())}
-        doc = terms.render_signed(s, sig)
-        cur = conn.execute(
-            """INSERT INTO agreements (user_id, terms_version, terms_sha256, document_html, company_name, signer_name, signer_title,
-               signer_email, signed_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (user["id"], terms.VERSION, sig["sha256"], doc, company, sig["name"], sig["title"], user["email"], now,
-             sig["ip"], sig["user_agent"]))
-        conn.execute("UPDATE users SET terms_version = ? WHERE id = ?", (terms.VERSION, user["id"]))
+        now = int(time.time())
+        # Signed here, so any QR code still on screen stops working.
+        conn.execute("UPDATE sign_links SET expires_at = ? WHERE user_id = ? AND used_at IS NULL AND expires_at > ?",
+                     (now, user["id"], now))
+        # Checked after the write above takes the lock, so a phone signing at the same moment can't make a second copy.
+        if conn.execute("SELECT terms_version FROM users WHERE id = ?", (user["id"],)).fetchone()[0] == terms.VERSION:
+            raise HTTPException(409, "These terms are already signed.")
+        agreement_id, company, sig, settings = _record_agreement(
+            conn, user["id"], user["email"], body.name, body.title, strokes, client_ip(request),
+            request.headers.get("user-agent", ""), "screen", "This computer", now)
     log.info("terms %s signed by user %s", terms.VERSION, user["id"])
-    mail.terms_signed(user["email"], company, sig["name"], cur.lastrowid)
-    return {"ok": True, "redirect": "/account", "agreement": cur.lastrowid}
+    mail.terms_signed(user["email"], company, body.name.strip(), agreement_id, _contract_pdf(settings, sig, strokes))
+    return {"ok": True, "redirect": "/account", "agreement": agreement_id}
 
 
 @app.get("/api/documents/agreement/{agreement_id}")
@@ -699,7 +914,7 @@ def agreement_document(agreement_id: int, request: Request):
     with db.session() as conn:
         row = conn.execute("SELECT user_id, document_html FROM agreements WHERE id = ?", (agreement_id,)).fetchone()
     if not row or (user["role"] != "admin" and row["user_id"] != user["id"]):
-        raise HTTPException(404, "Agreement not found")
+        return _doc_missing("agreement")
     return _html(row["document_html"])
 
 
@@ -1239,6 +1454,12 @@ def my_invoices(user: dict = Depends(require_approved)):
     return [{k: v for k, v in _invoice_row(r).items() if k != "created_by"} for r in rows]
 
 
+def _doc_missing(kind: str) -> RedirectResponse:
+    """Documents are opened from links in a browser, so a missing one gets the friendly page, not JSON.
+    Same answer whether it doesn't exist or belongs to someone else."""
+    return RedirectResponse(f"/not-found?doc={kind}", status_code=303, headers={"Cache-Control": "no-store"})
+
+
 def _doc_user(request: Request) -> dict | None:
     try:
         return current_user(request)
@@ -1267,7 +1488,7 @@ def invoice_document(number: str, request: Request):
     with db.session() as conn:
         r = conn.execute(f"{INVOICE_SELECT} WHERE i.number = ?", (number.upper(),)).fetchone()
     if not r or (user["role"] != "admin" and r["user_id"] != user["id"]):
-        raise HTTPException(404, "Document not found")
+        return _doc_missing("invoice")
     return _html(billing.render(billing.doc_from_invoice(r)))
 
 
@@ -1290,7 +1511,7 @@ def proforma_document(order_id: int, request: Request):
     with db.session() as conn:
         o = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
         if not o or (user["role"] != "admin" and o["user_id"] != user["id"]):
-            raise HTTPException(404, "Document not found")
+            return _doc_missing("proforma")
         s = billing.load_settings(conn)
         lines = _order_lines(conn, order_id)
         buyer = _buyer(conn, o["user_id"])

@@ -58,7 +58,8 @@ export const POSTS = [
   },
 ];
 
-const strip = (s) => decodeURIComponent(s).normalize('NFC').toLowerCase().replace(/\/+$/, '');
+const safeDecode = (s) => { try { return decodeURIComponent(s) } catch { return s } };
+const strip = (s) => safeDecode(s).normalize('NFC').toLowerCase().replace(/\/+$/, '');
 
 export const postBySlug = (slug) => POSTS.find((p) => p.slug === slug);
 
@@ -66,6 +67,7 @@ export const postBySlug = (slug) => POSTS.find((p) => p.slug === slug);
 export function legacyRedirect(path) {
   let p = strip(path);
   if (p.startsWith('/yotta')) p = p.slice(6) || '/';
+  if (p === '/') return '/'; // the old Wix home page, /yotta
   if (p === '/novita' || p === '/blog') return '/news';
   const post = POSTS.find((x) => x.legacy.some((l) => strip(l) === p));
   return post ? `/news/${post.slug}` : null;

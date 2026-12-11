@@ -47,6 +47,12 @@ function clearFromReg(prev, reg) {
   if (prev.postcode && prev.postcode === a.postcode) next.postcode = '';
   return next;
 }
+// VIES address -> our address, town and CAP fields (town as 'Napoli (NA)').
+const officeOf = (a = {}) => ({
+  address: [a.line1, a.line2].filter(Boolean).join(', '),
+  city: [a.city, a.province && `(${a.province})`].filter(Boolean).join(' '),
+  postcode: a.postcode || '',
+});
 const vatLooksOk = (v, cc) => v.startsWith(cc) && (cc === 'IT' ? pivaOk(v.slice(2)) : /^[A-Z]{2}[0-9A-Z]{2,13}$/.test(v));
 
 function RegisterCard({ reg }) {
@@ -62,6 +68,19 @@ function RegisterCard({ reg }) {
       </div>
     </div>
   );
+}
+
+// Two columns; a half-width item left alone on its row takes the whole row, so there are no empty cells.
+function Summary({ items }) {
+  const rows = items.filter(Boolean);
+  let col = 0;
+  const cells = rows.map(([k, v, full], i) => {
+    let wide = full;
+    if (!wide && col === 0 && (i === rows.length - 1 || rows[i + 1][2])) wide = true;
+    col = wide ? 0 : (col + 1) % 2;
+    return <div key={k} className={wide ? 'is-full' : ''}><dt>{k}</dt><dd>{v}</dd></div>;
+  });
+  return <dl className="pt-summary">{cells}</dl>;
 }
 
 const kb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
@@ -143,6 +162,7 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
   const fdef0 = rules.forms.find((f) => f.key === form.business_form);
   const viaVat = !!fdef0?.vat_required; // Italian and EU businesses: start from the VAT number
   const italian = fdef0?.country === 'IT';
+  const registerForm = form.business_form === 'it_company' || form.business_form === 'eu';
   const cc = italian ? 'IT' : ccFor(form.country);
   const number = cleanVat(form.vat_number || '', cc);
   const numberOk = !!cc && vatLooksOk(number, cc);
@@ -168,14 +188,23 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
   function applyCompany(r) {
       setReg(r);
       setRegState({ busy: false, error: '', manual: false });
-      const a = r.address;
+      const o = officeOf(r.address);
+      // Companies: the registered office from VIES replaces anything typed (parts VIES lacks stay editable).
+      // Sole traders: it's only a sensible default; they can change it to where they trade from.
+      // Only when VIES's address split cleanly into street, town and postcode (not e.g. '110 00 Praha 1').
+      const office = registerForm && !!r.name && !!r.address?.city && !!r.address?.postcode;
       setForm((f) => ({
         ...f, vat_number: r.number, company_name: r.name || f.company_name,
-        // The registered office is a sensible default; they can change it to where they trade from.
-        address: f.address || [a.line1, a.line2].filter(Boolean).join(', '),
-        city: f.city || [a.city, a.province && `(${a.province})`].filter(Boolean).join(' '), postcode: f.postcode || a.postcode,
+        address: office ? o.address || f.address : f.address || o.address,
+        city: office ? o.city || f.city : f.city || o.city,
+        postcode: office ? o.postcode || f.postcode : f.postcode || o.postcode,
       }));
   }
+
+  // Fields VIES filled in for a company are not editable, so they always match the register.
+  // Italian numbers not on VIES, and countries that share no name (like Germany), stay editable.
+  const officeParsed = !!reg?.address?.city && !!reg?.address?.postcode;
+  const fromRegister = (part) => registerForm && !!reg?.name && (part === 'name' || (officeParsed && !!reg.address?.[part]));
 
   // Changing the number or country after a match locks the form again until they look it up.
   const setNumber = (v) => {
@@ -204,6 +233,11 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       return next;
     });
     if (!sameGroup) { setReg(null); setRegState({ busy: false, error: '', manual: false }); }
+    // Sole trader to company with the number already found: the registered office now comes from VIES.
+    else if (reg?.name && (key === 'it_company' || key === 'eu')) {
+      const o = officeOf(reg.address);
+      setForm((f) => ({ ...f, address: o.address || f.address, city: o.city || f.city, postcode: o.postcode || f.postcode }));
+    }
   };
 
   // Editing a saved application: look its number up once, so they aren't locked out of their own form.
@@ -291,7 +325,8 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       <fieldset>
         <legend>Your company</legend>
         <Field label={form.business_form === 'it_sole' ? 'Business or trading name' : 'Registered company name'} name="company_name" form={form} set={set} required wide autoComplete="organization" minLength={2}
-          readOnly={!!reg?.name} title={reg?.name ? 'From the EU VIES register' : undefined} />
+          disabled={fromRegister('name')} readOnly={!!reg?.name}
+          title={reg?.name ? 'From the EU VIES register' : undefined} />
         <Select label="Business type" name="business_type" form={form} set={set} options={BUSINESS_TYPES} required placeholder="Choose one" />
         {form.business_form === 'overseas' && <Field label="Country of registration" name="country" form={form} set={set} required autoComplete="country-name" minLength={2} />}
         {fdef?.number_label && <Field label={fdef.number_label} name="company_number" form={form} set={set} required maxLength={20} />}
@@ -313,10 +348,12 @@ function ApplicationForm({ initial, email, siteKey, lookup, rules, documents, on
       </fieldset>
 
       <fieldset>
-        <legend>Business address</legend>
-        <Field label="Address" name="address" form={form} set={set} required wide autoComplete="street-address" minLength={3} />
-        <Field label={italian ? 'Town (and province)' : 'Town or city'} name="city" form={form} set={set} required autoComplete="address-level2" />
-        <Field label={italian ? 'CAP' : 'Postcode'} name="postcode" form={form} set={set} required autoComplete="postal-code" minLength={2} maxLength={12} />
+        <legend>{fromRegister('line1') ? 'Registered office' : 'Business address'}</legend>
+        {fromRegister('line1') && <p className="pt-apply__note pt-field--wide">
+          From the EU VIES register. If it's wrong, update it with {italian ? 'the Registro delle Imprese' : 'your business register'} first.</p>}
+        <Field label="Address" name="address" form={form} set={set} required wide autoComplete="street-address" minLength={3} disabled={fromRegister('line1')} />
+        <Field label={italian ? 'Town (and province)' : 'Town or city'} name="city" form={form} set={set} required autoComplete="address-level2" disabled={fromRegister('city')} />
+        <Field label={italian ? 'CAP' : 'Postcode'} name="postcode" form={form} set={set} required autoComplete="postal-code" minLength={2} maxLength={12} disabled={fromRegister('postcode')} />
       </fieldset>
 
       <fieldset>
@@ -460,13 +497,18 @@ export default function Welcome() {
                   Thanks, {app.contact_name.split(' ')[0]}. We're reviewing <b>{app.company_name}</b> and will email{' '}
                   <b>{me.email}</b> as soon as your account is open.
                 </p>
-                <dl className="pt-summary">
-                  <div><dt>Company</dt><dd>{app.company_name}</dd></div>
-                  <div><dt>Business type</dt><dd>{app.business_type}</dd></div>
-                  <div><dt>Location</dt><dd>{app.city}, {app.postcode}{app.country && app.country !== 'Italy' ? `, ${app.country}` : ''}</dd></div>
-                  <div><dt>Documents</dt><dd>{data.documents.length} uploaded</dd></div>
-                  <div><dt>Submitted</dt><dd>{fmtDate(app.submitted_at)}</dd></div>
-                </dl>
+                <Summary items={[
+                  ['Company', app.company_name, true],
+                  app.vat_number && [app.business_form?.startsWith('it_') ? 'Partita IVA' : 'VAT number', app.vat_number],
+                  app.company_number && ['Registration no.', app.company_number],
+                  ['Business type', app.business_type],
+                  app.sdi_code && ['SDI code or PEC', app.sdi_code],
+                  ['Person ordering', `${app.contact_name}${app.job_title ? `, ${app.job_title}` : ''}`],
+                  ['Phone', app.phone],
+                  ['Address', [app.address, app.city, app.postcode, app.country && app.country !== 'Italy' ? app.country : ''].filter(Boolean).join(', '), true],
+                  ['Documents', `${data.documents.length} uploaded`],
+                  ['Submitted', fmtDate(app.submitted_at)],
+                ]} />
                 <div className="pt-row">
                   <button className="pt-link" onClick={() => setEditing(true)}>Edit details</button>
                   <a className="pt-link" href="mailto:b2b@yott4.com">Questions? Email us</a>

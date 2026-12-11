@@ -17,6 +17,8 @@ const NewsPost = lazy(() => import('./news/News.jsx').then((m) => ({ default: m.
 const moved = legacyRedirect(location.pathname)
 if (moved) history.replaceState(null, '', moved)
 const Terms = lazy(() => import('./portal/Terms.jsx'))
+const PhoneSign = lazy(() => import('./portal/PhoneSign.jsx'))
+const NotFound = lazy(() => import('./portal/NotFound.jsx'))
 
 function Root() {
   const path = usePath().replace(/(.)\/+$/, '$1') // '/news/' is '/news'
@@ -26,11 +28,13 @@ function Root() {
   if (path === '/login') return <Login />
   if (path === '/welcome') return <Welcome />
   if (path === '/terms') return <Terms />
+  if (path.startsWith('/sign/')) return <PhoneSign token={path.slice(6)} />
   if (path === '/admin') return <Dashboard role="admin" />
   if (path === '/account') return <Dashboard role="customer" />
   if (path === '/news') return <NewsList />
-  if (path.startsWith('/news/')) return <NewsPost slug={decodeURIComponent(path.slice(6))} />
-  return <App />
+  if (path.startsWith('/news/')) return <NewsPost slug={(() => { try { return decodeURIComponent(path.slice(6)) } catch { return '' } })()} />
+  if (path === '/') return <App />
+  return <NotFound />
 }
 
 createRoot(document.getElementById('root')).render(
