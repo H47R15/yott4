@@ -1,5 +1,5 @@
 // Shared building blocks for the portal screens.
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 export const ICONS = {
   overview: 'M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z',
   shipments: 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
@@ -134,4 +134,38 @@ export function useScrollableTabs() {
       window.removeEventListener('resize', markAll);
     };
   }, []);
+}
+
+// Phones only (CSS, inside .pt-phead--tools): a row of filter tabs folded into one button that opens a short list.
+// options: [[key, label]]; label overrides the button text (e.g. "Custom dates"); end opens the list to the left.
+export function FilterMenu({ options, value, onChange, label: forced, end = false, base = options[0][0] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const label = forced || options.find(([k]) => k === value)?.[1] || 'Filter';
+  return (
+    <div className={`pt-filter${end ? ' pt-filter--end' : ''}`} ref={ref}>
+      <button type="button" className={`btn btn--small btn--ghost${value !== base ? ' is-set' : ''}`} aria-haspopup="menu" aria-expanded={open}
+        aria-label={`Filter: ${label}`} onClick={() => setOpen((o) => !o)}>
+        <Icon name="filter" /><span>{label}</span><Icon name="chevron" />
+      </button>
+      {open && (
+        <div className="pt-filter__menu" role="menu">
+          {options.map(([k, l]) => (
+            <button key={k} type="button" role="menuitemradio" aria-checked={value === k} className={value === k ? 'is-on' : ''}
+              onClick={() => { onChange(k); setOpen(false); }}>
+              {l}{value === k && <Icon name="check" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

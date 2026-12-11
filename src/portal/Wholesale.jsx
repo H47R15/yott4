@@ -1,7 +1,7 @@
 // Staff wholesale table. WSP (our buying price) is staff only; customers see SRP.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import { Empty, Icon, Stat, fmtDate, money } from './ui.jsx';
+import { Empty, FilterMenu, Icon, Stat, fmtDate, money } from './ui.jsx';
 
 const CSV_COLS = ['sku', 'name', 'platform', 'region', 'wsp', 'srp', 'quantity', 'delivery', 'visible'];
 const BLANK = { sku: '', name: '', platform: '', region: '', wsp: '', srp: '', stock: '0', lead_time: '', active: true };
@@ -250,39 +250,6 @@ function ImportPanel({ existing, onDone, onCancel }) {
 
 const VIEWS = [['all', 'All'], ['live', 'Visible'], ['hidden', 'Hidden'], ['out', 'Out of stock']];
 
-// Phones only (CSS): the product filter as one button that opens a short list, instead of a row of tabs.
-function FilterMenu({ value, onChange }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  const label = VIEWS.find(([k]) => k === value)?.[1];
-  return (
-    <div className="pt-filter" ref={ref}>
-      <button type="button" className={`btn btn--small btn--ghost${value !== 'all' ? ' is-set' : ''}`} aria-haspopup="menu" aria-expanded={open}
-        aria-label={`Filter: ${label}`} onClick={() => setOpen((o) => !o)}>
-        <Icon name="filter" /><span>{label}</span><Icon name="chevron" />
-      </button>
-      {open && (
-        <div className="pt-filter__menu" role="menu">
-          {VIEWS.map(([k, l]) => (
-            <button key={k} type="button" role="menuitemradio" aria-checked={value === k} className={value === k ? 'is-on' : ''}
-              onClick={() => { onChange(k); setOpen(false); }}>
-              {l}{value === k && <Icon name="check" />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function Wholesale() {
   const [items, setItems] = useState(null);
   const [q, setQ] = useState('');
@@ -361,7 +328,7 @@ export default function Wholesale() {
           <input className="pt-search" type="search" placeholder="Search name, SKU, platform, region" aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="pt-actions">
             {/* phones: the filter tabs fold into this menu */}
-            <FilterMenu value={view} onChange={setView} />
+            <FilterMenu options={VIEWS} value={view} onChange={setView} />
             <button className="btn btn--small" onClick={() => setEdit('new')} aria-label="Add product" title="Add product"><Icon name="plus" /><span className="pt-btnlabel">Add product</span></button>
             <button className="btn btn--small btn--ghost" onClick={() => setEdit('import')} aria-label="Import from CSV" title="Import from CSV"><Icon name="upload" /><span className="pt-btnlabel">Import</span></button>
             <button className="btn btn--small btn--ghost" disabled={!all.length} onClick={() => downloadCsv(all)} aria-label="Export to CSV" title="Export to CSV"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>

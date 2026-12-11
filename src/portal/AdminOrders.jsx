@@ -1,7 +1,7 @@
 // Staff: customer pre-orders, from pending through to delivered.
 import { useEffect, useState } from 'react';
 import { api, docUrl, uploadOrderFile } from './api.js';
-import { Empty, Icon, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
+import { Empty, FilterMenu, Icon, fmtDate, fmtSize, money, unitsLabel } from './ui.jsx';
 import { OrderLines, OrderStatus } from './Shop.jsx';
 
 const FILTERS = [['pending', 'Pending'], ['confirmed', 'Confirmed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['all', 'All']];
@@ -162,8 +162,9 @@ export default function AdminOrders({ onCount }) {
 
   return (
     <section className="pt-panel">
-      <header className="pt-phead">
+      <header className="pt-phead pt-phead--tools">
         <h3>Orders and shipments</h3>
+        <FilterMenu options={FILTERS} value={filter} onChange={setFilter} base="pending" end />
         <div className="pt-tabs" role="tablist">
           {FILTERS.map(([k, label]) => (
             <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>{label}</button>

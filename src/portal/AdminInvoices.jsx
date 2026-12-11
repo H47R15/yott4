@@ -1,7 +1,7 @@
 // Staff: every invoice and credit note, payments, and exports for the accountant (commercialista).
 import { useEffect, useState } from 'react';
 import { api, docUrl, exportUrl } from './api.js';
-import { Empty, Icon, Stat, money } from './ui.jsx';
+import { Empty, FilterMenu, Icon, Stat, money } from './ui.jsx';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const qStart = (d) => new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1);
@@ -49,7 +49,12 @@ export default function AdminInvoices() {
 
   return (
     <>
-      <section className="pt-panel pt-period">
+      <section className="pt-panel pt-period pt-phead--tools">
+        {(() => {
+          const cur = P.find(([, a, b]) => range[0] === a && range[1] === b)?.[0] || '';
+          return <FilterMenu options={P.map(([l]) => [l, l])} value={cur} label={cur ? '' : 'Custom dates'}
+            onChange={(l) => { const p = P.find(([x]) => x === l); setRange([p[1], p[2]]); }} />;
+        })()}
         <div className="pt-tabs" role="tablist">
           {P.map(([label, a, b]) => (
             <button key={label} role="tab" aria-selected={range[0] === a && range[1] === b} className={range[0] === a && range[1] === b ? 'is-on' : ''}
