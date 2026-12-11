@@ -1,7 +1,7 @@
 // Staff: every invoice and credit note, payments, and exports for the accountant (commercialista).
 import { useEffect, useState } from 'react';
 import { api, docUrl, exportUrl } from './api.js';
-import { Dialog, Empty, FilterMenu, Icon, ListToolbar, Stat, matches, money } from './ui.jsx';
+import { Dialog, Empty, Icon, ListToolbar, Stat, matches, money } from './ui.jsx';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const qStart = (d) => new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1);
@@ -59,6 +59,30 @@ function ExportDialog({ range, onClose }) {
   );
 }
 
+// Phones: the period (quarters, years or exact dates), opened from the calendar button on the invoice list.
+function PeriodDialog({ presets: P, range, setRange, onClose }) {
+  return (
+    <Dialog title="Period" onClose={onClose} className="pt-perioddlg">
+      <div className="pt-choices" role="radiogroup" aria-label="Quick periods">
+        {P.map(([label, a, b]) => {
+          const on = range[0] === a && range[1] === b;
+          return (
+            <button key={label} type="button" role="radio" aria-checked={on} className={on ? 'is-on' : ''} onClick={() => { setRange([a, b]); onClose(); }}>
+              <span>{label}<small>{nice(a)} to {nice(b)}</small></span>{on && <Icon name="check" />}
+            </button>
+          );
+        })}
+      </div>
+      <p className="pt-dlg-sub">Exact dates</p>
+      <div className="pt-dates">
+        <label><span>From (date of supply)</span><input type="date" value={range[0]} max={range[1]} onChange={(e) => e.target.value && setRange([e.target.value, range[1]])} /></label>
+        <label><span>To</span><input type="date" value={range[1]} min={range[0]} onChange={(e) => e.target.value && setRange([range[0], e.target.value])} /></label>
+      </div>
+      <button type="button" className="btn btn--small pt-dlg-done" onClick={onClose}>Show invoices</button>
+    </Dialog>
+  );
+}
+
 export default function AdminInvoices() {
   const P = presets();
   const [range, setRange] = useState([P[0][1], P[0][2]]);
@@ -66,6 +90,7 @@ export default function AdminInvoices() {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('all');
   const [exporting, setExporting] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState('');
   const [paid, setPaid] = useState('');
@@ -85,16 +110,13 @@ export default function AdminInvoices() {
   const s = data?.summary || {};
   const unpaid = (data?.items || []).filter((i) => i.kind === 'invoice' && i.status === 'issued');
   const overdue = unpaid.filter((i) => i.due_date && i.due_date < iso(new Date()));
+  const period = P.find(([, a, b]) => range[0] === a && range[1] === b)?.[0] || 'Custom dates';
   const shown = (data?.items || []).filter((i) => KIND_TEST[kind](i, iso(new Date())) && matches(i, q));
 
   return (
     <>
-      <section className="pt-panel pt-period pt-phead--tools">
-        {(() => {
-          const cur = P.find(([, a, b]) => range[0] === a && range[1] === b)?.[0] || '';
-          return <FilterMenu options={P.map(([l]) => [l, l])} value={cur} label={cur ? '' : 'Custom dates'}
-            onChange={(l) => { const p = P.find(([x]) => x === l); setRange([p[1], p[2]]); }} />;
-        })()}
+      {/* on phones this panel is hidden: the period opens from the calendar button on the invoice list */}
+      <section className="pt-panel pt-period">
         <div className="pt-tabs" role="tablist">
           {P.map(([label, a, b]) => (
             <button key={label} role="tab" aria-selected={range[0] === a && range[1] === b} className={range[0] === a && range[1] === b ? 'is-on' : ''}
@@ -107,6 +129,7 @@ export default function AdminInvoices() {
         </div>
       </section>
 
+      <p className="pt-period-now">{period} · {nice(range[0])} to {nice(range[1])}</p>
       <div className="pt-stats">
         <Stat label="Sales ex IVA (VP2)" value={data ? money(s.box6 || 0) : null} note={data ? `${s.invoices || 0} invoices, ${s.credits || 0} credit notes` : ''} />
         <Stat label="IVA on sales (VP4)" value={data ? money(s.box1 || 0) : null} note={data?.vatRegistered ? ([s.zero_net ? `${money(s.zero_net)} non-taxable EU and export` : '', s.reverse_net ? `${money(s.reverse_net)} reverse charge, IVA paid by the reseller` : ''].filter(Boolean).join(' · ') || 'Sales at 22%') : 'No Partita IVA set'} />
@@ -116,9 +139,12 @@ export default function AdminInvoices() {
 
       <section className="pt-panel">
         <ListToolbar q={q} onQ={setQ} placeholder="Search number, customer, order" filters={KINDS} filter={kind} onFilter={setKind}>
+          <button className={`btn btn--small btn--ghost pt-phone-only${period !== P[0][0] ? ' is-set' : ''}`} onClick={() => setPicking(true)}
+            aria-label={`Period: ${period}`} title={`Period: ${period}`}><Icon name="calendar" /><span className="pt-btnlabel">Period</span></button>
           <button className="btn btn--small btn--ghost" onClick={() => setExporting(true)} aria-label="Export for your accountant" title="Export for your accountant"><Icon name="download" /><span className="pt-btnlabel">Export</span></button>
         </ListToolbar>
         {exporting && <ExportDialog range={range} onClose={() => setExporting(false)} />}
+        {picking && <PeriodDialog presets={P} range={range} setRange={setRange} onClose={() => setPicking(false)} />}
         {flash && <p className="pt-flash" role="status"><Icon name="check" /> {flash}</p>}
         {error && <p className="pt-error">{error}</p>}
         {!data ? <Empty icon="invoices" title="Loading…" text="" /> : !data.items.length ? (

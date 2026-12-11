@@ -1251,10 +1251,6 @@ label.btn.is-disabled { opacity: 0.6; pointer-events: none; }
   .pt-phead--tools .pt-filter .btn { --h: 44px; height: 44px; padding: 0 14px; gap: 8px; }
   .pt-phead--tools > .pt-filter { display: block; }
   /* Invoices: period menu on its own row above the two dates */
-  .pt-period.pt-phead--tools > .pt-filter .btn { width: 100%; justify-content: flex-start; }
-  .pt-period.pt-phead--tools > .pt-filter .btn .pt-ico:last-child { margin-left: auto; }
-  .pt-period.pt-phead--tools > .pt-filter { width: 100%; }
-  .pt-period.pt-phead--tools > .pt-filter .pt-filter__menu { right: 0; }
 }
 
 /* Dialog (Invoices export): centred on a computer, a sheet from the bottom on phones */
@@ -1278,6 +1274,27 @@ html.pt-modal-open { overflow: hidden; }
   .pt-modal__panel { width: 100%; max-height: 92svh; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; animation-name: pt-dlg-up; }
 }
 @media (prefers-reduced-motion: reduce) { .pt-modal__scrim, .pt-modal__panel { animation: none; } }
+
+/* Invoices period on phones: a calendar button on the invoice list opens this dialog; a line above the figures names the period */
+.pt-period-now { display: none; }
+.btn.pt-phone-only { display: none; }
+.pt-phead--tools .pt-actions > .btn.is-set { color: var(--blue-text); box-shadow: inset 0 0 0 1px rgba(1,141,255,0.45); background: rgba(1,141,255,0.07); }
+.pt-choices { display: grid; gap: 6px; }
+.pt-choices button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 14px; border: 0; border-radius: 14px;
+  background: rgba(10,14,22,0.03); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 15px var(--sans); text-align: left; cursor: pointer; }
+.pt-choices button small { display: block; margin-top: 2px; color: var(--muted); font: 12.5px var(--sans); }
+.pt-choices button:hover, .pt-choices button.is-on { background: rgba(1,141,255,0.07); box-shadow: inset 0 0 0 1px rgba(1,141,255,0.35); }
+.pt-choices .pt-ico { width: 20px; height: 20px; color: var(--blue-text); }
+.pt-dlg-sub { margin: 20px 0 10px; font: 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pt-perioddlg .pt-dates { display: grid; grid-template-columns: 1fr 1fr; }
+.pt-perioddlg .pt-dates input { width: 100%; min-width: 0; height: 44px; }
+.pt-perioddlg .pt-dates span { font-size: 10px; letter-spacing: 0.06em; }
+.pt-dlg-done { --h: 48px; width: 100%; justify-content: center; margin-top: 18px; }
+@media (max-width: 640px) {
+  .pt-period { display: none; }
+  .btn.pt-phone-only { display: inline-flex; }
+  .pt-period-now { display: block; margin: 0 0 12px; font: 12px var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+}
 
 /* staff pre-order form: one row per product line */
 .pt-olines { display: grid; gap: 10px; justify-items: start; }
