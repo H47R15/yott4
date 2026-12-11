@@ -104,7 +104,7 @@ export default [
   "form_url": "https://register.esprinet.com/it/esprinet-ita",
   "phone": "+39 02 404961",
   "website": "https://www.esprinet.com",
-  "contact_note": "Apply through the official Diventa cliente registration form; Esprinet assigns resellers a dedicated commerciale. To follow up, call the switchboard on +39 02 404961 and ask for the new customers office or the Consumer Electronics / Gaming sales team. info@esprinet.com is only the general information inbox, so use it as a backup with the email below. Address: via Energy Park 20, 20871 Vimercate (MB).",
+  "contact_note": "Apply through the official Diventa cliente registration form; Esprinet assigns resellers a dedicated commerciale. To follow up, call the switchboard on +39 02 404961 and ask for the new customers office or the Consumer Electronics / Gaming sales team. info@esprinet.com is only the general information inbox, so use it as a backup with the email below. Address: via Energy Park 20, 20871 Vimercate (MB). For Xbox Game Pass ESD codes, the Xbox page (esprinet.com/it/?p=74375) also has a callback form for a specialist: once registered, use it and ask for the gaming/ESD category manager, and ask whether they carry Xbox gift cards or other top-up codes too.",
   "requirements": [
    "Registered Italian business with an active P.IVA and a Codice ATECO consistent with resale of electronics or video games (typical)",
    "Visura camerale less than 6 months old and the legal representative's ID (typical)",
@@ -138,7 +138,8 @@ export default [
    "https://register.esprinet.com/it/esprinet-ita",
    "https://www.esprinet.com/it/?p=74375",
    "https://www.esprinet.com/it/soluzioni-cea/games",
-   "https://statics.esprinet.com/prod/2026/01/2026-01-29-ESPRINET_Microsoft_ita-Finale.pdf"
+   "https://statics.esprinet.com/prod/2026/01/2026-01-29-ESPRINET_Microsoft_ita-Finale.pdf",
+   "https://www.esprinet.com/it/?p=74375"
   ],
   "confidence": "high"
  },
@@ -666,5 +667,608 @@ export default [
    "https://www.businesswire.com/news/home/20240131957920/en/Blackhawk-Network-Signs-Agreement-to-Acquire-Tango-Card/"
   ],
   "confidence": "medium"
+ },
+ {
+  "id": "dbline",
+  "name": "Db-Line S.r.l. (Biandronno, VA)",
+  "group": "accessories",
+  "supplies": "Italian distributor of video games, gaming accessories, toys and collectibles. Its official brand list includes Thrustmaster, Turtle Beach, BigBen Interactive (Nacon) and HORI on the accessory side, plus Funko, Paladone, Pokemon, Difuzed, The Noble Collection, Banpresto, Arcade1Up and My Arcade on the merchandise side, so one trade account covers several target lines.",
+  "priority": 1,
+  "channel": "form",
+  "email": "",
+  "form_url": "https://shop.dbline.it/index.php?id=accesso&page=registrazione&step=2&tipo_cli=r&tipo_reg=new",
+  "phone": "+39 0332 749000",
+  "website": "https://www.dbline.it",
+  "contact_note": "Register through the official 'Diventa cliente' page (dbline.it, Area Clienti), choosing the Rivenditori / E-Commerce category (the form URL above). If the link lands on the shop.dbline.it login page, open it from the Diventa cliente page or use the Registrazione link there. The site says new applicants are contacted shortly. Then send the email text below through the Contattaci form on dbline.it, selecting 'Ufficio Vendite Italia' (or 'Direzione Commerciale') as recipient and 'Richiesta Informazioni' as request type, and phone +39 0332 74.90.00 the same day to ask for the sales rep covering Campania. No sales email is published (only privacy@dbline.it), so do not email that address.",
+  "requirements": [
+   "Italian P.IVA and a VAT-registered company with a matching ATECO code (typical)",
+   "Online registration as Rivenditore / E-Commerce on shop.dbline.it",
+   "Visura camerale less than 3 to 6 months old (typical)",
+   "Credit check; early orders often prepaid or pro forma (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA",
+   "Company profile (1 page)"
+  ],
+  "tips": [
+   "Pick the Rivenditori / E-Commerce category, not Privati or Professionisti, when registering, or the account will be set up with retail pricing.",
+   "Ask for the accessories catalogue (Thrustmaster, Turtle Beach, Nacon/BigBen, HORI) and the Funko/Paladone/Pokemon collectibles price list in the same request.",
+   "Ask whether they offer EDI and drop shipping or cross-docking, since Db-Line advertises these services and they suit an online B2B portal.",
+   "Be clear that Yotta is a wholesaler reselling to shops, since Db-Line also runs GamePeople for independent stores and may treat Yotta as a channel partner rather than a retailer.",
+   "Never mention grey market or parallel import."
+  ],
+  "language": "it",
+  "subject": "Richiesta apertura conto rivenditore: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono [Nome e cognome] di Yotta (yott4.com), grossista B2B di videogiochi e accessori con sede a Napoli, P.IVA IT11210021215. Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale riservato ai professionisti.\n\nAbbiamo appena completato la registrazione come Rivenditori / E-Commerce su shop.dbline.it e vi scriviamo per chiedere l'apertura di un conto cliente e le vostre condizioni commerciali (listini, sconti, minimi d'ordine, tempi di consegna e modalità di pagamento).\n\nSiamo interessati in particolare a:\n- accessori e periferiche Thrustmaster (volanti, joystick), Turtle Beach (cuffie), Nacon / BigBen e HORI (controller, caricatori, custodie);\n- collezionabili e merchandising Funko, Paladone e Pokemon.\n\nStimiamo un volume mensile di [volume mensile stimato] e vorremmo partire con un primo ordine di [primo ordine]. Rispettiamo le politiche di prezzo, i territori e le regole sui marketplace di ciascun marchio. Per i primi ordini siamo disponibili al pagamento anticipato o su pro forma.\n\nVi chiediamo inoltre se offrite servizi EDI e di spedizione diretta (drop shipping) per i nostri clienti.\n\nPossiamo inviarvi subito visura camerale, certificato di attribuzione della Partita IVA e presentazione aziendale. Saremmo lieti di essere seguiti da un referente commerciale per la Campania e il Sud Italia.\n\nGrazie per l'attenzione, restiamo in attesa di un vostro riscontro.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B wholesaler of video games and accessories based in Naples, Italy, VAT number IT11210021215. We supply video game shops and online retailers in Italy and the European Union through our trade-only portal.\n\nWe have just completed registration as Rivenditori / E-Commerce on shop.dbline.it and are writing to ask you to open a customer account for us and to share your trade terms (price lists, discounts, order minimums, delivery times and payment terms).\n\nWe are particularly interested in:\n- Thrustmaster accessories and peripherals (racing wheels, joysticks), Turtle Beach (headsets), Nacon / BigBen and HORI (controllers, chargers, cases);\n- Funko, Paladone and Pokemon collectibles and merchandise.\n\nWe estimate a monthly volume of [estimated monthly volume] and would like to start with a first order of [first order]. We respect each brand's pricing policies, territories and marketplace rules. For the first orders we are happy to pay in advance or on pro forma.\n\nWe would also like to know whether you offer EDI and direct shipping (drop shipping) to our customers.\n\nWe can send our company registration extract (visura camerale), VAT registration certificate and company profile right away. We would be glad to be assigned a sales contact for Campania and Southern Italy.\n\nThank you for your time, we look forward to hearing from you.\n\nBest regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.dbline.it",
+   "https://www.dbline.it/it/azienda/chi-siamo/contattaci",
+   "https://www.dbline.it/it/area-clienti/diventa-cliente"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "nacon",
+  "name": "Nacon (Bigben group), head office in Fretin, France",
+  "group": "accessories",
+  "supplies": "Licensed and own-brand console and PC accessories: official PlayStation, Xbox and Switch controllers (Revolution and Pro lines), RIG and Nacon headsets, chargers and docks, cases and bags, racing wheels and gaming chairs, plus Nacon boxed games.",
+  "priority": 2,
+  "channel": "phone",
+  "email": "accueil@nacon.fr",
+  "form_url": "https://corporate.nacongaming.com/en/contact/",
+  "phone": "+33 3 20 90 72 00",
+  "website": "https://corporate.nacongaming.com",
+  "contact_note": "Nacon's Italian site gives no Italian trade desk. Its Italian terms of sale say professionals who want a professional account must call the professional sales service on +33 (0)3 20 90 72 00, the same number as the head office contact in the Italian legal notice. Call that number, ask for the export or Italy sales manager (service commercial professionnel), then send the email below to accueil@nacon.fr (general mailbox printed in the Italian legal notice) with the name of the person you spoke to in the subject. The corporate contact form (subject 'Other') is a backup. Write in English or Italian; the switchboard is French-speaking.",
+  "requirements": [
+   "EU VAT number valid on VIES (Italian P.IVA)",
+   "Visura camerale and company details for account opening (typical)",
+   "Credit check; first orders prepaid or pro forma (typical)",
+   "Minimum order value per shipment from France (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA",
+   "Company profile (1 page) in English"
+  ],
+  "tips": [
+   "Nacon filed for redressement judiciaire (court-supervised reorganisation) in February 2026: offer prepayment and confirm stock availability and warranty handling before large orders.",
+   "Ask whether Italian trade accounts are served from Fretin directly or through an Italian distributor; if they name one, ask for the contact and note it.",
+   "Lead with the PS5 and Xbox licensed controllers (Revolution 5 Pro, Revolution X) and RIG headsets, which sell best in game shops.",
+   "Ask about the after-sales and RMA process for defective controllers, since you will handle returns from your shop customers.",
+   "Never mention grey market or parallel import."
+  ],
+  "language": "it",
+  "subject": "Richiesta apertura conto rivenditore: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono [Nome e cognome] di Yotta (yott4.com), grossista B2B di videogiochi e accessori con sede a Napoli, P.IVA IT11210021215. Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale riservato ai professionisti.\n\nVi scrivo per chiedere l'apertura di un conto rivenditore diretto con Nacon e per ricevere le vostre condizioni commerciali per l'Italia (listino rivenditori, sconti per volume, minimi d'ordine, tempi e costi di spedizione, gestione dei resi e della garanzia). Se per l'Italia lavorate tramite un distributore ufficiale, vi chiedo gentilmente di indicarci il riferimento.\n\nLe linee che ci interessano in particolare sono:\n- controller con licenza ufficiale PlayStation e Xbox (Revolution 5 Pro, Revolution X e gamma Pro)\n- controller e accessori per Nintendo Switch\n- cuffie RIG e Nacon\n- caricatori, dock, custodie e borse\n- volanti e sedie gaming\n\nStimiamo un volume mensile di [volume mensile stimato] e vorremmo partire con un [primo ordine]. Rispettiamo le politiche di prezzo, il territorio e le regole sui marketplace del marchio, e siamo disponibili a pagamento anticipato o pro forma sui primi ordini.\n\nPosso inviarvi subito visura camerale, certificato di attribuzione della Partita IVA e presentazione aziendale. Resto a disposizione per una breve telefonata.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B wholesaler of video games and accessories based in Naples, Italy, VAT number IT11210021215. We supply game shops and online retailers in Italy and the European Union through our trade-only portal.\n\nI am writing to ask you to open a direct reseller account with Nacon and to send us your trade terms for Italy (reseller price list, volume discounts, order minimums, shipping times and costs, returns and warranty handling). If you serve Italy through an official distributor, please let us know who to contact.\n\nThe lines we are most interested in are:\n- officially licensed PlayStation and Xbox controllers (Revolution 5 Pro, Revolution X and the Pro range)\n- Nintendo Switch controllers and accessories\n- RIG and Nacon headsets\n- chargers, docks, cases and bags\n- racing wheels and gaming chairs\n\nWe estimate a monthly volume of [estimated monthly volume] and would like to start with a [first order]. We respect the brand's pricing policy, territory and marketplace rules, and we are happy to prepay or pay on pro forma for the first orders.\n\nI can send our company registration extract, VAT certificate and company profile straight away, and I am available for a short call.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.nacongaming.com/it-IT/terms-of-sale",
+   "https://www.nacongaming.com/it-IT/legal-notice",
+   "https://www.nacongaming.com/it-IT/privacy-policy",
+   "https://corporate.nacongaming.com/en/contact/",
+   "https://corporate.nacongaming.com/",
+   "https://www.gamesmarket.global/nacon-files-for-insolvency/"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "hori",
+  "name": "HORI Europe (HORI (UK) Ltd)",
+  "group": "accessories",
+  "supplies": "Officially licensed controllers, fight sticks, racing wheels, headsets, cases, stands and chargers for Nintendo Switch and Switch 2, PlayStation 5, Xbox and PC, from the Japanese maker HORI via its European arm.",
+  "priority": 3,
+  "channel": "form",
+  "email": "",
+  "form_url": "https://horieurope.com/it-eu/pages/contact",
+  "phone": "",
+  "website": "https://horieurope.com/it-eu",
+  "contact_note": "HORI Europe is run by HORI (UK) Ltd and publishes no trade email or phone on its site. The only general route is the contact form ('For all enquiries'). State clearly that this is a B2B reseller account request and ask for it to be passed to the EU sales or key account team. info@horiuk.com also appears on the official delivery page, but only for delivery problems, so use it just as a polite follow-up if the form gets no reply. The official site names no Italian distributor and has no trade page.",
+  "requirements": [
+   "EU VAT number registered in VIES (typical)",
+   "Company registration, visura camerale (typical)",
+   "Physical or online store focused on gaming (typical)",
+   "Minimum order value per shipment (typical)",
+   "Respect of recommended retail pricing and marketplace rules (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (typical)",
+   "VAT / VIES confirmation (typical)",
+   "Short company profile with sales channels and website (typical)",
+   "Estimated monthly volumes by platform (typical)"
+  ],
+  "tips": [
+   "HORI products are platform licensed (Nintendo, PlayStation, Xbox), so stress authorised sales channels and intact licensed packaging.",
+   "Name the hot lines: Switch 2 HORIPAD Turbo and Split Pad, Pokemon, Mario and Zelda editions, Fighting Stick Mini, racing wheels.",
+   "The contact form is consumer oriented: start the message with 'Richiesta B2B / Trade account' so it is routed to sales.",
+   "If HORI replies that Italy is served by a distributor, ask for its name and contact and check it is not already on the list.",
+   "The HORI Europe store says it is closed from 16 December to 4 January, so expect slower replies then."
+  ],
+  "language": "it",
+  "subject": "Richiesta apertura account rivenditore B2B - Yotta (yott4.com), Italia",
+  "body": "Gentile team HORI Europe,\n\nmi chiamo [Nome e cognome] e vi scrivo per conto di Yotta (yott4.com), grossista B2B di videogiochi e accessori con sede a Napoli (P.IVA IT11210021215). Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale trade riservato.\n\nVorremmo aprire un account rivenditore con HORI Europe e ricevere le vostre condizioni commerciali (listino trade, minimi d'ordine, tempi di consegna e modalità di pagamento). Le linee che ci interessano di più sono:\n- controller e accessori con licenza ufficiale per Nintendo Switch e Switch 2 (HORIPAD Turbo, Split Pad, edizioni Mario, Zelda e Pokémon);\n- controller, fight stick e accessori per PlayStation 5 e Xbox;\n- volanti, cuffie, custodie, stand e caricatori.\n\nRispettiamo pienamente le vostre politiche di prezzo, i territori assegnati e le regole sui marketplace. Per i primi ordini siamo disponibili a pagamento anticipato o su fattura pro forma.\n\nIl nostro volume mensile stimato è di [volume mensile stimato] e prevediamo un primo ordine di [primo ordine]. Se l'Italia è servita tramite un distributore, vi saremmo grati se poteste indicarci il riferimento corretto.\n\nResto a disposizione per una chiamata o per inviarvi la documentazione aziendale.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Dear HORI Europe team,\n\nMy name is [Name and surname] and I am writing on behalf of Yotta (yott4.com), a B2B wholesaler of video games and accessories based in Naples, Italy (VAT IT11210021215). We supply game shops and online retailers in Italy and the European Union through our private trade portal.\n\nWe would like to open a reseller account with HORI Europe and receive your trade terms (trade price list, minimum order, lead times and payment terms). The lines we are most interested in are:\n- officially licensed controllers and accessories for Nintendo Switch and Switch 2 (HORIPAD Turbo, Split Pad, Mario, Zelda and Pokemon editions);\n- controllers, fight sticks and accessories for PlayStation 5 and Xbox;\n- racing wheels, headsets, cases, stands and chargers.\n\nWe fully respect your pricing policies, assigned territories and marketplace rules. For the first orders we are happy to pay in advance or against a pro forma invoice.\n\nOur estimated monthly volume is [estimated monthly volume] and we expect a first order of [first order]. If Italy is served through a distributor, we would be grateful if you could point us to the right contact.\n\nI am available for a call or to send our company documents.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://horieurope.com/it-eu/pages/contact",
+   "https://horieurope.com/en-eu/pages/contact",
+   "https://horieurope.com/en-eu/pages/shipping-and-returns",
+   "https://horieurope.com/en-eu/pages/company"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "innelec",
+  "name": "Innelec Multimedia (Konix)",
+  "group": "accessories",
+  "supplies": "French B2B distributor of console accessories and licensed products. It owns the Konix brand (pads, headsets, cases and bags for Switch and PlayStation, plus licensed Naruto, One Piece and other designs) and distributes Turtle Beach, PDP, Hori, Corsair, Thrustmaster, Backbone, Playseat and Sandisk, alongside consoles and games.",
+  "priority": 2,
+  "channel": "email",
+  "email": "contact@innelec.com",
+  "form_url": "https://www.innelec.com/fr_FR/contact/",
+  "phone": "+33 1 48 10 55 55",
+  "website": "https://www.innelec.com",
+  "contact_note": "Innelec has no Italian office and lists no export desk. The site sells to professionals only and has a 'Become a customer' registration (https://www.innelec.com/en_GB/register) that asks for a VAT or SIRET number and an extract from the trade register. The English FAQ promises fast delivery across Europe, but the contact page only quotes 24/48h delivery in metropolitan France. Email contact@innelec.com first and ask to be put through to the service commercial or the export team, and to confirm that an Italian company can open an account. The contact form at the same address has a 'Service commercial' option if email gets no reply. Phone +33 1 48 10 55 55 (Pantin) to follow up. Register on the portal only once they confirm that Italy is served.",
+  "requirements": [
+   "EU VAT number registered on VIES (Italian P.IVA)",
+   "Extract from the trade register (visura camerale), required by the registration form",
+   "ID of the company manager (requested on the registration form)",
+   "Eligibility of non-French customers to be confirmed",
+   "Franco (free shipping minimum) set per account; early orders likely prepaid (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, ideally with an English translation)",
+   "Certificato di attribuzione Partita IVA / VIES validation",
+   "Copy of legal representative's ID",
+   "Company profile in English (1 page)"
+  ],
+  "tips": [
+   "Write in English (or French if you can); the site has no Italian version.",
+   "Lead with Konix (their own brand) plus Hori and PDP, which have no clear Italian distributor; this is where an EU source adds the most value.",
+   "Ask for the delivery cost and the franco threshold for Italy before the first order, since only French delivery is published.",
+   "Ask if the Konix licensed range (Naruto, One Piece, Hello Kitty) can be sold in Italy, since licence territories can differ from brand territories.",
+   "Never mention grey market or parallel import."
+  ],
+  "language": "en",
+  "subject": "Reseller account request: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nI am writing to ask whether you can open a reseller account for an Italian company, and to request your trade terms for Italy. We are interested in your Konix range (controllers, headsets, cases and licensed lines such as Naruto, One Piece and Hello Kitty), and in your Hori, PDP, Turtle Beach, Thrustmaster and Corsair gaming accessories.\n\nCould you please tell us:\n- whether Innelec delivers to Italy, with the shipping cost and franco threshold\n- the price lists and payment terms for an EU customer\n- the documents you need to open the account\n\nWe estimate a monthly volume of [volume mensile stimato] and would like to place a first order of [primo ordine]. We fully respect each brand's pricing, territory and marketplace rules, and we are happy to pay by prepayment or pro forma on our first orders.\n\nPlease could you forward this request to your sales or export team? Thank you for your help.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nI am writing to ask whether you can open a reseller account for an Italian company, and to request your trade terms for Italy. We are interested in your Konix range (controllers, headsets, cases and licensed lines such as Naruto, One Piece and Hello Kitty), and in your Hori, PDP, Turtle Beach, Thrustmaster and Corsair gaming accessories.\n\nCould you please tell us:\n- whether Innelec delivers to Italy, with the shipping cost and franco threshold\n- the price lists and payment terms for an EU customer\n- the documents you need to open the account\n\nWe estimate a monthly volume of [estimated monthly volume] and would like to place a first order of [first order]. We fully respect each brand's pricing, territory and marketplace rules, and we are happy to pay by prepayment or pro forma on our first orders.\n\nPlease could you forward this request to your sales or export team? Thank you for your help.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.innelec.com",
+   "https://www.innelec.com/fr_FR/contact/",
+   "https://www.innelec.com/en_GB/faq-general-information-innelec",
+   "https://www.innelec.com/en_GB/register",
+   "https://www.innelec.com/fr_FR/marque/konix"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "trust",
+  "name": "Trust International (Trust Italia, GXT gaming)",
+  "group": "accessories",
+  "supplies": "Budget and mid-range gaming peripherals under the GXT / GXTrust line (headsets, controllers, controller chargers, keyboards, mice, gaming desks and chairs) plus PC and mobile accessories from Trust International B.V. (an ACCO Brands company).",
+  "priority": 3,
+  "channel": "form",
+  "email": "",
+  "form_url": "https://www.trust.com/it/support/contact/sales",
+  "phone": "",
+  "website": "https://www.trust.com/it",
+  "contact_note": "No email or phone is published for trade. On the official Italian contact page (trust.com/it/contact), under 'Per i rivenditori', the link 'Sono / voglio diventare un rivenditore Trust' opens the reseller form. Every field is required: name, email, phone, company name, address, postal code, city, country, website and message. Put the whole pitch in the message field. Ask to be routed to the Italian B2B account manager and to be told which authorised Italian distributor will serve you, because Trust may refer smaller resellers to a distributor. You can also ask whether the ELEVATE partner program applies in Italy, but its portal (elevate.trust.com) did not resolve when checked, so do not rely on it. Customer support tickets are for consumers, not sales.",
+  "requirements": [
+   "Italian P.IVA and a VAT-registered company (typical)",
+   "Company website (required by the reseller form)",
+   "Account opened through an authorised Trust distributor, with that distributor's credit check (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA",
+   "Company profile (1 page) with link to the yott4.com portal"
+  ],
+  "tips": [
+   "Paste the full email body into the form's message field, since there is no direct email.",
+   "Ask which Italian distributor covers Campania so you can open the account there in parallel.",
+   "Name the GXT lines you want (PS5/Xbox controller chargers, console headsets, controllers) rather than the office range, because the B2B catalogue is mostly office products.",
+   "Ask whether ELEVATE partner promotions or tier benefits are available to Italian resellers.",
+   "Trust sells heavily through Amazon and big chains like MediaWorld, so expect strict pricing and marketplace rules; say up front you respect them."
+  ],
+  "language": "it",
+  "subject": "Richiesta account rivenditore Trust GXT: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono [Nome e cognome] di Yotta (yott4.com), grossista B2B di videogiochi e accessori con sede a Napoli, P.IVA IT11210021215. Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'UE tramite il nostro portale riservato ai professionisti.\n\nVi scrivo per diventare rivenditore Trust e ricevere le condizioni commerciali per l'Italia. Ci interessa in particolare la linea gaming GXT / GXTrust: cuffie per console e PC, controller, stazioni di ricarica per controller PS5 e Xbox, tastiere e mouse gaming, e in seguito sedie e scrivanie gaming.\n\nVi chiedo gentilmente:\n- di mettermi in contatto con il vostro account manager B2B per l'Italia;\n- il nome del distributore autorizzato Trust che serve la Campania, se gli ordini passano da un distributore;\n- listino rivenditori, minimi d'ordine e condizioni di pagamento;\n- se il programma partner ELEVATE è disponibile per i rivenditori italiani.\n\nStimiamo un volume di [volume mensile stimato] e un primo ordine di [primo ordine]. Rispettiamo le politiche di prezzo, il territorio e le regole sui marketplace del marchio, e per i primi ordini siamo disponibili a pagamento anticipato o su pro forma.\n\nPossiamo inviare subito visura camerale e certificato di attribuzione della Partita IVA.\n\nGrazie per l'attenzione, resto in attesa di un vostro riscontro.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B wholesaler of video games and accessories based in Naples, Italy, VAT number IT11210021215. We supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nI am writing to become a Trust reseller and to receive your trade terms for Italy. We are especially interested in the GXT / GXTrust gaming line: console and PC headsets, controllers, charging stations for PS5 and Xbox controllers, gaming keyboards and mice, and later gaming chairs and desks.\n\nCould you please:\n- put me in touch with your B2B account manager for Italy;\n- tell me which authorised Trust distributor serves Campania, if orders go through a distributor;\n- send your reseller price list, minimum order quantities and payment terms;\n- tell me whether the ELEVATE partner program is available to Italian resellers.\n\nWe estimate a volume of [estimated monthly volume] and a first order of [first order]. We respect the brand's pricing policies, territory and marketplace rules, and for first orders we are happy to prepay or pay on pro forma.\n\nWe can send our company registration extract (visura camerale) and VAT registration certificate right away.\n\nThank you for your time. I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.trust.com/it/contact",
+   "https://www.trust.com/it/support/contact/sales"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "funko",
+  "name": "Funko (Funko Europe, EMEA new trade desk)",
+  "group": "merchandise",
+  "supplies": "Funko Pop! vinyl figures, Pop! Keychains, Bitty Pop!, Loungefly bags and other licensed collectibles, with deep gaming coverage: PlayStation, Xbox, Nintendo, Pokemon, Minecraft, Sonic, Fortnite, Five Nights at Freddy's, Halo, God of War, The Last of Us and many other game IPs.",
+  "priority": 1,
+  "channel": "email",
+  "email": "NewTradeEnquiries.EMEA@funko.com",
+  "form_url": "",
+  "phone": "",
+  "website": "https://funko.com",
+  "contact_note": "Funko's official reseller page tells resellers in Europe, the Middle East and Africa to write to NewTradeEnquiries.EMEA@funko.com. The US/Canada sign-up form and its $50,000 minimum do not apply to Europe. Funko warns that, because of email volume, a representative replies only if you are approved to move forward, so make the first email complete (company data, channels, licences, volumes) and ask for it to be passed to the Italian sales team. Funko's reseller application covers Funko only; Loungefly has its own wholesaler registration. If there is no reply in 3 to 4 weeks, send one short follow up; for smaller volumes use the Italian distributor fallback (Manicomix) instead.",
+  "requirements": [
+   "Registered company with Italian P.IVA and VAT number valid for intra-EU trade (VIES) (typical)",
+   "Physical shop or established online retail/wholesale channel with brand-appropriate presentation (typical)",
+   "Minimum opening order and annual volume set by Funko Europe (typical)",
+   "Compliance with Funko licensing, territory and marketplace rules (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA",
+   "Company profile (1 page) with sales channels and customer types",
+   "Photos or links of the shop, trade portal and online store"
+  ],
+  "tips": [
+   "Funko only replies to approved applicants, so put everything in the first email: company data, channels, customer base, licences wanted and monthly volume.",
+   "Lead with gaming licences (PlayStation, Xbox, Nintendo, Pokemon, Minecraft) and say you supply game shops across Italy and the EU, which is where Pop! gaming lines sell.",
+   "Ask explicitly whether Funko Europe allows a wholesaler to resell to other retailers, since a direct account may be restricted to selling to end customers.",
+   "Ask for the Italian sales contact and the pre-order calendar, as exclusives and new waves are allocated through pre-orders.",
+   "Keep Manicomix as the fallback for smaller volumes if Funko does not approve a direct account.",
+   "Never mention grey market or parallel import."
+  ],
+  "language": "en",
+  "subject": "New trade enquiry: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215).\n\nWe hold stock and supply game shops and online retailers in Italy and across the EU through our private trade portal. Our customers regularly ask us for Funko products, so we would like to open a reseller account with Funko Europe and receive your trade terms and price lists. Please feel free to pass this request on to the sales team covering Italy.\n\nThe lines we are most interested in are Funko Pop! Games and the gaming licences: PlayStation, Xbox, Nintendo, Pokemon, Minecraft, Sonic, Fortnite and other video game IPs, plus Pop! Keychains and Bitty Pop!.\n\nOur estimated monthly volume is [estimated monthly volume], and we would like to place a first order of [first order]. We fully respect Funko's pricing, territory and marketplace rules, and we are happy to pay by prepayment or pro forma on the first orders.\n\nPlease let us know the requirements and documents you need, and whether you allow resale to other retailers. I can send our company registration certificate (visura camerale), VAT certificate and company profile straight away.\n\nThank you for your time. I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215).\n\nWe hold stock and supply game shops and online retailers in Italy and across the EU through our private trade portal. Our customers regularly ask us for Funko products, so we would like to open a reseller account with Funko Europe and receive your trade terms and price lists. Please feel free to pass this request on to the sales team covering Italy.\n\nThe lines we are most interested in are Funko Pop! Games and the gaming licences: PlayStation, Xbox, Nintendo, Pokemon, Minecraft, Sonic, Fortnite and other video game IPs, plus Pop! Keychains and Bitty Pop!.\n\nOur estimated monthly volume is [estimated monthly volume], and we would like to place a first order of [first order]. We fully respect Funko's pricing, territory and marketplace rules, and we are happy to pay by prepayment or pro forma on the first orders.\n\nPlease let us know the requirements and documents you need, and whether you allow resale to other retailers. I can send our company registration certificate (visura camerale), VAT certificate and company profile straight away.\n\nThank you for your time. I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://funko.com/funko-resellers/funko-resellers.html",
+   "https://funko.com/wholesale/registration?lang=en_US"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "abystyle",
+  "name": "Abysse Corp (ABYstyle, ABYstyle Studio, GB eye)",
+  "group": "merchandise",
+  "supplies": "Officially licensed gaming and anime merchandise designed and made by Abysse Corp in France: mugs and tableware, keychains, bags, apparel, posters and framed prints (GB eye), Acryl figures, ABYstyle Studio collectible figures, stationery, mousepads and gift sets. Licences include Pokemon, Nintendo, Sonic, Assassin's Creed, Diablo, Dragon Ball, One Piece, Naruto and many other anime and video game brands.",
+  "priority": 2,
+  "channel": "form",
+  "email": "contact@abyssecorp.com",
+  "form_url": "https://trade.abyssecorp.com/en/registration",
+  "phone": "+33 2 35 98 18 63",
+  "website": "https://www.abyssecorp.com/en/",
+  "contact_note": "Abysse Corp sells directly to businesses through its own B2B trade portal, trade.abyssecorp.com, which is marked as a site for professionals only. To open an account, use the registration form at https://trade.abyssecorp.com/en/registration (Italy is in the country list). Abysse runs selective distribution, so it reviews each application before activating the account. To follow up, use the general contacts listed on abyssecorp.com (contact@abyssecorp.com, +33 (0)2 35 98 18 63) or the Contact us form on the portal. No official page names an Italian distributor.",
+  "requirements": [
+   "Company already registered (they ask applicants to wait until the company exists)",
+   "Company identification number / VAT (P.IVA IT11210021215)",
+   "Business address, plus phone and website (optional on the form)",
+   "Business activity that fits pop culture merchandise (selective distribution)",
+   "Not a marketplace-only seller, self-employed sole trader, market or fair seller, association or consumer",
+   "Drop shipping not available"
+  ],
+  "attachments": [
+   "Certificate of incorporation / Visura camerale (optional upload on the form)",
+   "VAT registration certificate (typical)",
+   "Short company profile with website and customer types (typical)"
+  ],
+  "tips": [
+   "Register on the trade portal first, then email contact@abyssecorp.com quoting the company name used on the form so the sales team can match it to your application.",
+   "Their eligibility notice excludes marketplace sellers: present Yotta as a B2B wholesaler with its own trade portal serving game shops and online retailers. Do not describe the business as selling on Amazon or other marketplaces.",
+   "They say there is no drop shipping, so expect to buy stock to your own warehouse in Naples.",
+   "Ask about the GB eye posters and the ABYstyle Studio figures as well as ABYstyle, because one account covers all three brands.",
+   "Ask whether a sales contact covers Italy and what the minimum order and carriage-paid threshold are.",
+   "Orders are processed within 24 hours according to their sales page, and the portal shows pre-orders and restocks, which helps with planning."
+  ],
+  "language": "it",
+  "subject": "Richiesta apertura account rivenditore B2B - Yotta (Napoli, Italia)",
+  "body": "Gentile team commerciale Abysse Corp,\n\nsono [Nome e cognome] di Yotta (yott4.com), grossista B2B di videogiochi e accessori con sede a Napoli (P.IVA IT11210021215). Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale riservato ai professionisti.\n\nAbbiamo appena inviato la registrazione sul vostro portale trade e vorremmo aprire un account rivenditore con Abysse Corp, ricevendo le vostre condizioni commerciali (listino, ordine minimo, soglia di porto franco, termini di pagamento e tempi di consegna in Italia).\n\nSiamo interessati in particolare a:\n- ABYstyle: tazze, portachiavi, borse, tappetini per mouse e cancelleria su licenze di videogiochi e anime (Pokemon, Nintendo, Sonic, Assassin's Creed, Dragon Ball, One Piece)\n- GB eye: poster e stampe incorniciate\n- ABYstyle Studio e Acryl: figure da collezione\n- Coffret regalo e preordini delle nuove uscite\n\nRispettiamo le vostre politiche di prezzo, i territori assegnati e le regole sui marketplace. Per i primi ordini siamo disponibili al pagamento anticipato o su fattura pro forma.\n\nVolume mensile stimato: [volume mensile stimato]. Primo ordine previsto: [primo ordine].\n\nResto a disposizione per qualsiasi documento o informazione aggiuntiva.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Dear Abysse Corp sales team,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B wholesaler of video games and accessories based in Naples, Italy (VAT IT11210021215). We supply game shops and online retailers in Italy and the European Union through our private trade portal.\n\nWe have just submitted our registration on your trade portal and would like to open a reseller account with Abysse Corp. Please send us your trade terms: price list, minimum order, carriage-paid threshold, payment terms and delivery times to Italy.\n\nWe are particularly interested in:\n- ABYstyle: mugs, keychains, bags, mousepads and stationery under video game and anime licences (Pokemon, Nintendo, Sonic, Assassin's Creed, Dragon Ball, One Piece)\n- GB eye: posters and framed prints\n- ABYstyle Studio and Acryl: collectible figures\n- Gift sets and pre-orders of new releases\n\nWe respect your pricing policies, assigned territories and marketplace rules. For our first orders we can pay in advance or against a pro forma invoice.\n\nEstimated monthly volume: [estimated monthly volume]. Planned first order: [first order].\n\nI am happy to provide any documents or further information.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.abyssecorp.com/",
+   "https://www.abyssecorp.com/en/sales-force/",
+   "https://www.abyssecorp.com/force-commerciale/",
+   "https://trade.abyssecorp.com/fr/",
+   "https://trade.abyssecorp.com/en/registration",
+   "https://trade.abyssecorp.com/en/contact-us",
+   "https://trade.abyssecorp.com/fr/connexion"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "numskull",
+  "name": "Numskull Designs (Numskull Trade)",
+  "group": "merchandise",
+  "supplies": "Officially licensed gaming and pop culture merchandise: Quarter Arcades (1/4 scale arcade cabinets such as Space Invaders, Galaga, Bubble Bobble, Pac-Man, TMNT), plus figures, lamps, mugs, apparel and other collectibles from video game licences.",
+  "priority": 2,
+  "channel": "email",
+  "email": "help@numskulltrade.com",
+  "form_url": "https://www.numskulltrade.com/account/register",
+  "phone": "",
+  "website": "https://www.numskulltrade.com/",
+  "contact_note": "Numskull sells direct to trade through its UK B2B site numskulltrade.com (Numskull Trade, part of Yellow Bulldog Ltd, Jarrow, UK). Step 1: register at numskulltrade.com/account/register as a Trade Customer and wait for approval (trade prices only show once approved). The form asks for countries of trade, VAT, EORI and UKIMS numbers. Step 2: email help@numskulltrade.com with the message below, giving the registration email, so they can approve the account and confirm EU terms. No phone number is published. The site ships to the EU (3 to 5 working days, from 10 GBP depending on weight). No official Italian distributor was found.",
+  "requirements": [
+   "Business that resells (game, toy, hobby, gift shop or online store), per the wholesale page",
+   "Minimum order of 250 GBP excluding VAT",
+   "Approved trade account before trade prices are visible",
+   "Registration form asks for phone, business trading name, company address, countries of trade, VAT number, EORI number and UKIMS number (N/A allowed for VAT, EORI and UKIMS)",
+   "EU VAT number valid in VIES (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (typical)",
+   "VIES-valid VAT number / P.IVA IT11210021215 (typical)",
+   "EORI number for UK imports (typical)",
+   "Link to yott4.com and a short company profile (typical)"
+  ],
+  "tips": [
+   "Register on numskulltrade.com first, choosing Trade Customer, then email so the account can be approved faster",
+   "Have the EORI number ready: the registration form asks for it",
+   "Orders are priced in GBP and ship from the UK, so plan for post-Brexit import: customs clearance, Italian import VAT and possible duty; ask whether they ship DDP or DAP",
+   "The minimum order is only 250 GBP, so a first test order of Quarter Arcades is low risk",
+   "Check the Pre-Order Dates page and use the Bulk Order page for larger orders",
+   "Ask whether there is an EU warehouse or EU distributor for Italy to avoid customs costs",
+   "Quarter Arcades are bulky and heavy, so ask for pallet or multi-carton shipping rates"
+  ],
+  "language": "en",
+  "subject": "Richiesta account rivenditore: Yotta (yott4.com), grossista B2B videogiochi, Italia",
+  "body": "Gentile team Numskull Trade,\n\nsono [Nome e cognome] di Yotta (yott4.com), grossista B2B di videogiochi e accessori con sede a Napoli (P.IVA IT11210021215). Riforniamo negozi specializzati e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale riservato ai professionisti.\n\nAbbiamo appena registrato un account trade su numskulltrade.com con l'indirizzo [email] e vorremmo chiedervi di approvarlo e di inviarci le vostre condizioni commerciali per l'Italia e l'UE.\n\nSiamo interessati in particolare a:\n- Quarter Arcades (cabinati in scala 1/4)\n- merchandising con licenza videoludica: figure, lampade, tazze e oggetti da collezione\n- preordini delle nuove uscite\n\nStimiamo un volume mensile di [volume mensile stimato] e un primo ordine di [primo ordine].\n\nVi chiediamo inoltre informazioni su listino trade, spedizioni verso l'Italia (Incoterms, gestione doganale, spedizioni su pallet) e sull'eventuale presenza di un magazzino o di un distributore ufficiale nell'UE.\n\nRispettiamo i prezzi consigliati, le eventuali restrizioni territoriali e le regole sui marketplace. Per i primi ordini siamo disponibili a pagamento anticipato o su fattura pro forma.\n\nRestiamo a disposizione per qualsiasi documento necessario.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Dear Numskull Trade team,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games and accessories wholesaler based in Naples, Italy (VAT IT11210021215). We supply specialist game shops and online retailers in Italy and the European Union through our private trade portal.\n\nWe have just registered a trade account on numskulltrade.com with the address [email], and we would like to ask you to approve it and send us your trade terms for Italy and the EU.\n\nWe are particularly interested in:\n- Quarter Arcades (1/4 scale cabinets)\n- licensed gaming merchandise: figures, lamps, mugs and collectibles\n- pre-orders of new releases\n\nWe estimate a monthly volume of [estimated monthly volume] and a first order of [first order].\n\nWe would also appreciate information on your trade price list, shipping to Italy (Incoterms, customs handling, pallet shipments) and whether you have an EU warehouse or an official EU distributor.\n\nWe respect recommended pricing, any territorial restrictions and marketplace rules. For the first orders we are happy to pay in advance or against a pro forma invoice.\n\nWe are available to provide any documents you need.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.numskull.com/",
+   "https://www.numskull.com/pages/contact-us",
+   "https://www.numskulltrade.com/",
+   "https://www.numskulltrade.com/pages/wholesale",
+   "https://www.numskulltrade.com/pages/contact-us",
+   "https://www.numskulltrade.com/account/register"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "difuzed",
+  "name": "Difuzed B.V. (Uitgeest, Netherlands)",
+  "group": "merchandise",
+  "supplies": "Licensed gaming and entertainment apparel and merchandise (t-shirts, hoodies, caps, beanies, bags, backpacks, wallets, accessories) sold direct to EU retailers and webshops through its own B2B wholesale store.",
+  "priority": 2,
+  "channel": "form",
+  "email": "info@difuzed.com",
+  "form_url": "https://www.difuzed.com/new-company-create",
+  "phone": "+31 251 316238",
+  "website": "https://www.difuzed.com",
+  "contact_note": "Difuzed sells direct to resellers: the official site has a Wholesale Account section with an 'Apply for an account' form (new company registration), reviewed by their sales team before a B2B login is created. No Italian distributor is named on the site. Fill in the form (company registration number, VAT ID, channels: webshop, marketplaces, wholesale; licences: gaming brands) and follow up by email to info@difuzed.com or phone +31 (0)251 31 62 38, both listed on the official contact page.",
+  "requirements": [
+   "VAT-registered business acting in a professional capacity (terms define the purchaser as a business)",
+   "Company registration number and Tax/VAT ID, website and social links requested in the application form",
+   "Acceptance of Difuzed Terms and Conditions; application approved by the sales team",
+   "Minimum order value 200 EUR per order (Terms art. 3.9)",
+   "Resale only in original unaltered packaging and not in territories Difuzed designates as restricted (Terms art. 11)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, English summary if possible)",
+   "Certificato di attribuzione Partita IVA / VIES-valid VAT number",
+   "Short company profile of Yotta with sales channels and customer base"
+  ],
+  "tips": [
+   "Tick webshops, online marketplaces and wholesale as channels, and gaming brands as licence interest, so the account is routed correctly.",
+   "Ask whether you may resell to other shops (wholesale channel) and which territories or marketplaces are restricted for each licence.",
+   "Standard terms are payment 14 days after invoice, but offer prepayment on first orders to speed up approval.",
+   "Ask for the current B2B catalogue, pre-order calendar and EU shipping costs to Italy, since prices are ex warehouse and exclude shipping."
+  ],
+  "language": "en",
+  "subject": "Wholesale account request: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). We supply game shops and online retailers in Italy and across the EU through our private trade portal, and we would like to add licensed gaming merchandise to our range.\n\nWe have just submitted the new company registration form on difuzed.com and would like to open a wholesale account with Difuzed. We are especially interested in your gaming licences, such as PlayStation, Xbox, Nintendo and Pokemon, Minecraft and other major game franchises, across apparel, caps, bags and accessories.\n\nCould you please send us:\n- your wholesale terms and price list for Italy and the EU\n- your current catalogue and pre-order calendar\n- shipping costs and lead times to Naples\n- any licence, territory or marketplace restrictions we should follow\n\nWe fully respect pricing, territory and marketplace rules set by you and your licensors. For the first orders we are happy to work on prepayment or pro forma invoice. Our estimated volume is [estimated monthly volume] per month, and we expect it to grow as we roll the range out to our customers.\n\nI am available for a call at your convenience.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). We supply game shops and online retailers in Italy and across the EU through our private trade portal, and we would like to add licensed gaming merchandise to our range.\n\nWe have just submitted the new company registration form on difuzed.com and would like to open a wholesale account with Difuzed. We are especially interested in your gaming licences, such as PlayStation, Xbox, Nintendo and Pokemon, Minecraft and other major game franchises, across apparel, caps, bags and accessories.\n\nCould you please send us:\n- your wholesale terms and price list for Italy and the EU\n- your current catalogue and pre-order calendar\n- shipping costs and lead times to Naples\n- any licence, territory or marketplace restrictions we should follow\n\nWe fully respect pricing, territory and marketplace rules set by you and your licensors. For the first orders we are happy to work on prepayment or pro forma invoice. Our estimated volume is [estimated monthly volume] per month, and we expect it to grow as we roll the range out to our customers.\n\nI am available for a call at your convenience.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.difuzed.com/contact",
+   "https://www.difuzed.com/new-company-create",
+   "https://www.difuzed.com/terms-conditions/",
+   "https://www.difuzed.com"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "fizz-creations",
+  "name": "Fizz Creations Ltd",
+  "group": "merchandise",
+  "supplies": "Officially licensed retro gaming and pop culture lights, lamps, drinkware, games and gifts (PAC-MAN, Sonic the Hedgehog, Tetris, Street Fighter, Asteroids, Galaga, plus Harry Potter, Stranger Things, One Piece and more), sold direct to trade from the UK in GBP or EUR, with a dedicated 2026 EU catalogue.",
+  "priority": 2,
+  "channel": "email",
+  "email": "sales@fizzcreations.com",
+  "form_url": "https://www.fizzcreations.com/my-account",
+  "phone": "+44 1903 327006",
+  "website": "https://www.fizzcreations.com",
+  "contact_note": "Fizz sells direct to EU trade: the My Account page offers a wholesale account billed in GBP or EUR, and the site links a 2026 EU catalogue. No Italian distributor is named. The contact page and site footer list sales@fizzcreations.com and +44 1903 327006 for the UK sales team. Register for the wholesale account at fizzcreations.com/my-account (choose Proforma as the payment terms), then email sales the same day. Their EU contact (hello@eucompliancepartner.com, eucomply OU in Tallinn) appears to be only a product compliance representative, so do not use it for orders. Warning: the registration page no longer accepts applicants who sell on third-party marketplaces and bans selling on Amazon. Applicants need their own retail website or a physical store, so describe the yott4.com trade portal clearly and ask whether they accept B2B wholesalers or only direct retailers.",
+  "requirements": [
+   "Registered company (Limited, Partnership or Sole Trader) with name, website and business address (registration form)",
+   "Dedicated retail website and/or brick and mortar store; marketplace sellers are not accepted and Amazon selling is not permitted (stated)",
+   "Agree to their Reseller Agreement (form checkbox)",
+   "Company registration number and VAT number are asked for (form fields)",
+   "Choice of payment terms: Proforma or Credit Account (form field)"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA / VIES-valid VAT number",
+   "Link to the yott4.com trade portal and a short company profile"
+  ],
+  "tips": [
+   "Ask to be invoiced in EUR from the 2026 EU catalogue, and ask how they ship to Italy (DDP or DAP, carrier, lead times) given post-Brexit customs.",
+   "Pick Proforma on the form: it should make opening the account quicker.",
+   "Ask straight away whether they allow resale to other retailers through a B2B portal, because their reseller agreement is written for retailers.",
+   "Ask about minimum order value, carriage-paid thresholds and carton quantities for the Gaming Greats range (PAC-MAN, Sonic, Tetris, Street Fighter).",
+   "The site has an Exhibitions page: meeting them at a trade fair can help with a first approval."
+  ],
+  "language": "en",
+  "subject": "Wholesale account request: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). Through our private trade portal we supply independent game shops and online retailers across Italy and the EU.\n\nWe would like to open a wholesale account with Fizz Creations so we can buy from your 2026 EU catalogue and be invoiced in EUR. We are most interested in your Gaming Greats range (PAC-MAN, Sonic the Hedgehog, Tetris, Street Fighter, Asteroids and Galaga lights, drinkware and gifts), which fits very well with the games and accessories our retailers already buy from us.\n\nCould you please send us:\n- your trade price list and terms for EU customers\n- the minimum order value and carton quantities\n- delivery terms and lead times to Italy (DDP or DAP, carriage-paid threshold)\n- confirmation that our business model is suitable for your reseller agreement\n\nWe fully respect your pricing policy, territory restrictions and marketplace rules, including the restriction on Amazon. We estimate an initial volume of around [estimated monthly volume] per month, and we are happy to pay first orders by proforma.\n\nWe can send our company registration certificate (visura camerale) and VAT certificate straight away. Thank you, and I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). Through our private trade portal we supply independent game shops and online retailers across Italy and the EU.\n\nWe would like to open a wholesale account with Fizz Creations so we can buy from your 2026 EU catalogue and be invoiced in EUR. We are most interested in your Gaming Greats range (PAC-MAN, Sonic the Hedgehog, Tetris, Street Fighter, Asteroids and Galaga lights, drinkware and gifts), which fits very well with the games and accessories our retailers already buy from us.\n\nCould you please send us:\n- your trade price list and terms for EU customers\n- the minimum order value and carton quantities\n- delivery terms and lead times to Italy (DDP or DAP, carriage-paid threshold)\n- confirmation that our business model is suitable for your reseller agreement\n\nWe fully respect your pricing policy, territory restrictions and marketplace rules, including the restriction on Amazon. We estimate an initial volume of around [estimated monthly volume] per month, and we are happy to pay first orders by proforma.\n\nWe can send our company registration certificate (visura camerale) and VAT certificate straight away. Thank you, and I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.fizzcreations.com/contact-us",
+   "https://www.fizzcreations.com/my-account",
+   "https://www.fizzcreations.com/2026-eu-catalogue/",
+   "https://www.fizzcreations.com/product-category/gaming-greats/"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "paladone",
+  "name": "Paladone (Paladone Products Ltd, UK)",
+  "group": "merchandise",
+  "supplies": "Licensed gaming and pop-culture gifts from a UK company: lights, Icons, mugs, glasses, desk accessories and gift sets for PlayStation, Xbox, Minecraft, Fortnite, Super Mario and other film and TV licences.",
+  "priority": 2,
+  "channel": "email",
+  "email": "info@paladone.com",
+  "form_url": "",
+  "phone": "",
+  "website": "https://trade.paladone.com",
+  "contact_note": "Paladone has no Italian distributor or EU office on its site. Its contact page sends the UK and rest of the world to info@paladone.com, and the trade FAQ says export customers should email the same address and name the territories they will sell in before ordering, because some licensed lines are restricted by territory. Email info@paladone.com first and ask to be passed to the export sales team. You can also create a trade account at trade.paladone.com/customer/account/create/, but that UK portal prices in GBP and quotes UK mainland delivery only, so get export terms agreed by email first.",
+  "requirements": [
+   "EU VAT number valid in VIES (typical)",
+   "Territory list approved by Paladone because of licensor restrictions (stated on the trade FAQ)",
+   "No selling on online marketplaces such as Amazon, eBay, Rakuten or Walmart, and not only on social media (stated on the trade FAQ; accounts found doing so are suspended)",
+   "Pro forma payment before dispatch on early orders; credit account only after a trading history (typical)",
+   "Minimum order of 100 GBP before VAT on the UK portal; export minimums are likely higher (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, English summary if possible)",
+   "VIES check showing the Italian VAT number",
+   "Company profile (1 page) listing sales channels and territories"
+  ],
+  "tips": [
+   "List every country and every sales channel (shop customers, your own site) up front, because Paladone checks licensor territory rules line by line.",
+   "Paladone no longer accepts customers who sell on Amazon, eBay or similar marketplaces, so state clearly that Yotta and its listed channels do not sell Paladone lines on marketplaces.",
+   "Ask which lines carry CE marking and Italian or multilingual packaging for the EU; the FAQ warns some products are tested to UK standards only.",
+   "Ask about Incoterms, shipping cost and import VAT and duties from the UK after Brexit before placing a first order.",
+   "Start with the gaming lines (PlayStation, Xbox, Minecraft, Super Mario lights and Icons) and ask for a price list and the pre-order calendar."
+  ],
+  "language": "en",
+  "subject": "Trade account request: Yotta, B2B video games wholesaler in Naples, Italy (VAT IT11210021215)",
+  "body": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy, VAT number IT11210021215. We hold stock and supply game shops and online retailers in Italy and the EU through our own private trade portal.\n\nWe would like to open a trade account with Paladone and receive your export terms for Italy and the EU. We are especially interested in your licensed gaming lines: PlayStation, Xbox, Minecraft, Fortnite and Super Mario lights, Icons, mugs and gift sets, which fit well alongside the games and accessories our customers already buy from us.\n\nWe would sell in Italy and in other EU countries, to physical game shops and to online retailers with their own websites. We do not sell on online marketplaces such as Amazon or eBay. Please let me know which of your lines are cleared for these territories and which carry CE marking and EU packaging. We fully respect your brand's pricing, territory and sales channel rules and those of your licensors.\n\nOur estimated monthly volume is [estimated monthly volume], and we would like to start with a first order of about [first order]. We are happy to pay by prepayment or pro forma on the first orders.\n\nCould you please send us your export price list, minimum order quantities, delivery terms (Incoterms) to Italy and the documents you need to open the account?\n\nThank you, and I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy, VAT number IT11210021215. We hold stock and supply game shops and online retailers in Italy and the EU through our own private trade portal.\n\nWe would like to open a trade account with Paladone and receive your export terms for Italy and the EU. We are especially interested in your licensed gaming lines: PlayStation, Xbox, Minecraft, Fortnite and Super Mario lights, Icons, mugs and gift sets, which fit well alongside the games and accessories our customers already buy from us.\n\nWe would sell in Italy and in other EU countries, to physical game shops and to online retailers with their own websites. We do not sell on online marketplaces such as Amazon or eBay. Please let me know which of your lines are cleared for these territories and which carry CE marking and EU packaging. We fully respect your brand's pricing, territory and sales channel rules and those of your licensors.\n\nOur estimated monthly volume is [estimated monthly volume], and we would like to start with a first order of about [first order]. We are happy to pay by prepayment or pro forma on the first orders.\n\nCould you please send us your export price list, minimum order quantities, delivery terms (Incoterms) to Italy and the documents you need to open the account?\n\nThank you, and I look forward to hearing from you.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://trade.paladone.com",
+   "https://trade.paladone.com/faq",
+   "https://paladone.com/contact-us/",
+   "https://paladone.com/trade-portal/"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "cosmicgroup",
+  "name": "Cosmic Group (Cosmic Group Srl)",
+  "group": "merchandise",
+  "supplies": "Imported action figures, statues and collectibles in Italy from about 400 brands, including Bandai Tamashii Nations (S.H.Figuarts and similar lines), Good Smile, Kotobukiya, Neca, McFarlane Toys, Iron Studios, Beast Kingdom and Diamond Select. The catalogue includes game-licensed figures and merchandise (Capcom, Square Enix, Ubisoft, Konami, Armored Core, The Witcher) plus tabletop lines (Wizards of the Coast, Games Workshop, WizKids).",
+  "priority": 2,
+  "channel": "form",
+  "email": "info@cosmicgroup.eu",
+  "form_url": "https://www.cosmicgroup.eu/registrazione-rivenditore",
+  "phone": "+39 059 46 71 72",
+  "website": "https://www.cosmicgroup.eu",
+  "contact_note": "Trade access goes through the reseller registration form (Rivendi con Cosmic). It asks for company data, P.IVA, SDI code and PEC, and an uploaded Visura Camerale PDF. You then confirm your email and the team checks the profile before it unlocks prices, availability and pre-order deadlines. After you register, email info@cosmicgroup.eu (the only address on the contact page) with the email below and ask for it to go to the ufficio commerciale. Phone the Modena sales office on +39 059 46 71 72 to speed up approval. The registered office and warehouse in Salsomaggiore Terme (PR) is +39 0524 52 52 25.",
+  "requirements": [
+   "Italian P.IVA and a registered company (required by the reseller form)",
+   "Visura camerale PDF uploaded with the registration (required)",
+   "SDI code and PEC for e-invoicing (required)",
+   "Acceptance of their trade terms and conditions, including specifically approved clauses under artt. 1341 and 1342 cc (required)",
+   "Pre-order commitments with deadlines on many lines (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, PDF)",
+   "Certificato di attribuzione Partita IVA",
+   "Company profile (1 page)"
+  ],
+  "tips": [
+   "Register on the B2B site first, because the sales team only looks at verified profiles and prices are hidden until approval.",
+   "Focus on game licences (Capcom, Square Enix, Konami, Ubisoft figures) and Bandai Tamashii Nations lines, which overlap with a video game shop customer base.",
+   "Ask how their pre-order windows and allocations work for Tamashii Nations and other Japanese lines, and whether they offer a reseller newsletter with deadlines.",
+   "Ask whether shipping to your customers' shops (drop ship) is possible or whether all goods must go through your warehouse.",
+   "Read the Termini e condizioni linked in the site footer before calling, so you know their minimum order and payment terms."
+  ],
+  "language": "it",
+  "subject": "Richiesta apertura conto rivenditore: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono [Nome e cognome] di Yotta (yott4.com), grossista B2B di videogiochi con sede a Napoli, P.IVA IT11210021215. Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale riservato ai professionisti.\n\nAbbiamo appena completato (o stiamo completando) la registrazione come rivenditore sul vostro sito e vi scriviamo per chiedere l'apertura del conto e le vostre condizioni commerciali. Vi chiediamo gentilmente di inoltrare questa richiesta all'ufficio commerciale.\n\nSiamo interessati in particolare a:\n- figure e statue su licenze videoludiche (Capcom, Square Enix, Konami, Ubisoft e simili);\n- le linee Bandai Tamashii Nations (S.H.Figuarts e altre);\n- collezionabili di Good Smile, Kotobukiya, Neca e McFarlane Toys legati a videogiochi.\n\nPrevediamo un volume di circa [volume mensile stimato] al mese, con un primo ordine di [primo ordine]. Vi chiediamo listino, condizioni di pagamento, eventuali minimi d'ordine e il funzionamento dei preordini e delle allocazioni.\n\nRispettiamo le politiche di prezzo, territorio e marketplace dei marchi che distribuite. Per i primi ordini siamo disponibili al pagamento anticipato o su pro forma.\n\nPossiamo inviarvi visura camerale, certificato di attribuzione della Partita IVA e presentazione aziendale.\n\nGrazie per l'attenzione, resto a disposizione per una telefonata.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy, VAT number IT11210021215. We supply video game shops and online retailers in Italy and the European Union through our trade-only portal.\n\nWe have just completed (or are completing) the reseller registration on your website, and we are writing to ask you to open our account and share your trade terms. Please kindly forward this request to your sales office.\n\nWe are especially interested in:\n- figures and statues on video game licences (Capcom, Square Enix, Konami, Ubisoft and similar);\n- the Bandai Tamashii Nations lines (S.H.Figuarts and others);\n- game-related collectibles from Good Smile, Kotobukiya, Neca and McFarlane Toys.\n\nWe expect a volume of about [estimated monthly volume] per month, with a first order of [first order]. We would appreciate your price list, payment terms, any minimum order, and how pre-orders and allocations work.\n\nWe respect the pricing, territory and marketplace policies of the brands you distribute. For the first orders we are happy to pay in advance or on pro forma.\n\nWe can send our company registration extract (visura camerale), VAT registration certificate and company profile.\n\nThank you for your time; I am available for a phone call.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.cosmicgroup.eu",
+   "https://www.cosmicgroup.eu/contatti",
+   "https://www.cosmicgroup.eu/rivendi-con-cosmic",
+   "https://www.cosmicgroup.eu/registrazione-rivenditore"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "manicomix",
+  "name": "Manicomix Distribuzione",
+  "group": "merchandise",
+  "supplies": "Independent Italian distributor (Brescia) with about 900 trade customers in Italy and abroad, mainly comic, hobby and specialised shops plus retail chains; its contact form also accepts E-COMMERCE and WHOLESALE businesses. About 95,000 catalogue items from 150+ producers: figures (Banpresto, Funko), gadgets and merchandise (Abystyle, Loungefly, Hasbro gadgets), TCG accessories (Dragon Shield, Gamegenic), trading card games incl. Lorcana, board games (Asmodee Italia, Ravensburger), LEGO bricks and Italian comics.",
+  "priority": 2,
+  "channel": "email",
+  "email": "commerciale@manicomix.com",
+  "form_url": "https://manicomix.com/eng/content/contatti",
+  "phone": "",
+  "website": "https://manicomix.com",
+  "contact_note": "Email the sales team at commerciale@manicomix.com. The official contact page also has a form: choose 'Established shop interested in distribution', area 'E-COMMERCE' or 'WHOLESALE', interest 'GADGET' and 'GAMES'. No phone number is published on the site. Registered office: Via Cefalonia 49, 25124 Brescia; warehouse in Castrezzato (BS).",
+  "requirements": [
+   "Italian or EU VAT number (P.IVA)",
+   "Registered business selling to the public or trade (typical)",
+   "Visura camerale / company registration extract (typical)",
+   "Website or store details for review (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (typical)",
+   "VAT certificate / P.IVA (typical)",
+   "Short company profile with yott4.com link (typical)"
+  ],
+  "tips": [
+   "Use the contact form option 'Established shop interested in distribution' and tick E-COMMERCE or WHOLESALE so the request reaches the right sales person.",
+   "Their core channel is comic shops and hobby stores; position Yotta as a B2B supplier to game shops, which overlaps with their customer base, and ask openly whether they sell to wholesalers.",
+   "Ask about 'prezzi riservati' (reserved prices), as their contact page invites shops to do.",
+   "Lead with gaming merchandise and TCG accessories (Funko, Banpresto, Abystyle, Dragon Shield, Gamegenic, Lorcana) rather than comics.",
+   "Ask whether login access to their online catalogue and 'Order from catalogue' tool is given after account approval."
+  ],
+  "language": "it",
+  "subject": "Richiesta apertura conto rivenditore: Yotta (yott4.com), ingrosso videogiochi e accessori",
+  "body": "Buongiorno,\n\nsono [Nome e cognome] di Yotta (yott4.com), azienda all'ingrosso di videogiochi e accessori con sede a Napoli (P.IVA IT11210021215). Riforniamo negozi di videogiochi e rivenditori online in Italia e nell'Unione Europea tramite il nostro portale riservato ai professionisti.\n\nVorremmo aprire un conto rivenditore con Manicomix Distribuzione e conoscere le vostre condizioni commerciali (listino riservato, minimi d'ordine, tempi di consegna e modalita di pagamento).\n\nLe linee che ci interessano di piu sono:\n- merchandising e gadget legati ai videogiochi (Funko, Abystyle, Loungefly)\n- figure e prize figure (Banpresto)\n- accessori TCG (Dragon Shield, Gamegenic) e giochi di carte collezionabili, incluso Lorcana\n\nRispettiamo le politiche di prezzo, i territori assegnati e le regole dei marketplace indicate dai produttori. Per i primi ordini siamo disponibili a lavorare con pagamento anticipato o su fattura pro forma.\n\nIndicativamente prevediamo un volume mensile di [volume mensile stimato] e un primo ordine di [primo ordine]. Possiamo inviare visura camerale e documentazione aziendale su richiesta.\n\nResto a disposizione per una chiamata o un incontro.\n\nCordiali saluti,\n[Nome e cognome]\nYotta\nyott4.com\nTel: [telefono]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a video games and accessories wholesaler based in Naples, Italy (VAT IT11210021215). We supply game shops and online retailers in Italy and the European Union through our trade-only portal.\n\nWe would like to open a reseller account with Manicomix Distribuzione and learn about your trade terms (reserved price list, minimum order, delivery times and payment terms).\n\nThe lines we are most interested in are:\n- video game related merchandise and gadgets (Funko, Abystyle, Loungefly)\n- figures and prize figures (Banpresto)\n- TCG accessories (Dragon Shield, Gamegenic) and trading card games, including Lorcana\n\nWe respect the pricing policies, assigned territories and marketplace rules set by manufacturers. For first orders we are happy to work with prepayment or pro forma invoice.\n\nWe expect an estimated monthly volume of [estimated monthly volume] and a first order of [first order]. We can send our company registration extract and documents on request.\n\nI am available for a call or a meeting.\n\nBest regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://manicomix.com/eng/content/contatti",
+   "https://manicomix.com/eng/content/chi-siamo"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "incomm",
+  "name": "InComm Payments (InComm Europe, Southern Europe team covering Italy)",
+  "group": "digital",
+  "supplies": "Prepaid and digital content cards (gaming, entertainment, gift cards) for retailers. InComm Europe says it works with leading retailers in France, Spain and Italy. No Italian company or Italy-specific contact was found on the official site.",
+  "priority": 3,
+  "channel": "form",
+  "email": "",
+  "form_url": "https://www.incomm.com/contact/business-inquiries/",
+  "phone": "",
+  "website": "https://www.incomm.com",
+  "contact_note": "InComm's official site lists no email or phone number for Italy or Europe. The Europe page confirms Southern Europe operations including Italy. The only sales route is the global Business Inquiries web form: set Location to Europe, Reason to 'My Business wants to talk with your sales team', How can we help to 'Selling gift cards', and products to 'A Gift Card for a Brand or Store'. Write in English, mention Southern Europe and Italy in the details box, and ask to be passed to the InComm Europe digital content team. InComm mainly serves large retail chains, so present Yotta as a B2B channel to independent game shops and online retailers.",
+  "requirements": [
+   "VAT-registered company with an Italian P.IVA (typical)",
+   "Retail or B2B channel able to activate cards at the point of sale or deliver digital PINs (typical)",
+   "Credit check or prepayment, plus a signed distribution agreement that follows each brand's terms (typical)"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA",
+   "Short company profile with your customer base (number of shops and online retailers served)"
+  ],
+  "tips": [
+   "In the form choose Location: Europe and Reason: My Business wants to talk with your sales team, so the request reaches sales rather than consumer support.",
+   "Ask specifically about PlayStation Store, Nintendo eShop, Xbox and Steam cards for Italy, and whether they supply cards activated at the till (POSA) or digital PINs.",
+   "Ask whether Italy is served directly by InComm or through a local partner, and ask for that contact if so.",
+   "Mention your network of independent game shops in Campania and the South, which large chains do not cover.",
+   "Keep the form message short, then follow up with InComm Europe business development on LinkedIn."
+  ],
+  "language": "en",
+  "subject": "Reseller account request: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). Through our private trade portal we supply independent game shops and online retailers in Italy and the EU.\n\nWe would like to open a reseller account with InComm Europe for the Italian market, and we would be grateful if you could pass this request to the team that covers Italy and Southern Europe. We are particularly interested in PlayStation Store, Nintendo eShop, Xbox and Steam cards for Italy, both as cards activated at the point of sale and as digital PINs, plus other gaming and entertainment content you distribute in Italy.\n\nOur estimated volume is [estimated monthly volume] per month. We fully respect brand pricing, territory and marketplace rules, and we are happy to work on prepayment or pro forma for the first orders.\n\nCould you tell us your requirements, the commercial terms and the next steps for opening an account? If Italy is served through a local partner, we would welcome that contact as well.\n\nThank you for your time.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "body_en": "Hello,\n\nI am [Name and surname] from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215). Through our private trade portal we supply independent game shops and online retailers in Italy and the EU.\n\nWe would like to open a reseller account with InComm Europe for the Italian market, and we would be grateful if you could pass this request to the team that covers Italy and Southern Europe. We are particularly interested in PlayStation Store, Nintendo eShop, Xbox and Steam cards for Italy, both as cards activated at the point of sale and as digital PINs, plus other gaming and entertainment content you distribute in Italy.\n\nOur estimated volume is [estimated monthly volume] per month. We fully respect brand pricing, territory and marketplace rules, and we are happy to work on prepayment or pro forma for the first orders.\n\nCould you tell us your requirements, the commercial terms and the next steps for opening an account? If Italy is served through a local partner, we would welcome that contact as well.\n\nThank you for your time.\n\nKind regards,\n[Name and surname]\nYotta\nyott4.com\nTel: [phone]\nEmail: [email]",
+  "sources": [
+   "https://www.incomm.com/about-us/international/europe/",
+   "https://www.incomm.com/about-us/international/",
+   "https://www.incomm.com/contact/",
+   "https://www.incomm.com/contact/business-inquiries/"
+  ],
+  "confidence": "medium"
  }
-];
+]

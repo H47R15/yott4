@@ -696,7 +696,7 @@ export default function Dashboard({ role }) {
             : tab === 'products' ? <Catalogue cart={cart} barCart={toast ? before : null} setCart={setCart} onAdded={added} onOpenCart={openCart} cartOpen={cartOpen} />
             : tab === 'orders' ? <MyOrders justPlaced={placed} />
             : tab === 'invoices' ? (role === 'admin' ? <AdminInvoices /> : <MyInvoices />)
-            : tab === 'todo' && role === 'admin' ? <Outreach />
+            : tab === 'todo' && role === 'admin' ? <Outreach me={me} />
             : tab === 'settings' && role === 'admin' ? <AdminSettings />
             : tab === 'settings' && role === 'customer' ? <MyAccount me={me} />
             : <Placeholder title={current[1]} icon={current[0]} />}
