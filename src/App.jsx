@@ -628,13 +628,13 @@ function Contact() {
           <h2 className="display contact__title">Ready to<br /><em>order?</em></h2>
           <p className="muted">Tell us what you sell and how much you need. We reply within one business day with prices and availability.</p>
           <div className="contact__direct">
-            <a href="mailto:b2b@yott4.com">
-              <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4.5 7h15A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-9A1.5 1.5 0 0 1 4.5 7ZM3 12.5h18" /></svg></i>
-              <span>B2B</span>b2b@yott4.com
-            </a>
             <a href="mailto:info@yott4.com">
               <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 13.5v-1.5a7.5 7.5 0 0 1 15 0v1.5M4.5 13.5h2v5h-2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Zm15 0h-2v5h2a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1Zm0 5c0 1.5-1.5 2.5-4 2.5h-2" /></svg></i>
               <span>Support</span>info@yott4.com
+            </a>
+            <a href="mailto:b2b@yott4.com">
+              <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4.5 7h15A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-9A1.5 1.5 0 0 1 4.5 7ZM3 12.5h18" /></svg></i>
+              <span>B2B</span>b2b@yott4.com
             </a>
           </div>
         </div>
