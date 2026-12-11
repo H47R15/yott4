@@ -167,19 +167,18 @@ def nice_date(iso: str) -> str:
     return date.fromisoformat(iso).strftime("%-d %B %Y") if iso else ""
 
 
-# Invoices are numbered Y4-<year>-<n>, with n starting at 3301 and running on in sequence (never reset, never skipped).
-INVOICE_FIRST_SEQ = 3301
+# Invoices and credit notes share one numbering: Y4-<year>-<n>, with n starting at 3301 and running on in
+# sequence (never reset, never skipped), so no two fiscal documents ever get the same number.
+FIRST_SEQ = 3301
 
 
-def first_seq(kind: str) -> int:
-    return INVOICE_FIRST_SEQ if kind == "invoice" else 1
+def next_seq(conn) -> int:
+    return max(conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices").fetchone()[0], FIRST_SEQ)
 
 
 def number_for(kind: str, seq: int) -> str:
     """Italian invoice numbers run in sequence; the year keeps them unique across years."""
-    if kind == "invoice":
-        return f"Y4-{date.today().year}-{seq}"
-    return f"CN-{date.today().year}-{seq:05d}"
+    return f"Y4-{date.today().year}-{seq}"
 
 
 def is_eu(country: str) -> bool:
