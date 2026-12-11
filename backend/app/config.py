@@ -39,6 +39,10 @@ RESEND_API_KEY = env.get("RESEND_API_KEY", "")
 # Who hears about new trade applications
 ADMIN_NOTIFY = env.get("ADMIN_NOTIFY", "b2b@yott4.com")
 SITE_URL = env.get("SITE_URL", "https://yott4.com")
+# EU VIES VAT lookup (free, no key). COMPANY_LOOKUP=0 turns it off and customers type their details in.
+COMPANY_LOOKUP = env.get("COMPANY_LOOKUP", "1") != "0"
+# Local development only: answer lookups from a fictional company instead of calling VIES.
+DEV_LOOKUP_STUB = env.get("DEV_LOOKUP_STUB", "0") == "1"
 
 CODE_TTL = 10 * 60
 CODE_ATTEMPTS = 5

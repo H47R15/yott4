@@ -325,7 +325,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   transform: rotateY(-18deg) rotateX(6deg) translateX(-40px);
   animation: case 6s ease-in-out infinite;
 }
-.case__band { font: 600 10px var(--mono); letter-spacing: 0.2em; color: var(--bg); background: var(--blue); padding: 4px 8px; border-radius: 4px; align-self: flex-start; }
+.case__band { font: 600 10px var(--mono); letter-spacing: 0.2em; color: var(--on-blue); background: var(--blue); padding: 4px 8px; border-radius: 4px; align-self: flex-start; }
 .case__title { font-weight: 800; font-size: 46px; line-height: 0.85; letter-spacing: -0.05em; }
 @keyframes case { 50% { transform: rotateY(-8deg) rotateX(2deg) translateX(-40px) translateY(-8px); } }
 .disc {
@@ -468,6 +468,21 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   background: rgba(10,14,22,0.04); color: var(--ink); font: 16px var(--sans);
   box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 0.3s;
 }
+.form input, .form select { height: 50px; }
+.form select {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235b6676' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 18px center;
+}
+.form select option { color: var(--ink); background: #ffffff; }
+.form textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+.form label span i { font-style: normal; text-transform: none; letter-spacing: 0; opacity: 0.7; }
+.form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .form__row { grid-template-columns: 1fr; } }
+.form__hp { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.form__ts:empty { display: none; }
+.form__error { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; color: #c0392b; background: rgba(255,90,70,0.08); box-shadow: inset 0 0 0 1px rgba(255,120,100,0.25); }
+.form .btn:disabled { opacity: 0.6; cursor: wait; }
 .form input:focus, .form select:focus, .form textarea:focus { box-shadow: inset 0 0 0 1px var(--blue), 0 0 0 4px rgba(1,141,255,0.12); }
 .form .btn { justify-self: start; margin-top: 8px; }
 .form__done { display: grid; gap: 8px; padding: 40px 0; text-align: center; }

@@ -1,36 +1,22 @@
 import { useEffect, useState } from 'react';
 import LogoMark from '../LogoMark.jsx';
-import { api, panelFor } from './api.js';
+import { api, docUrl, panelFor } from './api.js';
+import { Empty, Icon, Stat, fmtDate } from './ui.jsx';
+import Wholesale from './Wholesale.jsx';
+import AdminOrders from './AdminOrders.jsx';
+import { CustomerOverview, Catalogue, MyOrders, MyInvoices } from './Shop.jsx';
+import AdminInvoices from './AdminInvoices.jsx';
+import AdminSettings from './AdminSettings.jsx';
 import './portal.css';
-
-const ICONS = {
-  overview: 'M4 13h6V4H4v9Zm10 7h6V11h-6v9ZM4 20h6v-4H4v4Zm10-16v4h6V4h-6Z',
-  shipments: 'M3 7l9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10',
-  customers: 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15.5 4.1a3 3 0 0 1 0 5.8',
-  wholesale: 'M4 7h16l-1.5 11a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7L4 7Zm4 0V5a4 4 0 0 1 8 0v2',
-  orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6M9 12h6',
-  invoices: 'M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6M10 17h4',
-  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.6 7.6 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7.6 7.6 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z',
-  logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
-  products: 'M4 5h16v4H4V5Zm1 4v10h14V9M9 13h6',
-  check: 'M5 12.5l4.5 4.5L19 7.5',
-  x: 'M6 6l12 12M18 6L6 18',
-};
-
-function Icon({ name }) {
-  return (
-    <svg className="pt-ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
-  );
-}
 
 const NAV = {
   admin: [
     ['overview', 'Overview'],
+    ['messages', 'Messages'],
     ['customers', 'Customers'],
-    ['shipments', 'Shipments'],
     ['wholesale', 'Wholesale'],
+    ['shipments', 'Shipments'],
+    ['invoices', 'Invoices'],
     ['settings', 'Settings'],
   ],
   customer: [
@@ -48,32 +34,6 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 };
 
-const money = (p) => (p == null ? '' : `€${(p / 100).toLocaleString('en-GB', { minimumFractionDigits: 2 })}`);
-
-const fmtDate = (ts) =>
-  ts ? new Date(ts * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
-
-function Stat({ label, value, note }) {
-  return (
-    <div className="pt-stat">
-      <span>{label}</span>
-      <strong>{value ?? '—'}</strong>
-      {note && <small>{note}</small>}
-    </div>
-  );
-}
-
-function Empty({ icon, title, text, action }) {
-  return (
-    <div className="pt-empty">
-      <span className="pt-empty__icon"><Icon name={icon} /></span>
-      <strong>{title}</strong>
-      <p>{text}</p>
-      {action}
-    </div>
-  );
-}
-
 function AdminOverview() {
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState(null);
@@ -88,6 +48,8 @@ function AdminOverview() {
         <Stat label="Active this week" value={stats?.activeThisWeek} note="Signed in, last 7 days" />
         <Stat label="Staff accounts" value={stats?.staff} note="Verified via Google" />
         <Stat label="Waiting for approval" value={stats?.pending} note={stats ? `${stats.approved} approved trade accounts` : ''} />
+        <Stat label="Unread messages" value={stats?.newMessages} note="Quote requests from the website" />
+        <Stat label="Pending orders" value={stats?.pendingOrders} note="Pre-orders waiting in Shipments" />
       </div>
       <div className="pt-grid">
         <section className="pt-panel pt-panel--wide">
@@ -117,36 +79,40 @@ function AdminOverview() {
   );
 }
 
-function CustomerOverview() {
+const STATUS_LABEL = { new: 'No details yet', pending: 'Pending', approved: 'Approved', rejected: 'Declined' };
+
+const DOC_LABEL = {
+  photo_id: 'Photo ID', passport: 'Passport', registration: 'Company registration',
+  address_proof: 'Proof of address', vat_certificate: 'VAT or tax certificate',
+};
+
+// ───────────── customer: account and signed terms ─────────────
+function MyAccount({ me }) {
+  const [t, setT] = useState(null);
+  useEffect(() => { api.terms().then(setT).catch(() => setT({ agreements: [] })); }, []);
   return (
-    <>
-      <div className="pt-stats">
-        <Stat label="Active shipments" value="0" note="In transit right now" />
-        <Stat label="Orders" value="0" note="Last 90 days" />
-        <Stat label="Invoices due" value="€0" note="Nothing outstanding" />
+    <section className="pt-panel">
+      <header><h3>Your account</h3></header>
+      <dl className="pt-summary">
+        <div><dt>Company</dt><dd>{t?.company || '…'}</dd></div>
+        <div><dt>Signed in as</dt><dd>{me.email}</dd></div>
+      </dl>
+      <div className="pt-kyc">
+        <h4>Wholesale terms</h4>
+        {!t ? <p className="pt-muted">Loading…</p> : t.agreements.length ? (
+          <ul>
+            {t.agreements.map((g) => (
+              <li key={g.id}><b>Version {g.terms_version}</b>
+                <span>Signed by {g.signer_name} on {fmtDate(g.signed_at)}</span>
+                <a href={docUrl.agreement(g.id)} target="_blank" rel="noreferrer">View or save as PDF ↗</a></li>
+            ))}
+          </ul>
+        ) : <p className="pt-muted">No signed terms on file.</p>}
+        <p className="pt-muted">To change your company details or bank details, email b2b@yott4.com.</p>
       </div>
-      <div className="pt-grid">
-        <section className="pt-panel pt-panel--wide">
-          <header><h3>Your shipments</h3></header>
-          <Empty
-            icon="shipments"
-            title="No shipments yet"
-            text="When we move something for you, you'll see live status, ETAs and proof of delivery here."
-            action={<a className="btn btn--small" href="/#contact">Request a quote <span className="btn__arrow">→</span></a>}
-          />
-        </section>
-        <section className="pt-panel">
-          <header><h3>Need a hand?</h3></header>
-          <div className="pt-help">
-            <a href="mailto:b2b@yott4.com"><span>Email</span>b2b@yott4.com</a>
-          </div>
-        </section>
-      </div>
-    </>
+    </section>
   );
 }
-
-const STATUS_LABEL = { new: 'No details yet', pending: 'Pending', approved: 'Approved', rejected: 'Declined' };
 
 function Applications() {
   const [filter, setFilter] = useState('pending');
@@ -200,17 +166,58 @@ function Applications() {
                     <div><dt>Phone</dt><dd><a href={`tel:${a.phone}`}>{a.phone}</a></dd></div>
                     <div><dt>Email</dt><dd><a href={`mailto:${a.email}`}>{a.email}</a></dd></div>
                     <div><dt>Signed in with</dt><dd>{{ google: 'Google', email: 'Email code', dev: 'Dev sign-in' }[a.auth_provider] || 'Unknown'}</dd></div>
-                    <div><dt>Companies House</dt><dd>{a.company_number
-                      ? <a href={`https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(a.company_number)}`} target="_blank" rel="noreferrer">{a.company_number} ↗</a>
-                      : 'Not given'}</dd></div>
-                    <div><dt>VAT</dt><dd>{a.vat_number || 'Not given'}</dd></div>
+                    <div><dt>Registered as</dt><dd>{a.form_label}{a.country && a.country !== 'Italy' ? ` (${a.country})` : ''}</dd></div>
+                    <div><dt>Person ordering</dt><dd>{a.contact_name}{a.job_title ? `, ${a.job_title}` : ''}</dd></div>
+                    {a.company_number && <div><dt>Registration no.</dt><dd>{a.company_number}</dd></div>}
+                    <div><dt>{a.country === 'Italy' ? 'Partita IVA' : 'VAT'}</dt><dd>{a.vat_number ? (a.business_form === 'overseas' ? a.vat_number
+                      : <a href="https://ec.europa.eu/taxation_customs/vies/" target="_blank" rel="noreferrer" title="Check it on EU VIES">{a.vat_number} ↗</a>) : 'Not given'}</dd></div>
+                    {a.sdi_code && <div><dt>{a.sdi_code.includes('@') ? 'PEC (e-invoices)' : 'SDI code'}</dt><dd>{a.sdi_code}</dd></div>}
                     <div><dt>Website</dt><dd>{a.website || 'Not given'}</dd></div>
                     <div className="is-wide"><dt>Address</dt><dd>{a.address}, {a.city}, {a.postcode}</dd></div>
                     <div><dt>Volume</dt><dd>{a.monthly_volume || 'Not given'}</dd></div>
                     <div className="is-full"><dt>Interested in</dt><dd>{a.interests || 'Not given'}</dd></div>
                     {a.message && <div className="is-full"><dt>Message</dt><dd>{a.message}</dd></div>}
-                    <div className="is-full"><dt>Submitted</dt><dd>{fmtDate(a.submitted_at)}{a.reviewed_at ? ` · reviewed ${fmtDate(a.reviewed_at)} by ${a.reviewed_by}` : ''}</dd></div>
+                    <div className="is-full"><dt>Submitted</dt><dd>{fmtDate(a.submitted_at)}{a.declared_at ? ' · declaration confirmed' : ''}{a.reviewed_at ? ` · reviewed ${fmtDate(a.reviewed_at)} by ${a.reviewed_by}` : ''}</dd></div>
                   </dl>
+                  <div className="pt-kyc">
+                    {a.business_form !== 'overseas' && <>
+                      <h4>EU VIES check</h4>
+                      {a.register?.vies === false ? (
+                        <ul>
+                          <li><b>{a.register.number}</b>
+                            <span className="is-missing">Not on VIES: check the Partita IVA on the <a href="https://telematici.agenziaentrate.gov.it/VerificaPIVA/Scegli.do?parameter=verificaPiva" target="_blank" rel="noreferrer">Agenzia delle Entrate service ↗</a></span></li>
+                          <li><b>Company name</b><span>{a.company_name} (as typed by the customer)</span></li>
+                          <li><b>Person ordering</b>
+                            <span className="is-missing">{a.contact_name}, {a.job_title}: check their authority on the Visura camerale.</span></li>
+                          <li><b>Checked</b><small>{fmtDate(a.register.checked_at)} · {a.register.source}</small></li>
+                        </ul>
+                      ) : a.register ? (
+                        <ul>
+                          <li><b>{a.register.name || a.register.number}</b><span>VAT number {a.register.number} valid for EU trade</span></li>
+                          {(a.register.address?.line1 || a.register.address?.city) && <li><b>Registered address</b><span>{[a.register.address.line1, a.register.address.line2, a.register.address.postcode, a.register.address.city, a.register.address.province].filter(Boolean).join(', ')}</span></li>}
+                          <li><b>Person ordering</b>
+                            <span className="is-missing">{a.contact_name}, {a.job_title}: VIES doesn't list directors. Check their authority on the Visura camerale.</span></li>
+                          <li><b>Checked</b><small>{fmtDate(a.register.checked_at)} · {a.register.source}</small></li>
+                        </ul>
+                      ) : <p className="is-missing">Not checked automatically (VIES was down). Open the VIES link above to check the number.</p>}
+                    </>}
+                    <h4>Documents</h4>
+                    {a.documents.length ? (
+                      <ul>
+                        {a.documents.map((d) => (
+                          <li key={d.id}><b>{DOC_LABEL[d.kind] || d.kind}</b>
+                            <a href={docUrl.kyc(d.id)} target="_blank" rel="noreferrer">{d.filename} ↗</a>
+                            <small>{fmtDate(d.uploaded_at)}</small></li>
+                        ))}
+                      </ul>
+                    ) : <p className="pt-muted">No documents uploaded.</p>}
+                    {a.missing.length > 0 && <p className="is-missing">Missing: {a.missing.join(', ')}</p>}
+                    <h4>Wholesale terms</h4>
+                    {a.agreement
+                      ? <p>Signed by {a.agreement.signer_name}, {a.agreement.signer_title} on {fmtDate(a.agreement.signed_at)} (version {a.agreement.terms_version}).{' '}
+                          <a href={docUrl.agreement(a.agreement.id)} target="_blank" rel="noreferrer">View signed copy ↗</a></p>
+                      : <p className="pt-muted">{a.status === 'approved' ? 'Not signed yet. They are asked to sign when they next sign in.' : 'Signed after approval.'}</p>}
+                  </div>
                   <label className="pt-field">
                     <span>Note to customer (shown if declined)</span>
                     <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder="Optional" />
@@ -233,30 +240,83 @@ function Applications() {
   );
 }
 
-function Products() {
-  const [items, setItems] = useState(null);
-  const [q, setQ] = useState('');
-  useEffect(() => { api.catalog().then(setItems).catch(() => setItems([])); }, []);
-  const shown = (items || []).filter((p) => `${p.name} ${p.sku} ${p.platform} ${p.category}`.toLowerCase().includes(q.toLowerCase()));
+// ───────────── staff: website quote requests ─────────────
+
+function Messages({ onCount }) {
+  const [filter, setFilter] = useState('inbox');
+  const [rows, setRows] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [error, setError] = useState('');
+
+  const load = (f = filter) => api.messages(f).then(setRows).catch((e) => { setRows([]); setError(e.message); });
+  useEffect(() => { setRows(null); setOpen(null); load(filter); }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function setStatus(m, status) {
+    setError('');
+    try {
+      await api.messageStatus(m.id, status);
+      setRows((rs) => rs.map((r) => (r.id === m.id ? { ...r, status } : r))
+        .filter((r) => (filter === 'archived' ? r.status === 'archived' : filter === 'new' ? r.status === 'new' || r.id === open : filter === 'inbox' ? r.status !== 'archived' : true)));
+      onCount?.();
+    } catch (e) { setError(e.message); }
+  }
+
+  function toggle(m) {
+    const next = open === m.id ? null : m.id;
+    setOpen(next);
+    if (next && m.status === 'new') setStatus(m, 'read');
+  }
+
+  const replyLink = (m) => `mailto:${m.email}?subject=${encodeURIComponent(`Re: your ${m.need.toLowerCase()} enquiry with Yott4`)}`
+    + `&body=${encodeURIComponent(`Hi ${m.name.split(' ')[0]},\n\nThanks for getting in touch with Yott4.\n\n\n\n> ${m.body.split('\n').join('\n> ')}`)}`;
+
   return (
     <section className="pt-panel">
       <header>
-        <h3>Product and price list</h3>
-        {items?.length > 0 && <input className="pt-search" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} />}
+        <h3>Quote requests</h3>
+        <div className="pt-tabs" role="tablist">
+          {[['inbox', 'Inbox'], ['new', 'Unread'], ['archived', 'Archived'], ['all', 'All']].map(([k, label]) => (
+            <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)}>{label}</button>
+          ))}
+        </div>
       </header>
-      {!items ? <Empty icon="products" title="Loading…" text="" /> : !items.length ? (
-        <Empty icon="products" title="Your price list is being prepared"
-          text="Trade prices will appear here. In the meantime, email b2b@yott4.com for a quote." />
+      {error && <p className="pt-error">{error}</p>}
+      {!rows ? <Empty icon="messages" title="Loading…" text="" /> : !rows.length ? (
+        <Empty icon="messages" title={filter === 'archived' ? 'Nothing archived' : 'No messages'}
+          text="Requests sent from the contact form on the website appear here, and we email b2b@ when one arrives." />
       ) : (
-        <div className="pt-table" role="table">
-          <div className="pt-tr pt-tr--products pt-th" role="row"><span>Product</span><span>Platform</span><span>Trade price</span><span>Stock</span></div>
-          {shown.map((p) => (
-            <div className="pt-tr pt-tr--products" role="row" key={p.id}>
-              <span className="pt-td-main">{p.name}<small>{p.sku}</small></span>
-              <span>{p.platform || p.category}</span>
-              <span className="pt-td-main">{money(p.price_pence)}{p.rrp_pence ? <small>RRP {money(p.rrp_pence)}</small> : null}</span>
-              <span>{p.stock > 0 ? `${p.stock} in stock` : 'On order'}</span>
-            </div>
+        <div className="pt-apps">
+          {rows.map((m) => (
+            <article key={m.id} className={`pt-app-row pt-msg ${open === m.id ? 'is-open' : ''} ${m.status === 'new' ? 'is-new' : ''}`}>
+              <button className="pt-app-row__head" onClick={() => toggle(m)} aria-expanded={open === m.id}>
+                <div>
+                  <strong>{m.status === 'new' && <i className="pt-dot" aria-label="Unread" />}{m.name}{m.company ? ` · ${m.company}` : ''}</strong>
+                  <span>{m.body ? m.body.slice(0, 120) : 'No message'}</span>
+                </div>
+                <span className="pt-app-row__meta">{m.need}<br />{fmtDate(m.created_at)}</span>
+                <i className={`pt-role pt-role--${m.status === 'new' ? 'pending' : m.status === 'archived' ? 'new' : 'approved'}`}>
+                  {{ new: 'Unread', read: 'Read', archived: 'Archived' }[m.status]}
+                </i>
+              </button>
+              {open === m.id && (
+                <div className="pt-app-row__body">
+                  <dl className="pt-summary pt-summary--3">
+                    <div><dt>Email</dt><dd><a href={`mailto:${m.email}`}>{m.email}</a></dd></div>
+                    <div><dt>Company</dt><dd>{m.company || 'Not given'}</dd></div>
+                    <div><dt>Needs</dt><dd>{m.need}</dd></div>
+                    <div className="is-full"><dt>Message</dt><dd className="pt-msg__body">{m.body || 'No message'}</dd></div>
+                    <div className="is-full"><dt>Received</dt><dd>{fmtDate(m.created_at)}{m.handled_by ? ` · last updated by ${m.handled_by}` : ''}</dd></div>
+                  </dl>
+                  <div className="pt-actions">
+                    <a className="btn btn--small" href={replyLink(m)}><Icon name="messages" /> Reply by email</a>
+                    {m.status !== 'archived'
+                      ? <button className="btn btn--small btn--ghost" onClick={() => setStatus(m, 'archived')}><Icon name="check" /> Archive</button>
+                      : <button className="btn btn--small btn--ghost" onClick={() => setStatus(m, 'read')}>Move to inbox</button>}
+                    {m.status !== 'new' && <button className="btn btn--small btn--ghost" onClick={() => setStatus(m, 'new')}>Mark as unread</button>}
+                  </div>
+                </div>
+              )}
+            </article>
           ))}
         </div>
       )}
@@ -276,6 +336,13 @@ export default function Dashboard({ role }) {
   const [me, setMe] = useState(null);
   const [tab, setTab] = useState('overview');
   const [menu, setMenu] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [pending, setPending] = useState(0);
+  const [placed, setPlaced] = useState(null);
+  const refreshCount = () => {
+    if (role === 'admin') api.adminStats().then((s) => { setUnread(s.newMessages || 0); setPending(s.pendingOrders || 0); }).catch(() => {});
+  };
+  useEffect(refreshCount, [role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.title = `${role === 'admin' ? 'Admin' : 'Your account'} · Yott4`;
@@ -310,6 +377,8 @@ export default function Dashboard({ role }) {
           {items.map(([key, label]) => (
             <button key={key} className={key === tab ? 'is-active' : ''} onClick={() => { setTab(key); setMenu(false); }}>
               <Icon name={key} /> {label}
+              {key === 'messages' && unread > 0 && <b className="pt-badge" aria-label={`${unread} unread`}>{unread}</b>}
+              {key === 'shipments' && role === 'admin' && pending > 0 && <b className="pt-badge" aria-label={`${pending} pending orders`}>{pending}</b>}
             </button>
           ))}
         </nav>
@@ -330,9 +399,16 @@ export default function Dashboard({ role }) {
           <span className={`pt-role pt-role--${role === 'admin' ? 'admin' : 'approved'}`}>{role === 'admin' ? 'Staff' : 'Trade account'}</span>
         </header>
         <div className="pt-content" key={tab}>
-          {tab === 'overview' ? (role === 'admin' ? <AdminOverview /> : <CustomerOverview />)
+          {tab === 'overview' ? (role === 'admin' ? <AdminOverview /> : <CustomerOverview go={setTab} />)
             : tab === 'customers' ? <Applications />
-            : tab === 'products' ? <Products />
+            : tab === 'messages' ? <Messages onCount={refreshCount} />
+            : tab === 'wholesale' ? <Wholesale />
+            : tab === 'shipments' && role === 'admin' ? <AdminOrders onCount={refreshCount} />
+            : tab === 'products' ? <Catalogue owner={me.email} onOrdered={(o) => { setPlaced(o); setTab('orders'); }} />
+            : tab === 'orders' ? <MyOrders justPlaced={placed} />
+            : tab === 'invoices' ? (role === 'admin' ? <AdminInvoices /> : <MyInvoices />)
+            : tab === 'settings' && role === 'admin' ? <AdminSettings />
+            : tab === 'settings' && role === 'customer' ? <MyAccount me={me} />
             : <Placeholder title={current[1]} icon={current[0]} />}
         </div>
       </main>

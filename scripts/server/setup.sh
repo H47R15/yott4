@@ -391,6 +391,21 @@ server {
         include snippets/yott4-security.conf;
     }
 
+    # Staff bulk product import (JSON rows from a CSV): too big for the 16k API limit.
+    location = /api/admin/products/import {
+        limit_except POST { deny all; }
+        limit_req zone=y4_api burst=10 nodelay;
+        client_max_body_size 2m;
+        client_body_buffer_size 2m;
+        proxy_read_timeout 60s;
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Server;
+        include snippets/yott4-security.conf;
+    }
+
     location /api/auth/ {
         limit_except GET POST { deny all; }
         limit_req zone=y4_auth burst=10 nodelay;

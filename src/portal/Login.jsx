@@ -100,7 +100,7 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
   const refs = useRef([]);
   const digits = value.padEnd(6, ' ').slice(0, 6).split('');
   const set = (next) => {
-    const clean = next.replace(/\D/g, '').slice(0, 6);
+    const clean = next.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     onChange(clean);
     if (clean.length === 6) onComplete(clean);
     refs.current[Math.min(clean.length, 5)]?.focus();
@@ -112,14 +112,17 @@ function CodeInput({ value, onChange, onComplete, disabled }) {
         <input
           key={i}
           ref={(el) => (refs.current[i] = el)}
-          inputMode="numeric"
+          inputMode="text"
+          autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           aria-label={t('login.digit', { n: i + 1 })}
           maxLength={6}
           disabled={disabled}
           value={d.trim()}
           onChange={(e) => {
-            const v = e.target.value.replace(/\D/g, '');
+            const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
             if (v.length > 1) return set(value.slice(0, i) + v);
             set(value.slice(0, i) + v + value.slice(i + 1));
           }}

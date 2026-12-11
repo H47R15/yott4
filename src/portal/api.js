@@ -28,8 +28,53 @@ export const api = {
   applications: (status) => call('GET', `/api/admin/applications?status=${status}`),
   review: (id, decision, note = '') => call('POST', `/api/admin/applications/${id}/review`, { decision, note }),
   catalog: () => call('GET', '/api/catalog'),
+  messages: (status) => call('GET', `/api/admin/messages?status=${status}`),
+  messageStatus: (id, status) => call('POST', `/api/admin/messages/${id}`, { status }),
+  placeOrder: (items, note) => call('POST', '/api/orders', { items, note }),
+  myOrders: () => call('GET', '/api/orders'),
+  adminOrders: (status) => call('GET', `/api/admin/orders?status=${status}`),
+  updateOrder: (id, status, staffNote) => call('POST', `/api/admin/orders/${id}`, { status, staff_note: staffNote }),
+  settings: () => call('GET', '/api/admin/settings'),
+  saveSettings: (values) => call('POST', '/api/admin/settings', { values }),
+  invoices: (frm, to) => call('GET', `/api/admin/invoices?frm=${frm}&to=${to}`),
+  issueInvoice: (orderId, treatment, supplyDate) => call('POST', `/api/admin/orders/${orderId}/invoice`, { treatment, supply_date: supplyDate }),
+  creditInvoice: (id, reason) => call('POST', `/api/admin/invoices/${id}/credit`, { reason }),
+  markPaid: (id, paidDate) => call('POST', `/api/admin/invoices/${id}/paid`, { paid_date: paidDate }),
+  myInvoices: () => call('GET', '/api/invoices'),
+  products: () => call('GET', '/api/admin/products'),
+  createProduct: (p) => call('POST', '/api/admin/products', p),
+  updateProduct: (id, p) => call('POST', `/api/admin/products/${id}`, p),
+  deleteProduct: (id) => call('POST', `/api/admin/products/${id}/delete`, {}),
+  importProducts: (rows) => call('POST', '/api/admin/products/import', rows),
+  companyLookup: (number, country) => call('GET', `/api/company-lookup/${encodeURIComponent(number)}?country=${encodeURIComponent(country || 'IT')}`),
+  removeDocument: (id) => call('POST', `/api/application/documents/${id}/remove`, {}),
+  terms: () => call('GET', '/api/terms'),
+  signTerms: (version, name, title, agree, specificApproval) =>
+    call('POST', '/api/terms/sign', { version, name, title, agree, specific_approval: specificApproval }),
 };
+
+// Uploads send the file itself as the body (PDF, JPG or PNG, up to 10 MB).
+export async function uploadDocument(kind, file) {
+  const res = await fetch(`/api/application/documents?kind=${encodeURIComponent(kind)}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(file.name) },
+    body: file,
+  });
+  let data = {};
+  try { data = await res.json(); } catch { /* empty */ }
+  if (!res.ok) throw new Error(res.status === 413 ? 'That file is over 10 MB. Try a smaller scan or photo.' : data.error || 'Upload failed. Try again.');
+  return data;
+}
+
+export const docUrl = {
+  invoice: (number) => `/api/documents/invoice/${encodeURIComponent(number)}`,
+  proforma: (orderId) => `/api/documents/proforma/${orderId}`,
+  kyc: (id) => `/api/documents/kyc/${id}`,
+  agreement: (id) => `/api/documents/agreement/${id}`,
+};
+export const exportUrl = (name, frm, to) => `/api/admin/exports/${name}?frm=${frm}&to=${to}`;
 
 // Server sends `home` on /api/me; this is the fallback.
 export const panelFor = (role, status) =>
-  role === 'admin' ? '/admin' : status === 'approved' ? '/account' : '/welcome';
+  role === 'admin' ? '/admin' : status === 'approved' ? '/terms' : '/welcome';

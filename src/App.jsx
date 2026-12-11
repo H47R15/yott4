@@ -3,6 +3,7 @@ import LogoMark from './LogoMark.jsx';
 import FilamentFlow from './horizonx/FilamentFlow.jsx';
 import PixelBeams from './horizonx/PixelBeams.jsx';
 import { startScroll, scrollTo, lockScroll } from './scroll.js';
+import { useTurnstile } from './portal/turnstile.js';
 import { navigate } from './router.js';
 import { useTranslation } from 'react-i18next';
 import LangSwitch from './i18n/LangSwitch.jsx';
@@ -491,6 +492,31 @@ function NewsTeaser() {
 
 function Contact() {
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [siteKey, setSiteKey] = useState(null);
+  const human = useTurnstile(siteKey, 'contact');
+  useEffect(() => {
+    fetch('/api/config').then((r) => r.json()).then((c) => setSiteKey(c.turnstileSiteKey || null)).catch(() => {});
+  }, []);
+
+  async function submit(e) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true); setError('');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ ...data, turnstile: await human.getToken() }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+      setSent(true);
+    } catch (err) {
+      setError(`${err.message} You can also email b2b@yott4.com.`);
+    }
+    setBusy(false);
+  }
+
   return (
     <section className="contact" id="contact">
       <Marquee items={['Stock up', 'Ship faster', 'Sell more']} />
@@ -502,20 +528,26 @@ function Contact() {
             <a href="mailto:b2b@yott4.com"><span>B2B</span>b2b@yott4.com</a>
           </div>
         </div>
-        <form className="form" data-reveal onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+        <form className="form" data-reveal onSubmit={submit}>
           {sent ? (
-            <div className="form__done"><strong>Thanks, we’re on it.</strong><span>Expect a reply within one business day.</span></div>
+            <div className="form__done" role="status"><strong>Thanks, we’re on it.</strong><span>Expect a reply within one business day.</span></div>
           ) : (
             <>
-              <label><span>Name</span><input required name="name" autoComplete="name" /></label>
-              <label><span>Work email</span><input required type="email" name="email" autoComplete="email" /></label>
+              <div className="form__row">
+                <label><span>Name</span><input required name="name" autoComplete="name" minLength={2} maxLength={80} /></label>
+                <label><span>Company <i>(optional)</i></span><input name="company" autoComplete="organization" maxLength={120} /></label>
+              </div>
+              <label><span>Work email</span><input required type="email" name="email" autoComplete="email" maxLength={254} /></label>
               <label><span>What do you need?</span>
                 <select name="need" defaultValue="Wholesale purchasing">
                   <option>Wholesale purchasing</option><option>Storage</option><option>Fast shipping / dropshipping</option><option>All of it</option>
                 </select>
               </label>
-              <label><span>Tell us more</span><textarea name="msg" rows="3" /></label>
-              <button className="btn" type="submit">Send request <span className="btn__arrow">→</span></button>
+              <label><span>Tell us more</span><textarea name="body" rows="3" maxLength={4000} /></label>
+              <label className="form__hp" aria-hidden="true"><span>Website</span><input name="website" tabIndex={-1} autoComplete="off" /></label>
+              <div className="form__ts" ref={human.box} />
+              {error && <p className="form__error" role="alert">{error}</p>}
+              <button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'} <span className="btn__arrow">→</span></button>
             </>
           )}
         </form>

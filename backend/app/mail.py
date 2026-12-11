@@ -28,7 +28,16 @@ def _privacy_url() -> str:
     return f"{config.SITE_URL}/privacy.html"
 
 
-def _footer_text(reason: str) -> str:
+def _footer_text(reason: str, short: bool = False) -> str:
+    if short:
+        # Sign-in codes: same legal facts, no extra links. Short, link-light mail is less likely to be filed as junk.
+        return (
+            "\n\n--\n"
+            f"{COMPANY} · {CONTACT}\n"
+            f"You're receiving this email because {reason}. {COMPANY} handles your data under the EU GDPR, "
+            f"as explained in our privacy notice: {_privacy_url()}\n"
+            f"Registered office: {OFFICE}."
+        )
     return (
         "\n\n--\n"
         f"{COMPANY}\n{CONTACT} · {config.SITE_URL}\n\n"
@@ -44,12 +53,21 @@ def _footer_text(reason: str) -> str:
     )
 
 
-def _wrap(body: str, reason: str, preheader: str = "") -> str:
+def _wrap(body: str, reason: str, preheader: str = "", short: bool = False) -> str:
     # Light design to match the logo (white background). Dark text and a dark green accent
     # stay readable when a mail app forces dark mode and inverts the colours.
     site = config.SITE_URL
     small = f"margin:0 0 10px;font-family:{FONT};font-size:12px;line-height:1.55;color:{FAINT}"
     link = f"color:{MUTED};text-decoration:underline"
+    logo = f'<img src="{site}/email/signature-logo.png" width="142" height="40" alt="{COMPANY}" style="display:block;border:0;width:142px;height:40px">'
+    contact = CONTACT if short else f'<a href="mailto:{CONTACT}" style="color:{ACCENT};text-decoration:none">{CONTACT}</a>'
+    if short:
+        notes = (f'<p style="{small}">You\'re receiving this email because {_html.escape(reason)}. {COMPANY} handles your data under the EU GDPR, '
+                 f'as explained in our <a href="{_privacy_url()}" style="{link}">privacy notice</a>.</p>')
+    else:
+        notes = f"""<p style="{small}">You're receiving this email because {_html.escape(reason)}. It's a service email about your account, not marketing, so there's nothing to unsubscribe from.</p>
+<p style="{small}">{COMPANY} is the controller of your personal data, which we handle under the EU General Data Protection Regulation (GDPR). Read our <a href="{_privacy_url()}" style="{link}">privacy notice</a>. To access, correct or delete your data, or object to how we use it, email <a href="mailto:{CONTACT}" style="{link}">{CONTACT}</a>. You can also complain to the <a href="https://www.garanteprivacy.it/" style="{link}">Garante per la protezione dei dati personali</a>.</p>
+<p style="{small}">This email is confidential and meant only for the person it was sent to. If you got it by mistake, please tell us and delete it.</p>"""
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
@@ -59,26 +77,25 @@ def _wrap(body: str, reason: str, preheader: str = "") -> str:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5f9"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e1e7ee;border-radius:16px">
 <tr><td style="padding:28px 36px 22px;border-bottom:1px solid #edf1f6">
-<a href="{site}" style="text-decoration:none"><img src="{site}/email/signature-logo.png" width="142" height="40" alt="{COMPANY}" style="display:block;border:0;width:142px;height:40px"></a>
+{logo if short else f'<a href="{site}" style="text-decoration:none">{logo}</a>'}
 </td></tr>
 <tr><td style="padding:30px 36px 8px;font-family:{FONT};font-size:15px;line-height:1.55;color:{INK}">
 {body}
 </td></tr>
 <tr><td style="padding:22px 36px 30px;font-family:{FONT};font-size:14px;line-height:1.55;color:{INK}">
 <p style="margin:0">The Yott4 team</p>
-<p style="margin:2px 0 0;color:{MUTED};font-size:13px"><a href="mailto:{CONTACT}" style="color:{ACCENT};text-decoration:none">{CONTACT}</a></p>
+<p style="margin:2px 0 0;color:{MUTED};font-size:13px">{contact}</p>
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px"><tr><td style="padding:22px 36px 0;text-align:left">
-<p style="{small}">You're receiving this email because {_html.escape(reason)}. It's a service email about your account, not marketing, so there's nothing to unsubscribe from.</p>
-<p style="{small}">{COMPANY} is the controller of your personal data, which we handle under the EU General Data Protection Regulation (GDPR). Read our <a href="{_privacy_url()}" style="{link}">privacy notice</a>. To access, correct or delete your data, or object to how we use it, email <a href="mailto:{CONTACT}" style="{link}">{CONTACT}</a>. You can also complain to the <a href="https://www.garanteprivacy.it/" style="{link}">Garante per la protezione dei dati personali</a>.</p>
-<p style="{small}">This email is confidential and meant only for the person it was sent to. If you got it by mistake, please tell us and delete it.</p>
+{notes}
 <p style="margin:16px 0 0;padding-top:14px;border-top:1px solid #dfe5ec;font-family:{FONT};font-size:11px;line-height:1.55;color:{FAINT}">{COMPANY}<br>Registered office: {OFFICE}</p>
 </td></tr></table>
 </td></tr></table></body></html>"""
 
 
-def send(to: str, subject: str, text: str, html: str, reason: str, preheader: str = "") -> None:
-    text = text + _footer_text(reason)
+def send(to: str, subject: str, text: str, html: str, reason: str, preheader: str = "", reply_to: str = "",
+         short: bool = False) -> None:
+    text = text + _footer_text(reason, short)
     if not config.RESEND_API_KEY:
         log.warning("[mail:log] to=%s subject=%s\n%s", to, subject, text)
         return
@@ -88,10 +105,10 @@ def send(to: str, subject: str, text: str, html: str, reason: str, preheader: st
         json={
             "from": config.MAIL_FROM,
             "to": [to],
-            "reply_to": CONTACT,  # sender is no-reply; replies reach a real inbox
+            "reply_to": reply_to or CONTACT,  # sender is no-reply; replies reach a real inbox
             "subject": subject,
             "text": text,
-            "html": _wrap(html, reason, preheader),
+            "html": _wrap(html, reason, preheader, short),
         },
         timeout=10,
     )
@@ -129,6 +146,7 @@ def send_code(email: str, code: str) -> None:
 <p style="margin:0;color:{MUTED};font-size:13px">It expires in 10 minutes and can only be used once. We will never ask you for this code. If you didn't try to sign in, you can ignore this email.</p>""",
         reason="someone asked to sign in to the Yott4 client portal with this address",
         preheader="Your code expires in 10 minutes.",
+        short=True,
     )
 
 
@@ -139,7 +157,10 @@ def notify_new_application(app: dict, email: str) -> None:
         ("Contact", f"{app['contact_name']} <{email}>"),
         ("Phone", app["phone"]),
         ("Type", app["business_type"]),
-        ("Location", f"{app['city']} {app['postcode']}"),
+        ("Registered as", {"it_company": "Italian company", "it_sole": "Italian sole trader",
+                           "eu": "Business in another EU country", "overseas": "Business outside the EU"}.get(app.get("business_form", ""), "")),
+        ("VAT number", app.get("vat_number", "")),
+        ("Location", f"{app['city']} {app['postcode']}, {app.get('country', '')}"),
     ]
     table = "".join(
         f'<tr><td style="padding:7px 16px 7px 0;color:{MUTED};font-size:13px;white-space:nowrap;vertical-align:top">{e(k)}</td>'
@@ -161,16 +182,205 @@ def notify_new_application(app: dict, email: str) -> None:
     )
 
 
+def notify_contact(msg: dict) -> None:
+    e = _html.escape
+    rows = [("From", f"{msg['name']} <{msg['email']}>"), ("Company", msg["company"] or "Not given"), ("Needs", msg["need"])]
+    table = "".join(
+        f'<tr><td style="padding:7px 16px 7px 0;color:{MUTED};font-size:13px;white-space:nowrap;vertical-align:top">{e(k)}</td>'
+        f'<td style="padding:7px 0;font-size:14px">{e(v)}</td></tr>'
+        for k, v in rows
+    )
+    body = msg["body"] or "(no message)"
+    safe_send(
+        config.ADMIN_NOTIFY,
+        f"New quote request: {msg['name']} ({msg['need']})",
+        "New quote request from the website. Reply to this email to answer them directly.\n\n"
+        + "\n".join(f"{k}: {v}" for k, v in rows)
+        + f"\n\n{body}\n\nAll messages: {config.SITE_URL}/admin",
+        _h1("New quote request")
+        + '<p style="margin:0 0 16px">Someone sent a request from the website. Reply to this email to answer them directly.</p>'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-top:1px solid #edf1f6;width:100%">{table}</table>'
+        f'<div style="margin:0 0 24px;padding:14px 16px;border-radius:10px;background:#f3f6f4;font-size:14px;line-height:1.55;white-space:pre-wrap">{e(body)}</div>'
+        + _button(f"{config.SITE_URL}/admin", "Open messages in the admin panel"),
+        reason="you are an administrator of the Yott4 client portal",
+        preheader=f"{msg['name']} asked about {msg['need'].lower()}.",
+        reply_to=msg["email"],
+    )
+
+
+def _money(p: int | None) -> str:
+    return "" if p is None else f"€{p / 100:,.2f}"
+
+
+def _order_table(order: dict) -> tuple[str, str]:
+    """(html, text) list of order lines at customer prices."""
+    e = _html.escape
+    cell = "padding:8px 10px 8px 0;font-size:14px;border-bottom:1px solid #edf1f6;vertical-align:top"
+    rows = "".join(
+        f'<tr><td style="{cell}">{e(i["name"])}<div style="color:{MUTED};font-size:12px">'
+        f'{e(" · ".join(x for x in (i["platform"], i["region"], i["lead_time"]) if x))}</div></td>'
+        f'<td style="{cell};text-align:right;white-space:nowrap">{i["qty"]} × {_money(i["unit_pence"])}</td>'
+        f'<td style="{cell};text-align:right;white-space:nowrap;padding-right:0">{_money(i["qty"] * i["unit_pence"])}</td></tr>'
+        for i in order["items"]
+    )
+    html = (f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 8px;border-top:1px solid #edf1f6">{rows}</table>'
+            f'<p style="margin:0 0 20px;text-align:right;font-size:16px"><b>Total {_money(order["total_pence"])}</b>'
+            f'<br><span style="color:{MUTED};font-size:12px">Excluding IVA and delivery unless agreed otherwise</span></p>')
+    text = "\n".join(f"- {i['qty']} x {i['name']} ({' · '.join(x for x in (i['platform'], i['region']) if x) or 'n/a'}) @ {_money(i['unit_pence'])}"
+                     for i in order["items"]) + f"\nTotal: {_money(order['total_pence'])} (excluding IVA and delivery unless agreed otherwise)"
+    return html, text
+
+
+def notify_new_order(order: dict, email: str) -> None:
+    html, text = _order_table(order)
+    who = order.get("company") or email
+    note = order.get("note") or ""
+    safe_send(
+        config.ADMIN_NOTIFY,
+        f"New pre-order {order['ref']} from {who}",
+        f"New pre-order {order['ref']} from {who} <{email}>.\n\n{text}\n"
+        + (f"\nCustomer note: {note}\n" if note else "")
+        + f"\nReview it under Shipments: {config.SITE_URL}/admin",
+        _h1(f"New pre-order {order['ref']}")
+        + f'<p style="margin:0 0 16px"><b>{_html.escape(who)}</b> ({_html.escape(email)}) placed a pre-order.</p>'
+        + html
+        + (f'<div style="margin:0 0 24px;padding:14px 16px;border-radius:10px;background:#f3f6f4;font-size:14px;white-space:pre-wrap">'
+           f'<b>Note:</b> {_html.escape(note)}</div>' if note else "")
+        + _button(f"{config.SITE_URL}/admin", "Review in Shipments"),
+        reason="you are an administrator of the Yott4 client portal",
+        preheader=f"{who} ordered {_money(order['total_pence'])}.",
+        reply_to=email,
+    )
+
+
+def order_received(order: dict, email: str) -> None:
+    html, text = _order_table(order)
+    safe_send(
+        email,
+        f"We received your pre-order {order['ref']}",
+        f"Thanks for your pre-order {order['ref']}. Our team will confirm availability, delivery dates and the final invoice shortly.\n\n{text}"
+        f"\n\nPro forma with our bank details: {config.SITE_URL}/api/documents/proforma/{order['id']}"
+        f"\nTrack it in the client portal: {config.SITE_URL}/account",
+        _h1("Thanks, we received your pre-order")
+        + f'<p style="margin:0 0 16px">Order reference <b>{order["ref"]}</b>. Our team will confirm availability, '
+        f'delivery dates and the final invoice shortly.</p>'
+        + html
+        + _button(f"{config.SITE_URL}/api/documents/proforma/{order['id']}", "View the pro forma with our bank details")
+        + f'<p style="margin:16px 0 0;color:{MUTED};font-size:13px">You can also track the order in the '
+        f'<a href="{config.SITE_URL}/account" style="color:{ACCENT}">client portal</a>.</p>',
+        reason="you placed a pre-order in the Yott4 client portal",
+        preheader=f"Order {order['ref']}, total {_money(order['total_pence'])}.",
+    )
+
+
+STATUS_TEXT = {
+    "confirmed": ("is confirmed", "We've confirmed your pre-order. We'll be in touch with the invoice and delivery details."),
+    "shipped": ("has shipped", "Your order is on its way."),
+    "delivered": ("was delivered", "Your order has been delivered. Thanks for trading with Yott4."),
+    "cancelled": ("was cancelled", "Your pre-order was cancelled. If this is unexpected, just reply to this email."),
+}
+
+
+def order_status(order: dict) -> None:
+    head, line = STATUS_TEXT[order["status"]]
+    html, text = _order_table(order)
+    safe_send(
+        order["email"],
+        f"Your order {order['ref']} {head}",
+        f"{line}\n\n{text}\n\nSee it in the client portal: {config.SITE_URL}/account",
+        _h1(f"Your order {head}")
+        + f'<p style="margin:0 0 16px">Order <b>{order["ref"]}</b>. {_html.escape(line)}</p>'
+        + html
+        + _button(f"{config.SITE_URL}/account", "Open the client portal"),
+        reason="you placed an order in the Yott4 client portal",
+        preheader=line,
+    )
+
+
+def bank_details_changed(by: str, changes: list[tuple[str, str]]) -> None:
+    e = _html.escape
+    rows = [(k.replace("_", " ").replace("bic", "BIC / SWIFT").replace("iban", "IBAN").capitalize(), v or "(removed)") for k, v in changes]
+    table = "".join(
+        f'<tr><td style="padding:7px 16px 7px 0;color:{MUTED};font-size:13px;white-space:nowrap">{e(k)}</td>'
+        f'<td style="padding:7px 0;font-size:14px">{e(v)}</td></tr>' for k, v in rows)
+    safe_send(
+        config.ADMIN_NOTIFY,
+        "Security alert: bank details changed in the Yott4 portal",
+        f"The bank details printed on invoices and pro formas were changed by {by}.\n\n"
+        + "\n".join(f"{k}: {v}" for k, v in rows)
+        + "\n\nIf you didn't expect this, sign in and check Settings straight away. Changed bank details are the most "
+          f"common way invoice fraud starts.\n\n{config.SITE_URL}/admin",
+        _h1("Bank details were changed")
+        + f'<p style="margin:0 0 16px">The bank details printed on invoices and pro formas were changed by <b>{e(by)}</b>.</p>'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-top:1px solid #edf1f6;width:100%">{table}</table>'
+        f'<p style="margin:0 0 24px;color:{MUTED}">If you didn\'t expect this, check Settings straight away. Changed bank details '
+        "are the most common way invoice fraud starts.</p>"
+        + _button(f"{config.SITE_URL}/admin", "Check Settings"),
+        reason="you are an administrator of the Yott4 client portal",
+        preheader=f"Changed by {by}.",
+    )
+
+
+def invoice_issued(inv: dict, bank: dict) -> None:
+    link = f"{config.SITE_URL}/api/documents/invoice/{inv['number']}"
+    pay = [("Account name", bank.get("bank_account_name")), ("IBAN", bank.get("iban")), ("BIC / SWIFT", bank.get("bic")),
+           ("Reference", inv["number"])]
+    pay = [(k, v) for k, v in pay if v]
+    if not (bank.get("bank_account_name") and bank.get("iban")):
+        pay = [("Reference", inv["number"]), ("Bank details", "Reply to this email and we'll send them")]
+    e = _html.escape
+    table = "".join(
+        f'<tr><td style="padding:6px 16px 6px 0;color:{MUTED};font-size:13px;white-space:nowrap">{e(k)}</td>'
+        f'<td style="padding:6px 0;font-size:14px"><b>{e(v)}</b></td></tr>' for k, v in pay)
+    safe_send(
+        inv["email"],
+        f"Invoice {inv['number']} from Yott4 ({_money(inv['gross_pence'])})",
+        f"Your invoice {inv['number']} for order {inv['order_ref']} is ready: {_money(inv['gross_pence'])}, due {inv['due_date']}.\n\n"
+        f"View, print or save it as PDF: {link}\n\nPay by bank transfer:\n" + "\n".join(f"{k}: {v}" for k, v in pay)
+        + "\n\nThis is a courtesy copy: the legal invoice reaches you electronically through the SdI.\n"
+        "Our bank details never change by email. If you ever get a message saying they have, call us on a number you already have before paying.",
+        _h1(f"Invoice {inv['number']}")
+        + f'<p style="margin:0 0 16px">Your invoice for order <b>{e(inv["order_ref"])}</b> is ready.</p>'
+        f'<p style="margin:0 0 20px;font-size:22px"><b>{_money(inv["gross_pence"])}</b>'
+        f'<span style="color:{MUTED};font-size:14px"> due {e(inv["due_date"])}</span></p>'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border-top:1px solid #edf1f6;width:100%">{table}</table>'
+        + _button(link, "View or download the invoice")
+        + f'<p style="margin:20px 0 0;color:{MUTED};font-size:13px">Our bank details never change by email. If you ever get a message '
+        "saying they have, call us on a number you already have before paying. This is a courtesy copy: the legal invoice reaches you "
+        "electronically through the SdI.</p>",
+        reason="you placed an order in the Yott4 client portal",
+        preheader=f"{_money(inv['gross_pence'])} due {inv['due_date']}.",
+    )
+
+
 def notify_approved(email: str, company: str) -> None:
     safe_send(
         email,
         "Your Yott4 trade account is approved",
         f"Good news: {company} is approved for trade with Yott4.\n\n"
-        f"Sign in to see our product and price list and place orders: {config.SITE_URL}/login",
+        "One last step: next time you sign in, we'll ask you to read and sign our wholesale terms of trade. "
+        f"Then our product and price list opens and you can place orders.\n\nSign in: {config.SITE_URL}/login",
         _h1("Your trade account is approved")
         + f"""<p style="margin:0 0 12px">Good news: <b>{_html.escape(company)}</b> is approved for trade with Yott4.</p>
-<p style="margin:0 0 24px;color:{MUTED}">You can now sign in to see our product and price list and place orders.</p>"""
-        + _button(f"{config.SITE_URL}/login", "Open the client portal"),
+<p style="margin:0 0 24px;color:{MUTED}">One last step: when you sign in, we'll ask you to read and sign our wholesale terms of trade. Then our product and price list opens and you can place orders.</p>"""
+        + _button(f"{config.SITE_URL}/login", "Sign in and sign the terms"),
         reason="you applied for a Yott4 trade account",
-        preheader="You can now see our price list and place orders.",
+        preheader="Sign our wholesale terms to start ordering.",
+    )
+
+
+def terms_signed(email: str, company: str, signer: str, agreement_id: int) -> None:
+    link = f"{config.SITE_URL}/api/documents/agreement/{agreement_id}"
+    safe_send(
+        email,
+        "Your signed Yott4 wholesale terms",
+        f"Thank you. {signer} signed our wholesale terms of trade for {company}.\n\n"
+        f"Your signed copy: {link}\n\nYour client portal is now open: {config.SITE_URL}/account",
+        _h1("Wholesale terms signed")
+        + f"""<p style="margin:0 0 12px">Thank you. <b>{_html.escape(signer)}</b> signed our wholesale terms of trade for <b>{_html.escape(company)}</b>.</p>
+<p style="margin:0 0 20px;color:{MUTED}">Keep a copy for your records. Open it below and choose Print, then Save as PDF. You can also find it in the portal under Account.</p>"""
+        + _button(link, "View your signed copy")
+        + f'<p style="margin:20px 0 0"><a href="{config.SITE_URL}/account" style="color:{ACCENT}">Open your client portal</a></p>',
+        reason="you signed the Yott4 wholesale terms in the client portal",
+        preheader="Your signed copy of our wholesale terms.",
     )

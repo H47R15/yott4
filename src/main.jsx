@@ -16,6 +16,7 @@ const NewsPost = lazy(() => import('./news/News.jsx').then((m) => ({ default: m.
 // Old Wix blog links (shared on socials) land on the matching /news page.
 const moved = legacyRedirect(location.pathname)
 if (moved) history.replaceState(null, '', moved)
+const Terms = lazy(() => import('./portal/Terms.jsx'))
 
 function Root() {
   const path = usePath()
@@ -24,6 +25,7 @@ function Root() {
   if (startedHome && (path === '/' || path === '/login')) return <App login={path === '/login'} />
   if (path === '/login') return <Login />
   if (path === '/welcome') return <Welcome />
+  if (path === '/terms') return <Terms />
   if (path === '/admin') return <Dashboard role="admin" />
   if (path === '/account') return <Dashboard role="customer" />
   if (path === '/news') return <NewsList />

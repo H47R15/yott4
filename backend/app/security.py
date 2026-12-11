@@ -1,6 +1,7 @@
 """Login codes, sessions, Google verification and rate limiting."""
 import hashlib
 import hmac
+import logging
 import re
 import secrets
 import time
@@ -9,6 +10,8 @@ from collections import defaultdict, deque
 import httpx
 
 from . import config
+
+log = logging.getLogger("yott4.security")
 
 EMAIL_RE = re.compile(r"^[^\s@\"<>]{1,64}@[a-z0-9.-]{1,253}\.[a-z]{2,24}$", re.I)
 
@@ -25,8 +28,20 @@ def _hmac(data: str) -> str:
     return hmac.new(config.SESSION_SECRET.encode(), data.encode(), hashlib.sha256).hexdigest()
 
 
+# Letters and numbers, without look-alikes (0/O, 1/I/L). 31^6 is about 890 million combinations.
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
 def new_code() -> str:
-    return f"{secrets.randbelow(1_000_000):06d}"
+    """Six characters, always at least one letter and one number."""
+    while True:
+        code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+        if any(c.isalpha() for c in code) and any(c.isdigit() for c in code):
+            return code
+
+
+def clean_code(value: str) -> str:
+    return "".join(c for c in (value or "").upper() if c.isalnum())
 
 
 def hash_code(email: str, code: str) -> str:
@@ -106,6 +121,10 @@ def verify_turnstile(token: str, ip: str, action: str) -> bool:
     except (httpx.HTTPError, ValueError):
         return False
     if d.get("success") is not True:
+        codes = d.get("error-codes") or []
+        # A bad secret breaks every login, so shout about it; anything else is a normal rejection.
+        level = logging.ERROR if any("secret" in c for c in codes) else logging.INFO
+        log.log(level, "turnstile rejected: %s", ",".join(codes) or "no reason")
         return False
     if config.DEV_AUTH and (d.get("metadata") or {}).get("result_with_testing_key"):
         return True  # Cloudflare test keys carry no action/hostname; local dev only

@@ -84,6 +84,211 @@ MIGRATIONS = [
     ALTER TABLE sessions ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0;
     UPDATE sessions SET last_seen_at = created_at;
     """,
+    # 4: quote requests from the website contact form
+    """
+    CREATE TABLE messages (
+        id          INTEGER PRIMARY KEY,
+        name        TEXT NOT NULL,
+        email       TEXT NOT NULL,
+        company     TEXT NOT NULL DEFAULT '',
+        need        TEXT NOT NULL DEFAULT '',
+        body        TEXT NOT NULL DEFAULT '',
+        status      TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'read', 'archived')),
+        created_at  INTEGER NOT NULL,
+        handled_by  TEXT NOT NULL DEFAULT '',
+        handled_at  INTEGER
+    );
+    CREATE INDEX messages_status ON messages (status, created_at);
+    """,
+    # 5: wholesale fields (WSP = our buying price, staff only) and customer pre-orders
+    """
+    ALTER TABLE products ADD COLUMN region TEXT NOT NULL DEFAULT '';
+    ALTER TABLE products ADD COLUMN cost_pence INTEGER;
+    ALTER TABLE products ADD COLUMN lead_time TEXT NOT NULL DEFAULT '';
+    CREATE TABLE orders (
+        id          INTEGER PRIMARY KEY,
+        user_id     INTEGER NOT NULL REFERENCES users(id),
+        status      TEXT NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled')),
+        note        TEXT NOT NULL DEFAULT '',
+        staff_note  TEXT NOT NULL DEFAULT '',
+        total_pence INTEGER NOT NULL,
+        created_at  INTEGER NOT NULL,
+        updated_at  INTEGER NOT NULL,
+        updated_by  TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX orders_status ON orders (status, created_at);
+    CREATE INDEX orders_user ON orders (user_id, created_at);
+    CREATE TABLE order_items (
+        id         INTEGER PRIMARY KEY,
+        order_id   INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        product_id INTEGER,
+        sku        TEXT NOT NULL,
+        name       TEXT NOT NULL,
+        platform   TEXT NOT NULL DEFAULT '',
+        region     TEXT NOT NULL DEFAULT '',
+        lead_time  TEXT NOT NULL DEFAULT '',
+        unit_pence INTEGER NOT NULL,
+        cost_pence INTEGER,
+        qty        INTEGER NOT NULL CHECK (qty > 0)
+    );
+    CREATE INDEX order_items_order ON order_items (order_id);
+    """,
+    # 6: business settings (with an audit trail) and invoices / credit notes.
+    # Issued documents are snapshots and are never edited or deleted: corrections go through credit notes.
+    """
+    CREATE TABLE settings (
+        key        TEXT PRIMARY KEY,
+        value      TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        updated_by TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE settings_audit (
+        id         INTEGER PRIMARY KEY,
+        key        TEXT NOT NULL,
+        old_value  TEXT NOT NULL,
+        new_value  TEXT NOT NULL,
+        changed_at INTEGER NOT NULL,
+        changed_by TEXT NOT NULL
+    );
+    CREATE TABLE invoices (
+        id                 INTEGER PRIMARY KEY,
+        kind               TEXT NOT NULL CHECK (kind IN ('invoice', 'credit')),
+        seq                INTEGER NOT NULL,
+        number             TEXT NOT NULL UNIQUE,
+        order_id           INTEGER REFERENCES orders(id),
+        user_id            INTEGER REFERENCES users(id),
+        credits_invoice_id INTEGER REFERENCES invoices(id),
+        issue_date         TEXT NOT NULL,
+        supply_date        TEXT NOT NULL,
+        due_date           TEXT NOT NULL DEFAULT '',
+        vat_treatment      TEXT NOT NULL CHECK (vat_treatment IN ('standard', 'zero', 'none')),
+        vat_rate_bp        INTEGER NOT NULL,
+        net_pence          INTEGER NOT NULL,
+        vat_pence          INTEGER NOT NULL,
+        gross_pence        INTEGER NOT NULL,
+        seller_json        TEXT NOT NULL,
+        buyer_json         TEXT NOT NULL,
+        lines_json         TEXT NOT NULL,
+        bank_json          TEXT NOT NULL,
+        reason             TEXT NOT NULL DEFAULT '',
+        status             TEXT NOT NULL DEFAULT 'issued' CHECK (status IN ('issued', 'paid', 'credited')),
+        paid_date          TEXT NOT NULL DEFAULT '',
+        created_at         INTEGER NOT NULL,
+        created_by         TEXT NOT NULL,
+        UNIQUE (kind, seq)
+    );
+    CREATE INDEX invoices_date ON invoices (issue_date);
+    CREATE INDEX invoices_order ON invoices (order_id);
+    CREATE INDEX invoices_user ON invoices (user_id, issue_date);
+    CREATE TRIGGER invoices_no_delete BEFORE DELETE ON invoices
+        BEGIN SELECT RAISE(ABORT, 'Issued invoices are kept as tax records and cannot be deleted'); END;
+    CREATE TRIGGER invoices_locked BEFORE UPDATE OF kind, seq, number, issue_date, supply_date, vat_treatment, vat_rate_bp,
+        net_pence, vat_pence, gross_pence, seller_json, buyer_json, lines_json, bank_json ON invoices
+        BEGIN SELECT RAISE(ABORT, 'Issued invoices cannot be changed. Issue a credit note instead'); END;
+    """,
+    # 7: customer due diligence (business form, ID and company documents) and signed wholesale terms
+    """
+    ALTER TABLE applications ADD COLUMN business_form TEXT NOT NULL DEFAULT '';
+    ALTER TABLE applications ADD COLUMN country TEXT NOT NULL DEFAULT 'Italy';
+    ALTER TABLE applications ADD COLUMN job_title TEXT NOT NULL DEFAULT '';
+    ALTER TABLE applications ADD COLUMN declared_at INTEGER;
+    ALTER TABLE users ADD COLUMN terms_version TEXT NOT NULL DEFAULT '';
+    CREATE TABLE kyc_documents (
+        id          INTEGER PRIMARY KEY,
+        user_id     INTEGER NOT NULL REFERENCES users(id),
+        kind        TEXT NOT NULL,
+        filename    TEXT NOT NULL,
+        mime        TEXT NOT NULL,
+        size        INTEGER NOT NULL,
+        sha256      TEXT NOT NULL,
+        data        BLOB NOT NULL,
+        uploaded_at INTEGER NOT NULL,
+        replaced_at INTEGER
+    );
+    CREATE INDEX kyc_documents_user ON kyc_documents (user_id, kind);
+    CREATE TABLE agreements (
+        id             INTEGER PRIMARY KEY,
+        user_id        INTEGER NOT NULL REFERENCES users(id),
+        terms_version  TEXT NOT NULL,
+        terms_sha256   TEXT NOT NULL,
+        document_html  TEXT NOT NULL,
+        company_name   TEXT NOT NULL,
+        signer_name    TEXT NOT NULL,
+        signer_title   TEXT NOT NULL,
+        signer_email   TEXT NOT NULL,
+        signed_at      INTEGER NOT NULL,
+        ip             TEXT NOT NULL,
+        user_agent     TEXT NOT NULL
+    );
+    CREATE INDEX agreements_user ON agreements (user_id, signed_at);
+    CREATE TRIGGER agreements_no_delete BEFORE DELETE ON agreements
+        BEGIN SELECT RAISE(ABORT, 'Signed agreements are kept as evidence and cannot be deleted'); END;
+    CREATE TRIGGER agreements_locked BEFORE UPDATE ON agreements
+        BEGIN SELECT RAISE(ABORT, 'Signed agreements cannot be changed'); END;
+    """,
+    # 8: what the company register (EU VIES for Yott4) said about the company when it applied
+    """
+    ALTER TABLE applications ADD COLUMN register_json TEXT NOT NULL DEFAULT '';
+    """,
+    # 9: Italian e-invoicing: where the SDI delivers our invoices (codice destinatario or PEC address)
+    """
+    ALTER TABLE applications ADD COLUMN sdi_code TEXT NOT NULL DEFAULT '';
+    """,
+    # 10: domestic reverse charge (inversione contabile, art. 17 c.6 lett. c) and c-bis) D.P.R. 633/1972) for phones,
+    # consoles, tablets and PCs sold to Italian resellers. SQLite can't change a CHECK in place, so the invoices table
+    # is rebuilt: every row keeps its id, credit notes keep pointing at the invoice they cancel, and the indexes and
+    # the no-delete / no-edit triggers come back exactly as before. Renaming first moves the self-reference and the
+    # triggers onto invoices_old, so dropping it doesn't break foreign keys or fire the delete guard.
+    """
+    ALTER TABLE invoices RENAME TO invoices_old;
+    CREATE TABLE invoices (
+        id                 INTEGER PRIMARY KEY,
+        kind               TEXT NOT NULL CHECK (kind IN ('invoice', 'credit')),
+        seq                INTEGER NOT NULL,
+        number             TEXT NOT NULL UNIQUE,
+        order_id           INTEGER REFERENCES orders(id),
+        user_id            INTEGER REFERENCES users(id),
+        credits_invoice_id INTEGER REFERENCES invoices(id),
+        issue_date         TEXT NOT NULL,
+        supply_date        TEXT NOT NULL,
+        due_date           TEXT NOT NULL DEFAULT '',
+        vat_treatment      TEXT NOT NULL CHECK (vat_treatment IN ('standard', 'zero', 'reverse', 'none')),
+        vat_rate_bp        INTEGER NOT NULL,
+        net_pence          INTEGER NOT NULL,
+        vat_pence          INTEGER NOT NULL,
+        gross_pence        INTEGER NOT NULL,
+        seller_json        TEXT NOT NULL,
+        buyer_json         TEXT NOT NULL,
+        lines_json         TEXT NOT NULL,
+        bank_json          TEXT NOT NULL,
+        reason             TEXT NOT NULL DEFAULT '',
+        status             TEXT NOT NULL DEFAULT 'issued' CHECK (status IN ('issued', 'paid', 'credited')),
+        paid_date          TEXT NOT NULL DEFAULT '',
+        created_at         INTEGER NOT NULL,
+        created_by         TEXT NOT NULL,
+        UNIQUE (kind, seq),
+        CHECK (vat_treatment != 'reverse' OR (vat_rate_bp = 0 AND vat_pence = 0))
+    );
+    INSERT INTO invoices (id, kind, seq, number, order_id, user_id, credits_invoice_id, issue_date, supply_date, due_date,
+        vat_treatment, vat_rate_bp, net_pence, vat_pence, gross_pence, seller_json, buyer_json, lines_json, bank_json,
+        reason, status, paid_date, created_at, created_by)
+    SELECT id, kind, seq, number, order_id, user_id, credits_invoice_id, issue_date, supply_date, due_date,
+        vat_treatment, vat_rate_bp, net_pence, vat_pence, gross_pence, seller_json, buyer_json, lines_json, bank_json,
+        reason, status, paid_date, created_at, created_by
+    FROM invoices_old ORDER BY id;
+    DROP TRIGGER invoices_no_delete;
+    DROP TRIGGER invoices_locked;
+    DROP TABLE invoices_old;
+    CREATE INDEX invoices_date ON invoices (issue_date);
+    CREATE INDEX invoices_order ON invoices (order_id);
+    CREATE INDEX invoices_user ON invoices (user_id, issue_date);
+    CREATE TRIGGER invoices_no_delete BEFORE DELETE ON invoices
+        BEGIN SELECT RAISE(ABORT, 'Issued invoices are kept as tax records and cannot be deleted'); END;
+    CREATE TRIGGER invoices_locked BEFORE UPDATE OF kind, seq, number, issue_date, supply_date, vat_treatment, vat_rate_bp,
+        net_pence, vat_pence, gross_pence, seller_json, buyer_json, lines_json, bank_json ON invoices
+        BEGIN SELECT RAISE(ABORT, 'Issued invoices cannot be changed. Issue a credit note instead'); END;
+    """,
 ]
 
 
