@@ -19,7 +19,7 @@ if (moved) history.replaceState(null, '', moved)
 const Terms = lazy(() => import('./portal/Terms.jsx'))
 
 function Root() {
-  const path = usePath()
+  const path = usePath().replace(/(.)\/+$/, '$1') // '/news/' is '/news'
   // Opened on the home page? Then /login stays an overlay on top of it (shared hero background).
   const [startedHome] = useState(path === '/')
   if (startedHome && (path === '/' || path === '/login')) return <App login={path === '/login'} />

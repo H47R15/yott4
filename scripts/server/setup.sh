@@ -423,7 +423,7 @@ server {
     location / {
         add_header Cache-Control "no-cache";
         include snippets/yott4-security.conf;
-        try_files $uri $uri/ /index.html;
+        try_files $uri /index.html;
     }
 
     gzip on;
