@@ -1907,5 +1907,552 @@
    "https://www.incomm.com/contact/business-inquiries/"
   ],
   "confidence": "medium"
+ },
+ {
+  "id": "erregame",
+  "name": "Erregame S.p.A. (Napoli / Casoria)",
+  "group": "wholesaler",
+  "supplies": "Neapolitan consumer electronics trader founded in 2007 that sells only to professional customers, mainly large retail groups. Catalogue includes new PS5, PS4, Switch and Switch 2 games and pre-orders (for example NBA 2K27 for PS5 and The Legend of Zelda: Ocarina of Time for Switch 2), consoles including retro hardware and accessories, plus phones, tablets, notebooks, TVs and small appliances.",
+  "supplies_it": "Azienda commerciale napoletana di elettronica di consumo, fondata nel 2007, che vende solo a clienti professionali, soprattutto alla grande distribuzione (GDO e GDS). In catalogo ci sono giochi nuovi PS5, PS4, Switch e Switch 2 e preordini (per esempio NBA 2K27 per PS5 e The Legend of Zelda: Ocarina of Time per Switch 2), console (anche retro) e accessori, oltre a telefoni, tablet, notebook, TV e piccoli elettrodomestici.",
+  "priority": 1,
+  "channel": "form",
+  "email": "info@erregame.com",
+  "form_url": "https://www.erregame.com/pages/user/form/login.asp",
+  "phone": "+39 081 757 42 85",
+  "website": "https://www.erregame.com",
+  "contact_note": "Register on erregame.com (Registrati) with the company details, then email info@erregame.com the same day asking the ufficio commerciale to enable a trade (rivenditore) account and send the current games and consoles price list. If there is no reply in 3 working days, phone +39 081 757 42 85 (Monday to Friday, 9:00 to 13:30 and 14:30 to 18:00) and ask for the sales office. The site also shows a WhatsApp link to +39 379 127 1376 and a second address, info@erregamespa.it. Registered office Via Cesario Console 3, 80132 Napoli; the operational site is in Casoria (Via Giovanni Pascoli snc, c/o Complesso LEMAR, 80026), a short drive from Yotta, so ask whether you can collect orders or visit the warehouse.",
+  "contact_note_it": "Registratevi su erregame.com (Registrati) con i dati aziendali, poi lo stesso giorno scrivete a info@erregame.com chiedendo all'ufficio commerciale di abilitare un conto rivenditore e di inviarvi il listino aggiornato di giochi e console. Se entro 3 giorni lavorativi non rispondono, telefonate al +39 081 757 42 85 (dal lunedì al venerdì, 9:00-13:30 e 14:30-18:00) e chiedete dell'ufficio commerciale. Il sito riporta anche un link WhatsApp al +39 379 127 1376 e un secondo indirizzo, info@erregamespa.it. La sede legale è in Via Cesario Console 3, 80132 Napoli; la sede operativa è a Casoria (Via Giovanni Pascoli snc, c/o Complesso LEMAR, 80026), a pochi minuti da Yotta, quindi chiedete se potete ritirare gli ordini o visitare il magazzino.",
+  "requirements": [
+   "Sells exclusively to professional customers; some customer categories must show the relevant trade authorisation on the visura camerale (published)",
+   "Payment by credit card or irrevocable, confirmed bank transfer in advance (published)",
+   "Shipping charged on the invoice; courier delivery across Italy, indicatively 24, 48 or 72 hours, Monday to Friday (published)",
+   "Shipments may be held for customers over their credit limit or with unpaid invoices (published)",
+   "Damage must be reported within 24 hours (8 days if the packaging is damaged); returns need prior authorisation (published)",
+   "Italian P.IVA, visura camerale and SDI code or PEC for electronic invoicing (typical)",
+   "Minimum order not published"
+  ],
+  "requirements_it": [
+   "Vende esclusivamente a clienti professionali; per alcune categorie di clienti la visura camerale deve riportare l'autorizzazione commerciale pertinente (indicato sul sito)",
+   "Pagamento con carta di credito o bonifico bancario anticipato, irrevocabile e confermato (indicato sul sito)",
+   "Spese di spedizione addebitate in fattura; consegna con corriere in tutta Italia, indicativamente in 24, 48 o 72 ore, dal lunedì al venerdì (indicato sul sito)",
+   "Le spedizioni possono essere sospese per i clienti oltre il fido o con fatture non pagate (indicato sul sito)",
+   "I danni vanno segnalati entro 24 ore (8 giorni se l'imballo è danneggiato); i resi richiedono autorizzazione preventiva (indicato sul sito)",
+   "P.IVA italiana, visura camerale e codice SDI o PEC per la fatturazione elettronica (prassi comune)",
+   "Ordine minimo non pubblicato"
+  ],
+  "attachments": [
+   "Visura camerale (recent)",
+   "Certificato di attribuzione Partita IVA",
+   "SDI code / PEC and bank details for the anagrafica cliente"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente)",
+   "Certificato di attribuzione Partita IVA",
+   "Codice SDI / PEC e coordinate bancarie per l'anagrafica cliente"
+  ],
+  "tips": [
+   "This is the strongest local option: same area, Italian invoicing, no cross-border paperwork and Italian (PEGI) packs. Use it for fast stock and to fill gaps when the official distributors are out.",
+   "Prices will be above the official distributors, so compare line by line before large orders and keep it as a top-up source rather than the main one.",
+   "The site also has consumer-style shop features, so confirm in writing that your account shows trade prices, not retail.",
+   "Ask to collect from the Casoria warehouse: it saves the shipping charge on the invoice and lets you check stock on the spot.",
+   "Check each pre-order's release date and allocation before you take customer orders on it."
+  ],
+  "tips_it": [
+   "È l'opzione locale più forte: stessa zona, fatturazione italiana, nessuna pratica transfrontaliera e confezioni italiane (PEGI). Usatela per avere merce in tempi rapidi e per coprire le mancanze quando i distributori ufficiali sono sprovvisti.",
+   "I prezzi saranno più alti di quelli dei distributori ufficiali, quindi confrontate articolo per articolo prima degli ordini grandi e tenetela come fonte integrativa, non principale.",
+   "Il sito ha anche funzioni da negozio per privati, quindi fatevi confermare per iscritto che il vostro account mostri i prezzi riservati ai rivenditori e non quelli al pubblico.",
+   "Chiedete di ritirare la merce al magazzino di Casoria: risparmiate le spese di spedizione in fattura e potete controllare la merce sul posto.",
+   "Verificate data di uscita e assegnazione di ogni preordine prima di accettare ordini dai vostri clienti."
+  ],
+  "language": "it",
+  "subject": "Richiesta abilitazione conto rivenditore: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono Serena Nocerino di Yotta (yott4.com), grossista B2B di videogiochi con sede a Napoli (Corso Bruno Buozzi 170, 80147), P.IVA IT11210021215, attiva dal 2017, con circa 10 anni di esperienza nel commercio di videogiochi. Abbiamo merce in stock nel nostro magazzino e riforniamo negozi di videogiochi e rivenditori online in Italia e nell'UE tramite il nostro portale riservato ai professionisti.\n\nVi scrivo per chiedere l'abilitazione di un conto rivenditore per Yotta. Ci siamo appena registrati sul vostro sito con la nostra P.IVA e vi chiediamo di attivare sul nostro account i prezzi riservati ai rivenditori.\n\nCi interessano soprattutto giochi nuovi e sigillati PS5, PS4, Switch e Switch 2 in edizione italiana (PEGI), i preordini delle prossime uscite, le console e gli accessori.\n\nVi chiederei gentilmente:\n- di attivare il conto rivenditore e inviarci il listino aggiornato di giochi e console;\n- di indicarci le condizioni di pagamento e l'eventuale importo minimo d'ordine;\n- se è possibile ritirare la merce direttamente presso il vostro magazzino di Casoria, visto che siamo a pochi chilometri, ed eventualmente passare a conoscervi.\n\nSiamo pronti a effettuare un primo ordine con bonifico anticipato. Possiamo inviare subito visura camerale, certificato di attribuzione della Partita IVA e codice SDI/PEC.\n\nGrazie per l'attenzione, resto a disposizione.\n\nCordiali saluti,\nSerena Nocerino\nYotta\nP.IVA IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (Corso Bruno Buozzi 170, 80147), VAT no. IT11210021215, trading since 2017, with about 10 years of experience in the video games trade. We hold stock in our own warehouse and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nI am writing to ask you to enable a reseller account for Yotta. We have just registered on your website with our VAT number and ask you to switch our account to trade pricing.\n\nWe are mainly interested in new, sealed PS5, PS4, Switch and Switch 2 games in Italian (PEGI) editions, pre-orders for upcoming releases, consoles and accessories.\n\nCould you please:\n- activate the reseller account and send the current games and consoles price list;\n- tell us your payment terms and any minimum order value;\n- let us know whether we can collect goods directly from your Casoria warehouse, since we are only a few kilometres away, and perhaps come by to meet you.\n\nWe are ready to place a first order by bank transfer in advance. We can send our chamber of commerce extract (visura camerale), VAT number assignment certificate and SDI code/PEC right away.\n\nThank you for your time. I remain at your disposal.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT no. IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.erregame.com/",
+   "https://www.erregame.com/contenuti/contatti.html",
+   "https://www.erregame.com/contenuti/condizioni-di-vendita.html",
+   "https://www.erregame.com/contenuti/chi-siamo.html",
+   "https://www.erregame.com/pages/user/form/login.asp"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "ak-tronic",
+  "name": "ak tronic Software & Services GmbH (Saerbeck, Germany)",
+  "group": "wholesaler",
+  "supplies": "German wholesaler of video games, merchandise and toys with an online trade shop: boxed games for PS5, Switch, Xbox Series X, PC (plus PS4 and 3DS), gaming accessories, merchandise, trading cards, toys and mystery boxes. Orders by single EAN, dispatch within 24 hours.",
+  "supplies_it": "Grossista tedesco di videogiochi, merchandising e giocattoli con negozio online riservato ai rivenditori: giochi in confezione per PS5, Switch, Xbox Series X, PC (più PS4 e 3DS), accessori per il gaming, merchandising, carte collezionabili, giocattoli e mystery box. Si possono ordinare anche singoli EAN, spedizione entro 24 ore.",
+  "priority": 1,
+  "channel": "form",
+  "email": "info@aktronic.de",
+  "form_url": "https://aktronic.shop/customer-group-registration/041fe97bae5a49018870f2e6de75fe15",
+  "phone": "+49 2574 927 250",
+  "website": "https://aktronic.shop",
+  "contact_note": "Register on the dealer form (customer-group registration): choose Italy (Italien) as the country, enter the Italian VAT number in the USt-ID field and pick online retail or hybrid as the business type. The form says accounts are checked and activated within one working day, and the shop is available in Italian. If the account is not active after 2 working days, email support@aktronic.de (shop support) or info@aktronic.de (company imprint), or phone the shop hotline +49 2574 927 250 (service line +49 2574 927 0, Monday to Thursday 8:00 to 12:00 and 14:00 to 16:00, Friday 8:00 to 13:00). Company address: Am Steinkreuz 65, 48369 Saerbeck.",
+  "contact_note_it": "Registratevi con il modulo per rivenditori (customer-group registration): scegliete Italia (Italien) come paese, inserite la P.IVA italiana nel campo USt-ID e indicate vendita online o ibrida come tipo di attività. Secondo il modulo, gli account vengono verificati e attivati entro un giorno lavorativo, e il negozio è disponibile anche in italiano. Se dopo 2 giorni lavorativi l'account non è attivo, scrivete a support@aktronic.de (assistenza del negozio) o a info@aktronic.de (indirizzo indicato nell'impressum), oppure telefonate alla hotline del negozio +49 2574 927 250 (centralino +49 2574 927 0, dal lunedì al giovedì 8:00-12:00 e 14:00-16:00, venerdì 8:00-13:00). Sede: Am Steinkreuz 65, 48369 Saerbeck.",
+  "requirements": [
+   "Company name, VAT ID, business type (shop, online or hybrid), address and phone on the registration form (published)",
+   "Business details are checked before the account is activated (published)",
+   "EU shipping by GLS, 14.99 EUR net for orders under 150 EUR net; cost above that not published (published)",
+   "VAT number valid on VIES so invoices are issued without German VAT under reverse charge (typical)",
+   "Prepayment on first orders (typical)"
+  ],
+  "requirements_it": [
+   "Ragione sociale, partita IVA, tipo di attività (negozio, online o ibrida), indirizzo e telefono nel modulo di registrazione (indicato sul sito)",
+   "I dati aziendali vengono verificati prima dell'attivazione dell'account (indicato sul sito)",
+   "Spedizione UE con GLS, 14,99 euro netti per ordini sotto i 150 euro netti; costo oltre questa soglia non pubblicato (indicato sul sito)",
+   "Partita IVA valida sul VIES, così le fatture vengono emesse senza IVA tedesca in reverse charge (prassi comune)",
+   "Pagamento anticipato sui primi ordini (prassi comune)"
+  ],
+  "attachments": [
+   "VIES validation of the Italian VAT number",
+   "Visura camerale (recent, if requested)"
+  ],
+  "attachments_it": [
+   "Verifica VIES della partita IVA italiana",
+   "Visura camerale (recente, se richiesta)"
+  ],
+  "tips": [
+   "Fastest EU account to open with a published route to Italy, and you can order single EANs, so it works well for quick top-ups.",
+   "Many packs are German (USK) editions: check language, rating and pack line by line and favour PEGI or multi-language packs for Italian shops.",
+   "Some games are Code in a Box (a download code, not a disc); check the format before you list them to your customers.",
+   "Batch orders above 150 EUR net, since the small-order shipping charge of 14.99 EUR net eats into the margin.",
+   "No Italian-language sales desk is listed, so write in English even though the shop itself has an Italian version."
+  ],
+  "tips_it": [
+   "Tra i fornitori UE che indicano ufficialmente le spedizioni in Italia è il conto più rapido da aprire, e si possono ordinare anche singoli EAN: ideale per riassortimenti veloci.",
+   "Molte confezioni sono edizioni tedesche (USK): controllate lingua, classificazione e confezione articolo per articolo e preferite le confezioni PEGI o multilingua per i negozi italiani.",
+   "Alcuni giochi sono Code in a Box (un codice da scaricare, non un disco); verificate il formato prima di proporli ai vostri clienti.",
+   "Raggruppate gli ordini in modo da superare i 150 euro netti, perché i 14,99 euro netti di spedizione sui piccoli ordini erodono il margine.",
+   "Non è indicato un ufficio vendite in lingua italiana, quindi scrivete in inglese anche se il negozio ha una versione italiana."
+  ],
+  "language": "en",
+  "subject": "Dealer account activation: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just applied for a dealer account on aktronic.shop (country: Italy, with our Italian VAT number) and would be grateful if you could check and activate it.\n\nWe are interested in boxed games for PS5, Switch and Xbox Series X, gaming accessories and merchandise. As we sell to Italian shops, we are mainly looking for PEGI or multi-language editions with Italian on the pack or in the game, and physical discs rather than Code in a Box.\n\nCould you please confirm:\n- that our account is active and invoices will be issued without German VAT (intra-community supply, reverse charge);\n- the shipping cost to Naples for orders above 150 EUR net;\n- the payment terms for a new EU customer.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just applied for a dealer account on aktronic.shop (country: Italy, with our Italian VAT number) and would be grateful if you could check and activate it.\n\nWe are interested in boxed games for PS5, Switch and Xbox Series X, gaming accessories and merchandise. As we sell to Italian shops, we are mainly looking for PEGI or multi-language editions with Italian on the pack or in the game, and physical discs rather than Code in a Box.\n\nCould you please confirm:\n- that our account is active and invoices will be issued without German VAT (intra-community supply, reverse charge);\n- the shipping cost to Naples for orders above 150 EUR net;\n- the payment terms for a new EU customer.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://aktronic.shop/",
+   "https://aktronic.shop/customer-group-registration/041fe97bae5a49018870f2e6de75fe15",
+   "https://aktronic.shop/Informationen/Liefer-und-Versandkosten/",
+   "https://www.aktronic.de/impressum"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "cld-distribution",
+  "name": "CLD Distribution (Fernelmont, Belgium)",
+  "group": "distributor",
+  "supplies": "European B2B distributor and wholesaler with about three decades in entertainment: boxed video games and pre-orders (long-term partner of Nintendo and PLAION), trading cards (Konami Yu-Gi-Oh!), Funko and other merchandise, and IT and gaming accessories including its own Dragonshock and Ego Gear lines.",
+  "supplies_it": "Distributore e grossista B2B europeo con circa trent'anni di esperienza nell'intrattenimento: videogiochi in confezione e preordini (partner storico di Nintendo e PLAION), carte collezionabili (Konami Yu-Gi-Oh!), Funko e altro merchandising, accessori informatici e gaming, compresi i marchi propri Dragonshock ed Ego Gear.",
+  "priority": 2,
+  "channel": "form",
+  "email": "infos@cld.be",
+  "form_url": "https://www.cld.eu/en/account/pre-signup",
+  "phone": "+32 81 83 02 02",
+  "website": "https://www.cld.eu",
+  "contact_note": "Create an account on the pre-signup form (company name, email, language and country; Italian is not among the account languages, so choose English). Then email infos@cld.be asking to be passed to the CLD Italy team or an Italian-speaking sales contact, and to confirm delivery terms, shipping cost and payment terms for an Italian company. The services page lists local teams including CLD Italy, but no Italian email or phone is published, so the Belgian address is the only official entry point. If there is no reply in 5 working days, phone +32 81 83 02 02 (Monday to Friday, 9:00 to 17:30 CET). Warehouse: Rue du Grand Champs 14, 5380 Fernelmont.",
+  "contact_note_it": "Create un account con il modulo di pre-registrazione (ragione sociale, email, lingua e paese; l'italiano non è tra le lingue disponibili, quindi scegliete l'inglese). Poi scrivete a infos@cld.be chiedendo di essere messi in contatto con il team CLD Italy o con un commerciale che parli italiano, e di confermare condizioni di consegna, costi di spedizione e condizioni di pagamento per una società italiana. La pagina dei servizi cita team locali tra cui CLD Italy, ma non sono pubblicati email o telefono italiani, quindi l'indirizzo belga è l'unico punto di contatto ufficiale. Se entro 5 giorni lavorativi non rispondono, telefonate al +32 81 83 02 02 (dal lunedì al venerdì, 9:00-17:30 CET). Magazzino: Rue du Grand Champs 14, 5380 Fernelmont.",
+  "requirements": [
+   "Online pre-signup with company name, email, language and country (published)",
+   "SEPA Direct Debit mandate form linked on the site; the site mentions automated VAT onboarding (published)",
+   "EU VAT number valid on VIES and a recent visura camerale (typical)",
+   "Prepayment for a new foreign account (typical)",
+   "Minimum order or carriage-paid threshold and street-date compliance for pre-orders (typical, not published)"
+  ],
+  "requirements_it": [
+   "Pre-registrazione online con ragione sociale, email, lingua e paese (indicato sul sito)",
+   "Modulo di mandato SEPA Direct Debit disponibile sul sito; il sito parla di verifica automatica della partita IVA (indicato sul sito)",
+   "Partita IVA UE valida sul VIES e visura camerale recente (prassi comune)",
+   "Pagamento anticipato per un nuovo cliente estero (prassi comune)",
+   "Ordine minimo o soglia di porto franco e rispetto delle date di uscita per i preordini (prassi comune, non pubblicato)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, ideally with an English translation)",
+   "Certificato di attribuzione Partita IVA / VIES validation",
+   "Company profile in English (1 page)",
+   "Signed SEPA Direct Debit mandate (if they ask for it)"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente, possibilmente con traduzione in inglese)",
+   "Certificato di attribuzione Partita IVA / verifica VIES",
+   "Presentazione aziendale in inglese (1 pagina)",
+   "Mandato SEPA Direct Debit firmato (se lo richiedono)"
+  ],
+  "tips": [
+   "This is a first-hand distributor, so pricing is likely better than the game wholesalers in this list; worth the slower account process.",
+   "Ask explicitly for the CLD Italy team: it is listed on the services page but has no published contact.",
+   "Lead with Nintendo and PLAION boxed games plus Yu-Gi-Oh! cards, which are their core lines.",
+   "Ask whether Italian (PEGI, Italian language) packs are available for Nintendo titles, since the warehouse serves several European markets.",
+   "Never mention grey market or parallel import; present Yotta as serving Italian and EU shops."
+  ],
+  "tips_it": [
+   "È un distributore di primo livello, quindi i prezzi saranno probabilmente migliori di quelli dei grossisti di questa lista; vale la pena anche se l'apertura del conto è più lenta.",
+   "Chiedete espressamente del team CLD Italy: è citato nella pagina dei servizi ma non ha contatti pubblicati.",
+   "Partite dai giochi in confezione Nintendo e PLAION e dalle carte Yu-Gi-Oh!, che sono le loro linee principali.",
+   "Chiedete se per i titoli Nintendo sono disponibili confezioni italiane (PEGI, lingua italiana), dato che il magazzino serve diversi mercati europei.",
+   "Non parlate mai di mercato grigio o importazione parallela; presentate Yotta come fornitore di negozi italiani ed europei."
+  ],
+  "language": "en",
+  "subject": "Reseller account request for Italy: Yotta, B2B video games wholesaler (Naples, VAT IT11210021215)",
+  "body": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just created an account on cld.eu through your pre-signup form and would like to open a reseller account as an Italian company. Could you please pass this request to your CLD Italy team or an Italian-speaking sales contact?\n\nWe are interested in boxed video games and pre-orders (in particular Nintendo and PLAION titles), Yu-Gi-Oh! trading cards, Funko and other merchandise, and gaming accessories including your Dragonshock and Ego Gear lines.\n\nCould you please tell us:\n- the delivery terms and shipping cost to Naples, and any carriage-paid threshold;\n- the payment terms for a new Italian customer;\n- the documents you need to complete the account.\n\nOnce we have your price list we will share expected quantities per line, and we are ready to place a first order on prepayment or pro forma. We respect street dates on pre-orders and each brand's pricing and marketplace rules.\n\nThank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just created an account on cld.eu through your pre-signup form and would like to open a reseller account as an Italian company. Could you please pass this request to your CLD Italy team or an Italian-speaking sales contact?\n\nWe are interested in boxed video games and pre-orders (in particular Nintendo and PLAION titles), Yu-Gi-Oh! trading cards, Funko and other merchandise, and gaming accessories including your Dragonshock and Ego Gear lines.\n\nCould you please tell us:\n- the delivery terms and shipping cost to Naples, and any carriage-paid threshold;\n- the payment terms for a new Italian customer;\n- the documents you need to complete the account.\n\nOnce we have your price list we will share expected quantities per line, and we are ready to place a first order on prepayment or pro forma. We respect street dates on pre-orders and each brand's pricing and marketplace rules.\n\nThank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.cld.eu/it",
+   "https://www.cld.eu/en/our-services",
+   "https://www.cld.eu/en/story",
+   "https://www.cld.eu/en/contact-us",
+   "https://www.cld.eu/en/faq",
+   "https://www.cld.eu/en/account/pre-signup"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "game-outlet-europe",
+  "name": "Game Outlet Europe AB (Karlstad, Sweden)",
+  "group": "wholesaler",
+  "supplies": "Independent distributor of video games, gaming accessories and retro products for retailers, active since the early 1990s and European distributor for 8BitDo, with a B2B webshop at shop.gameoutlet.se. Says it trades with more than 40 countries.",
+  "supplies_it": "Distributore indipendente di videogiochi, accessori per il gaming e prodotti retro per rivenditori, attivo dai primi anni '90 e distributore europeo di 8BitDo, con un negozio online B2B su shop.gameoutlet.se. Dichiara di lavorare con oltre 40 paesi.",
+  "priority": 2,
+  "channel": "form",
+  "email": "info@gameoutlet.se",
+  "form_url": "https://shop.gameoutlet.se/pages/wholesale-registration-form",
+  "phone": "+46 702 75 37 57",
+  "website": "https://www.gameoutlet.se",
+  "contact_note": "Apply on the wholesale registration form (choose Italy, enter the Italian VAT number and upload the visura camerale in the file field). Then email info@gameoutlet.se asking an Export Sales key account manager to approve the account and confirm delivery cost to Napoli and payment terms. The contact page lists three Export Sales key account managers: Andreas Lindberg (andreas.lindberg@gameoutlet.se, +46 702 75 37 57), Henrik Westman (henrik.westman@gameoutlet.se, +46 708 47 58 31) and Robin Nilsson (robin.nilsson@gameoutlet.se, +46 760 48 22 62). No general switchboard is published. Office hours Monday to Friday, 8:00 to 17:00 CET. Address: Östanvindsgatan 17, SE-652 21 Karlstad.",
+  "contact_note_it": "Compilate il modulo di registrazione per grossisti (wholesale registration form) (scegliete Italia, inserite la P.IVA italiana e caricate la visura camerale nel campo per gli allegati). Poi scrivete a info@gameoutlet.se chiedendo a un key account manager Export Sales di approvare l'account e di confermare i costi di spedizione per Napoli e le condizioni di pagamento. La pagina contatti indica tre key account manager Export Sales: Andreas Lindberg (andreas.lindberg@gameoutlet.se, +46 702 75 37 57), Henrik Westman (henrik.westman@gameoutlet.se, +46 708 47 58 31) e Robin Nilsson (robin.nilsson@gameoutlet.se, +46 760 48 22 62). Non è pubblicato un centralino. Orari d'ufficio dal lunedì al venerdì, 8:00-17:00 CET. Indirizzo: Östanvindsgatan 17, SE-652 21 Karlstad.",
+  "requirements": [
+   "Name, email, address, country and a required Tax ID / VAT number on the registration form, plus an optional file upload (published)",
+   "VAT number valid on VIES for intra-community supply without Swedish VAT (typical)",
+   "Prepayment on first orders and a minimum order (typical, not published)"
+  ],
+  "requirements_it": [
+   "Nome, email, indirizzo, paese e partita IVA obbligatoria nel modulo di registrazione, più la possibilità di allegare un file (facoltativo) (indicato sul sito)",
+   "Partita IVA valida sul VIES per la cessione intracomunitaria senza IVA svedese (prassi comune)",
+   "Pagamento anticipato sui primi ordini e ordine minimo (prassi comune, non pubblicato)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, ideally with an English translation), uploaded on the form",
+   "VIES validation of the Italian VAT number",
+   "Company profile in English (1 page)"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente, possibilmente con traduzione in inglese), da caricare nel modulo",
+   "Verifica VIES della partita IVA italiana",
+   "Presentazione aziendale in inglese (1 pagina)"
+  ],
+  "tips": [
+   "Write in English; no Italian-language desk is listed.",
+   "Ask them to confirm that stock is new, sealed and PEGI or multi-language, since they also trade retro goods.",
+   "8BitDo controllers are a good extra line for Italian shops; ask for the 8BitDo price list along with the games.",
+   "Email one named key account manager directly as well as info@, so the request has an owner.",
+   "Ask for the delivery cost per carton or pallet to Naples before the first order, since Italy terms are not published."
+  ],
+  "tips_it": [
+   "Scrivete in inglese; non è indicato un ufficio in lingua italiana.",
+   "Fatevi confermare che la merce sia nuova, sigillata e in edizione PEGI o multilingua, perché trattano anche prodotti retro.",
+   "I controller 8BitDo sono una buona linea aggiuntiva per i negozi italiani; chiedete il listino 8BitDo insieme a quello dei giochi.",
+   "Scrivete direttamente anche a uno dei key account manager indicati, oltre che a info@, così la richiesta ha un referente.",
+   "Prima del primo ordine chiedete il costo di spedizione per collo o per bancale fino a Napoli, dato che le condizioni per l'Italia non sono pubblicate."
+  ],
+  "language": "en",
+  "subject": "Wholesale account approval: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just submitted your wholesale registration form (country: Italy, with our Italian VAT number and chamber of commerce extract) and would be grateful if one of your Export Sales key account managers could review and approve the account.\n\nWe are interested in new, sealed video games and gaming accessories, including your 8BitDo range. As we sell to Italian shops, we are looking for PEGI or multi-language editions.\n\nCould you please tell us:\n- the delivery cost to Naples and any minimum order;\n- the payment terms for a new EU customer;\n- whether you can send a current stock list.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just submitted your wholesale registration form (country: Italy, with our Italian VAT number and chamber of commerce extract) and would be grateful if one of your Export Sales key account managers could review and approve the account.\n\nWe are interested in new, sealed video games and gaming accessories, including your 8BitDo range. As we sell to Italian shops, we are looking for PEGI or multi-language editions.\n\nCould you please tell us:\n- the delivery cost to Naples and any minimum order;\n- the payment terms for a new EU customer;\n- whether you can send a current stock list.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.gameoutlet.se/",
+   "https://www.gameoutlet.se/contact/",
+   "https://shop.gameoutlet.se/pages/wholesale-registration-form",
+   "https://shop.gameoutlet.se/pages/contact"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "spaco",
+  "name": "SPACO S.A. (Tres Cantos, Madrid, Spain)",
+  "group": "wholesaler",
+  "supplies": "Spanish trader of first- and third-party consoles, games and accessories (Switch 2, PS5 Slim, Xbox Series, Switch Lite, Meta Quest, controllers), Xbox Live and PSN cards, closeout deals and retro goods. Historically the first exclusive Nintendo distributor for Spain and Portugal; says it serves retailers and wholesalers worldwide.",
+  "supplies_it": "Azienda commerciale spagnola di console, giochi e accessori di prima e terza parte (Switch 2, PS5 Slim, Xbox Series, Switch Lite, Meta Quest, controller), carte prepagate Xbox Live e PSN, stock di fine serie e prodotti retro. In passato primo distributore esclusivo Nintendo per Spagna e Portogallo; dichiara di servire rivenditori e grossisti in tutto il mondo.",
+  "priority": 3,
+  "channel": "email",
+  "email": "info@spaco.es",
+  "form_url": "",
+  "phone": "+34 91 803 66 25",
+  "website": "https://www.spaco.es",
+  "contact_note": "No trade application or stock list is published, and the homepage contact form only opens an email to info@spaco.es. Email info@spaco.es in English asking for the current offer list of new, sealed PS5, Switch, Switch 2 and Xbox games and consoles, and whether they supply an Italian company (delivery cost to Napoli, minimum order, payment terms). If there is no reply in 5 working days, follow up by phone on +34 91 803 66 25. Address: Avenida de la Industria 8, 28760 Tres Cantos, Madrid.",
+  "contact_note_it": "Non sono pubblicati né un modulo di apertura conto né una lista stock, e il modulo contatti della home apre solo un'email a info@spaco.es. Scrivete in inglese a info@spaco.es chiedendo l'elenco aggiornato delle offerte di giochi e console nuovi e sigillati PS5, Switch, Switch 2 e Xbox, e se riforniscono una società italiana (costo di spedizione per Napoli, ordine minimo, condizioni di pagamento). Se entro 5 giorni lavorativi non rispondono, sollecitate per telefono al +34 91 803 66 25. Indirizzo: Avenida de la Industria 8, 28760 Tres Cantos, Madrid.",
+  "requirements": [
+   "No trade requirements published",
+   "VAT number valid on VIES and company documents (typical)",
+   "Prepayment on first orders and a minimum order per pallet or shipment (typical)"
+  ],
+  "requirements_it": [
+   "Nessun requisito commerciale pubblicato",
+   "Partita IVA valida sul VIES e documenti societari (prassi comune)",
+   "Pagamento anticipato sui primi ordini e ordine minimo per bancale o spedizione (prassi comune)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, ideally with an English translation)",
+   "VIES validation of the Italian VAT number"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente, possibilmente con traduzione in inglese)",
+   "Verifica VIES della partita IVA italiana"
+  ],
+  "tips": [
+   "Mostly an opportunity and closeout trader: stock and prices change deal by deal, so ask to be added to their offer mailing list.",
+   "State clearly that you only want new, sealed product, since they also sell retro goods.",
+   "Spanish packs are common; ask for PEGI or multi-language packs with Italian before confirming any deal.",
+   "Delivery to Italy is not confirmed on the site, so get the shipping cost to Naples in writing before paying.",
+   "Write in English; no Italian-language desk is listed."
+  ],
+  "tips_it": [
+   "Lavorano soprattutto su occasioni e fine serie: stock e prezzi cambiano di volta in volta, quindi chiedete di essere inseriti nella loro mailing list delle offerte.",
+   "Dite chiaramente che vi interessa solo prodotto nuovo e sigillato, perché vendono anche articoli retro.",
+   "Le confezioni spagnole sono frequenti; chiedete confezioni PEGI o multilingua con l'italiano prima di confermare un'offerta.",
+   "La consegna in Italia non è confermata sul sito, quindi fatevi mettere per iscritto il costo di spedizione per Napoli prima di pagare.",
+   "Scrivete in inglese; non è indicato un ufficio in lingua italiana."
+  ],
+  "language": "en",
+  "subject": "Trade enquiry from Italy: Yotta, B2B video games wholesaler (Naples, VAT IT11210021215)",
+  "body": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe are looking for additional suppliers of new, sealed console games and hardware and would like to know whether SPACO can supply an Italian company.\n\nWe are interested in new, sealed PS5, Switch, Switch 2 and Xbox Series games and consoles, ideally in PEGI or multi-language editions. We are not looking for used or retro product.\n\nCould you please send:\n- your current offer list of new, sealed games and consoles;\n- the delivery cost to Naples and the minimum order per shipment;\n- your payment terms and the documents you need to open an account.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe are looking for additional suppliers of new, sealed console games and hardware and would like to know whether SPACO can supply an Italian company.\n\nWe are interested in new, sealed PS5, Switch, Switch 2 and Xbox Series games and consoles, ideally in PEGI or multi-language editions. We are not looking for used or retro product.\n\nCould you please send:\n- your current offer list of new, sealed games and consoles;\n- the delivery cost to Naples and the minimum order per shipment;\n- your payment terms and the documents you need to open an account.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.spaco.es/"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "click-entertainment",
+  "name": "Click Entertainment Ltd (London, UK; majority owned by Dangaard, Fleggaard group)",
+  "group": "wholesaler",
+  "supplies": "Dedicated B2B gaming supplier: new release and catalogue video games, PlayStation, Xbox and Nintendo consoles, controllers, accessories and peripherals, for retailers, resellers, e-commerce sellers and distributors. Warehouses in London and Frankfurt plus Dubai, Hong Kong, Los Angeles and Miami.",
+  "supplies_it": "Fornitore B2B specializzato nel gaming: videogiochi nuovi e di catalogo, console PlayStation, Xbox e Nintendo, controller, accessori e periferiche, per negozi, rivenditori, venditori online e distributori. Magazzini a Londra e Francoforte, oltre a Dubai, Hong Kong, Los Angeles e Miami.",
+  "priority": 3,
+  "channel": "form",
+  "email": "sales@click-entertainment.com",
+  "form_url": "https://click-entertainment.com/become-our-customer-supplier/",
+  "phone": "+44 7436 338534",
+  "website": "https://click-entertainment.com",
+  "contact_note": "Complete the Trade Application Form (company name, optional company number, VAT number, registered and delivery address, preferred currency: choose EUR, contact details, bank account name and SWIFT; the email becomes the webshop login; you must accept their Terms and Conditions and Term of Responsibility). Then email sales@click-entertainment.com in English asking for the stock list and whether orders can ship from the Frankfurt warehouse, or else for delivered (DDP) prices to Napoli. Follow up on +44 7436 338534 or WhatsApp +44 7436 338596.",
+  "contact_note_it": "Compilate il Trade Application Form (ragione sociale, numero di registrazione facoltativo, partita IVA, sede legale e indirizzo di consegna, valuta preferita: scegliete EUR, contatti, intestatario del conto e codice SWIFT; l'email diventa il login del negozio online; vanno accettati i loro Terms and Conditions e il Term of Responsibility). Poi scrivete in inglese a sales@click-entertainment.com chiedendo la lista stock e se gli ordini possono partire dal magazzino di Francoforte, oppure i prezzi franco destino (DDP) per Napoli. Per sollecitare, telefonate al +44 7436 338534 o scrivete su WhatsApp al +44 7436 338596.",
+  "requirements": [
+   "Trade Application Form with company, VAT, addresses, currency, contacts and bank details, plus agreement to their T&Cs (published)",
+   "Prepayment (typical)",
+   "Agreed Incoterm; ask for DDP if goods ship from the UK (typical)",
+   "EORI number for Yotta if importing from the UK in its own name (typical)"
+  ],
+  "requirements_it": [
+   "Trade Application Form con dati aziendali, partita IVA, indirizzi, valuta, contatti e coordinate bancarie, più accettazione dei loro termini e condizioni (indicato sul sito)",
+   "Pagamento anticipato (prassi comune)",
+   "Incoterm concordato; chiedete DDP se la merce parte dal Regno Unito (prassi comune)",
+   "Numero EORI di Yotta se si importa dal Regno Unito a proprio nome (prassi comune)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, ideally with an English translation)",
+   "VIES validation of the Italian VAT number",
+   "EORI number (if importing from the UK)"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente, possibilmente con traduzione in inglese)",
+   "Verifica VIES della partita IVA italiana",
+   "Numero EORI (se si importa dal Regno Unito)"
+  ],
+  "tips": [
+   "Before ordering, confirm which warehouse ships and which legal entity invoices: from Frankfurt with an EU VAT number it is an intra-EU purchase under reverse charge.",
+   "Anything shipped from London is an import from outside the EU: customs declaration, Italian import VAT at the border, broker fees, any duty and slower transit. Ask for DDP so they handle clearance.",
+   "Prices are above first-hand distributors and stock is multi-region, so check language and PEGI edition on every line.",
+   "Use it for specific titles or consoles the Italian sources cannot supply, not as a main source.",
+   "Write in English and quote prices in EUR, which the form accepts as trading currency."
+  ],
+  "tips_it": [
+   "Prima di ordinare verificate da quale magazzino parte la merce e quale società fattura: da Francoforte con partita IVA UE è un acquisto intracomunitario in reverse charge.",
+   "Tutto ciò che parte da Londra è un'importazione extra UE: dichiarazione doganale, IVA all'importazione in dogana, spese dello spedizioniere, eventuali dazi e tempi più lunghi. Chiedete DDP, così lo sdoganamento lo gestiscono loro.",
+   "I prezzi sono più alti di quelli dei distributori di primo livello e la merce proviene da mercati diversi, quindi controllate lingua ed edizione PEGI articolo per articolo.",
+   "Usatelo per titoli o console specifici che le fonti italiane non riescono a fornire, non come fonte principale.",
+   "Scrivete in inglese e chiedete i prezzi in euro: il modulo accetta l'EUR come valuta di lavoro."
+  ],
+  "language": "en",
+  "subject": "Trade account and EU shipping: Yotta, B2B video games wholesaler (Naples, Italy, VAT IT11210021215)",
+  "body": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just submitted your Trade Application Form (trading currency EUR) and would like to start buying from you.\n\nWe are interested in new release and catalogue video games, PlayStation, Xbox and Nintendo consoles, controllers and accessories. As we sell to Italian shops, we are looking for PEGI or multi-language editions with Italian.\n\nCould you please tell us:\n- whether you can ship our orders from your Frankfurt warehouse and invoice them as an intra-EU supply to our Italian VAT number;\n- if goods ship from London, your delivered (DDP) prices to Naples, including import clearance;\n- your current stock list and payment terms.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (VAT IT11210021215), trading since 2017, with about 10 years of experience in the video games trade. We hold stock and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just submitted your Trade Application Form (trading currency EUR) and would like to start buying from you.\n\nWe are interested in new release and catalogue video games, PlayStation, Xbox and Nintendo consoles, controllers and accessories. As we sell to Italian shops, we are looking for PEGI or multi-language editions with Italian.\n\nCould you please tell us:\n- whether you can ship our orders from your Frankfurt warehouse and invoice them as an intra-EU supply to our Italian VAT number;\n- if goods ship from London, your delivered (DDP) prices to Naples, including import clearance;\n- your current stock list and payment terms.\n\nWe are ready to place a first order on prepayment. Thank you for your help.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://click-entertainment.com/",
+   "https://click-entertainment.com/become-our-customer-supplier/",
+   "https://click-entertainment.com/home-distributor-of-video-games-consoles-accessories/contact-us-2/",
+   "https://click-entertainment.com/home-distributor-of-video-games-consoles-accessories/about-click-entertainment/our-warehouses-across-the-world/"
+  ],
+  "confidence": "medium"
+ },
+ {
+  "id": "power-game",
+  "name": "Power Game srl (Brescia)",
+  "group": "wholesaler",
+  "supplies": "Video game wholesaler and distributor since 1997: boxed PS4, PS5, Xbox Series X, Switch and Switch 2 games (Italian releases, pre-orders and imports such as Asian editions with Italian in-game text and allocated steelbook launch editions), consoles, accessories and retro, plus Funko POP!, Banpresto figures, LEGO, trading cards (Pokemon, One Piece, Yu-Gi-Oh!, Lorcana, Magic) and gadgets. Offers a CSV catalogue feed for shops that also sell online.",
+  "supplies_it": "Grossista e distributore di videogiochi dal 1997: giochi in confezione PS4, PS5, Xbox Series X, Switch e Switch 2 (uscite italiane, preordini e giochi d'importazione, come edizioni asiatiche con testi in italiano ed edizioni steelbook di lancio a disponibilità limitata), console, accessori e retro, oltre a Funko POP!, figure Banpresto, LEGO, carte collezionabili (Pokemon, One Piece, Yu-Gi-Oh!, Lorcana, Magic) e gadget. Offre un feed catalogo in CSV per i negozi che vendono anche online.",
+  "priority": 2,
+  "channel": "form",
+  "email": "info@powergame.it",
+  "form_url": "https://www.powergame.it/login.php",
+  "phone": "+39 030 376 2377",
+  "website": "https://www.powergame.it",
+  "contact_note": "On the login page choose 'Sei un negoziante? Iscriviti' and fill in the 'Richiedi l'iscrizione' form (legal and operating address, upload of the visura camerale, notes). Per the general info page, also email company name, P.IVA, codice fiscale, sedi, visura camerale, purchasing contact, phones and Codice Univoco (SDI) to info@powergame.it. A sales rep then calls, and reseller credentials arrive within a few days after checks. Distribution line (P.IVA only): +39 030 376 2377 or +39 030 336 6259, Monday to Friday 9 to 13 and 14 to 18. PEC: powergamesrl@legalmail.it. Operating seat via Industriale 2, 25082 Botticino (BS).",
+  "contact_note_it": "Nella pagina di accesso scegliete 'Sei un negoziante? Iscriviti' e compilate il modulo 'Richiedi l'iscrizione' (sede legale e operativa, caricamento della visura camerale, note). Come richiesto nella pagina di informazioni generali, inviate anche a info@powergame.it ragione sociale, P.IVA, codice fiscale, sedi, visura camerale, referente acquisti, telefoni e Codice Univoco (SDI). Un commerciale vi richiama e le credenziali da rivenditore arrivano in pochi giorni, dopo le verifiche. Linea distribuzione (solo P.IVA): +39 030 376 2377 o +39 030 336 6259, dal lunedì al venerdì 9-13 e 14-18. PEC: powergamesrl@legalmail.it. Sede operativa in via Industriale 2, 25082 Botticino (BS).",
+  "requirements": [
+   "Business with P.IVA, visura camerale, Codice Univoco SDI and purchasing manager details (published)",
+   "Minimum order 200 euro + VAT; smaller orders ship with a 5 euro surcharge (published)",
+   "Payment terms set by the administration after a credit-insurance check; bank transfer is the listed method (published)",
+   "Placed orders cannot be cancelled or reduced except on the same day (published)"
+  ],
+  "requirements_it": [
+   "Attività con P.IVA, visura camerale, Codice Univoco SDI e dati del responsabile acquisti (indicato sul sito)",
+   "Ordine minimo 200 euro + IVA; gli ordini inferiori partono con un supplemento di 5 euro (indicato sul sito)",
+   "Condizioni di pagamento stabilite dall'amministrazione dopo una verifica con l'assicurazione crediti; il metodo indicato è il bonifico bancario (indicato sul sito)",
+   "Gli ordini inviati non si possono annullare né ridurre, salvo in giornata (indicato sul sito)"
+  ],
+  "attachments": [
+   "Visura camerale (recent), uploaded on the form and attached to the email",
+   "Company data sheet: company name, P.IVA, codice fiscale, addresses, purchasing contact, phones and SDI code"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente), da caricare nel modulo e allegare all'email",
+   "Scheda anagrafica: ragione sociale, P.IVA, codice fiscale, sedi, referente acquisti, telefoni e codice SDI"
+  ],
+  "tips": [
+   "The best-documented account process of this batch: send the form and the email with all requested data on the same day to avoid back and forth.",
+   "Good for imports and collector or steelbook editions that Italian distributors do not carry; check each listing's 'Import' tag before ordering for the Italian shelf.",
+   "Ask for the CSV catalogue feed, which can load their range into the Yotta portal.",
+   "Keep orders above 200 euro + VAT to avoid the surcharge, and double check quantities, since orders cannot be changed after the same day.",
+   "Northern Italy, so expect 1 to 2 days by courier to Napoli."
+  ],
+  "tips_it": [
+   "È la procedura di apertura conto più documentata di questo gruppo: inviate modulo ed email con tutti i dati richiesti lo stesso giorno, così evitate un continuo avanti e indietro.",
+   "Utile per import ed edizioni da collezione o steelbook che i distributori italiani non trattano; controllate l'etichetta 'Import' di ogni articolo prima di ordinare per lo scaffale italiano.",
+   "Chiedete il feed catalogo in CSV, che permette di caricare la loro gamma nel portale Yotta.",
+   "Fate ordini sopra i 200 euro + IVA per evitare il supplemento e ricontrollate le quantità, perché trascorsa la giornata dell'ordine non si possono più modificare.",
+   "Si trovano nel Nord Italia, quindi contate 1-2 giorni di corriere fino a Napoli."
+  ],
+  "language": "it",
+  "subject": "Richiesta iscrizione rivenditore: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono Serena Nocerino di Yotta (yott4.com), grossista B2B di videogiochi con sede a Napoli (Corso Bruno Buozzi 170, 80147), P.IVA IT11210021215, attiva dal 2017, con circa 10 anni di esperienza nel commercio di videogiochi. Abbiamo merce in stock nel nostro magazzino e riforniamo negozi di videogiochi e rivenditori online in Italia e nell'UE tramite il nostro portale riservato ai professionisti.\n\nVi scrivo per chiedere l'iscrizione come rivenditore. Abbiamo appena compilato il modulo \"Richiedi l'iscrizione\" sul vostro sito e, come indicato nella vostra pagina informativa, vi inviamo di seguito i nostri dati:\n- ragione sociale: Yotta;\n- P.IVA: IT11210021215;\n- sede: Corso Bruno Buozzi 170, 80147 Napoli;\n- referente acquisti: Serena Nocerino, tel. +39 352 0741038, email b2b@yott4.com;\n- codice fiscale e codice univoco SDI: nella scheda anagrafica allegata;\n- in allegato anche la visura camerale.\n\nCi interessano soprattutto giochi PS5, Switch e Switch 2 in edizione italiana, i preordini e le edizioni da collezione, oltre a console, accessori e Funko POP!. Vorremmo sapere anche se il vostro feed catalogo in CSV è disponibile per i rivenditori.\n\nRestiamo in attesa della chiamata del vostro commerciale e delle credenziali per l'area riservata.\n\nGrazie per l'attenzione.\n\nCordiali saluti,\nSerena Nocerino\nYotta\nP.IVA IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (Corso Bruno Buozzi 170, 80147), VAT no. IT11210021215, trading since 2017, with about 10 years of experience in the video games trade. We hold stock in our own warehouse and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nI am writing to apply as a reseller. We have just completed the \"Richiedi l'iscrizione\" form on your website and, as your information page asks, here are our details:\n- company name: Yotta;\n- VAT no.: IT11210021215;\n- address: Corso Bruno Buozzi 170, 80147 Napoli;\n- purchasing contact: Serena Nocerino, tel. +39 352 0741038, email b2b@yott4.com;\n- tax code and SDI recipient code: in the attached company data sheet;\n- chamber of commerce extract (visura camerale) also attached.\n\nWe are mainly interested in PS5, Switch and Switch 2 games in Italian editions, pre-orders and collector's editions, plus consoles, accessories and Funko POP!. We would also like to know whether your CSV catalogue feed is available to resellers.\n\nWe look forward to the call from your sales representative and to receiving our reseller area credentials.\n\nThank you for your time.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT no. IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.powergame.it/",
+   "https://www.powergame.it/page.php?p=8",
+   "https://www.powergame.it/page.php?p=9",
+   "https://www.powergame.it/login.php"
+  ],
+  "confidence": "high"
+ },
+ {
+  "id": "prezzo-bomba",
+  "name": "Prezzo Bomba srl (Casalnuovo di Napoli)",
+  "group": "wholesaler",
+  "supplies": "Mainly a consumer web shop (footer: 'Prezzo Bomba Srl - B2C') selling new and used video games, consoles, accessories, Funko, amiibo, electronics and household goods. New boxed PS5, Switch and Switch 2 games and pre-orders are listed, but most are foreign editions (UK, EU, PL, DE). It has a 'Diventa un rivenditore' page inviting shops to become resellers, with no published wholesale terms.",
+  "supplies_it": "Principalmente un negozio online per privati (nel piè di pagina: 'Prezzo Bomba Srl - B2C') che vende videogiochi nuovi e usati, console, accessori, Funko, amiibo, elettronica e articoli per la casa. Sono presenti giochi nuovi in confezione PS5, Switch e Switch 2 e preordini, ma per lo più in edizione estera (UK, UE, PL, DE). Ha una pagina 'Diventa un rivenditore' che invita i negozi a diventare rivenditori, senza condizioni all'ingrosso pubblicate.",
+  "priority": 3,
+  "channel": "phone",
+  "email": "info@prezzobomba.eu",
+  "form_url": "https://www.prezzobomba.eu/pages/diventa-un-rivenditore",
+  "phone": "+39 081 522 4020",
+  "website": "https://www.prezzobomba.eu",
+  "contact_note": "The 'Diventa un rivenditore' page's button only leads to the shop's standard customer registration, so do not rely on it. Phone (081) 522 4020 or mobile +39 366 718 4871, or email info@prezzobomba.eu, and ask whether they sell trade quantities on invoice to a P.IVA, what reseller discount applies, and whether they can supply Italian (PEGI, Italian language) editions of new PS5 and Switch 2 games and pre-orders. The English site shows the email as info@pricebomba.eu, an apparent translation error; use info@prezzobomba.eu from the Italian pages. Address: Via Napoli 157 c/o Centro Sopercom, 80013 Casalnuovo di Napoli (NA), about 10 km from Yotta, so ask to visit.",
+  "contact_note_it": "Il pulsante della pagina 'Diventa un rivenditore' porta solo alla normale registrazione cliente del negozio, quindi non fateci affidamento. Telefonate allo (081) 522 4020 o al cellulare +39 366 718 4871, oppure scrivete a info@prezzobomba.eu, e chiedete se vendono quantità da rivenditore con fattura a P.IVA, quale sconto applicano ai rivenditori e se possono fornire edizioni italiane (PEGI, lingua italiana) dei giochi nuovi PS5 e Switch 2 e dei preordini. Il sito in inglese riporta l'email info@pricebomba.eu, con ogni probabilità un errore di traduzione; usate info@prezzobomba.eu delle pagine italiane. Indirizzo: Via Napoli 157 c/o Centro Sopercom, 80013 Casalnuovo di Napoli (NA), a circa 10 km da Yotta, quindi chiedete di passare di persona.",
+  "requirements": [
+   "No trade terms published: no P.IVA rule, minimum order or price list on the reseller page",
+   "P.IVA, visura camerale and SDI code for invoicing (typical)"
+  ],
+  "requirements_it": [
+   "Nessuna condizione commerciale pubblicata: la pagina rivenditori non indica obbligo di P.IVA, ordine minimo né listino",
+   "P.IVA, visura camerale e codice SDI per la fatturazione (prassi comune)"
+  ],
+  "attachments": [
+   "Visura camerale (recent, if they ask for it)",
+   "SDI code / PEC for invoicing"
+  ],
+  "attachments_it": [
+   "Visura camerale (recente, se la richiedono)",
+   "Codice SDI / PEC per la fatturazione"
+  ],
+  "tips": [
+   "Treat this as unconfirmed until they confirm by phone that they invoice trade quantities: the site is consumer-facing and the reseller page is generic marketing.",
+   "Check the edition of every title: most new games listed are UK or other EU imports, not Italian packs.",
+   "A third-party register (Atoka) lists AM Distribution Srl, a wholesale company (ATECO 46.43.30), at the same address; ask whether that is their trade arm and who would invoice you.",
+   "Closest option to Yotta: visit, check stock in person and collect, which saves shipping.",
+   "Compare prices with Erregame and the official distributors before buying, since retail-oriented sellers rarely beat trade prices."
+  ],
+  "tips_it": [
+   "Consideratelo un contatto da verificare finché non vi confermano al telefono che fatturano quantità da rivenditore: il sito è rivolto ai privati e la pagina rivenditori è un testo promozionale generico.",
+   "Controllate l'edizione di ogni titolo: la maggior parte dei giochi nuovi a catalogo sono import UK o di altri paesi UE, non confezioni italiane.",
+   "Un registro di terzi (Atoka) indica allo stesso indirizzo AM Distribution Srl, società di commercio all'ingrosso (ATECO 46.43.30); chiedete se è il loro ramo trade e chi vi fatturerebbe.",
+   "È l'opzione più vicina a Yotta: passate di persona, controllate la merce e ritirate, così risparmiate la spedizione.",
+   "Confrontate i prezzi con Erregame e con i distributori ufficiali prima di comprare, perché chi lavora soprattutto al dettaglio difficilmente batte i prezzi trade."
+  ],
+  "language": "it",
+  "subject": "Richiesta informazioni per rivenditori: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono Serena Nocerino di Yotta (yott4.com), grossista B2B di videogiochi con sede a Napoli (Corso Bruno Buozzi 170, 80147), P.IVA IT11210021215, attiva dal 2017, con circa 10 anni di esperienza nel commercio di videogiochi. Abbiamo merce in stock nel nostro magazzino e riforniamo negozi di videogiochi e rivenditori online in Italia e nell'UE tramite il nostro portale riservato ai professionisti.\n\nHo visto la vostra pagina \"Diventa un rivenditore\" e vorrei capire se potete rifornirci in quantità da rivenditore, con fattura intestata alla nostra P.IVA.\n\nCi interessano soprattutto giochi nuovi PS5, Switch e Switch 2 e i preordini, preferibilmente in edizione italiana (PEGI, lingua italiana).\n\nVi chiederei gentilmente di indicarci:\n- se vendete a rivenditori con fattura e quale sconto o listino applicate;\n- quali titoli avete disponibili in edizione italiana;\n- condizioni di pagamento ed eventuale ordine minimo.\n\nVisto che siamo a pochi chilometri, saremmo felici di passare da voi al Centro Sopercom per conoscerci e ritirare direttamente la merce.\n\nGrazie per l'attenzione, resto a disposizione.\n\nCordiali saluti,\nSerena Nocerino\nYotta\nP.IVA IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (Corso Bruno Buozzi 170, 80147), VAT no. IT11210021215, trading since 2017, with about 10 years of experience in the video games trade. We hold stock in our own warehouse and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nI saw your \"Diventa un rivenditore\" (become a reseller) page and would like to know whether you can supply us in trade quantities, invoiced to our VAT number.\n\nWe are mainly interested in new PS5, Switch and Switch 2 games and pre-orders, preferably in Italian editions (PEGI, Italian language).\n\nCould you please tell us:\n- whether you sell to resellers on invoice and what discount or price list applies;\n- which titles you have in Italian editions;\n- your payment terms and any minimum order.\n\nAs we are only a few kilometres away, we would be happy to visit you at Centro Sopercom to meet and collect goods directly.\n\nThank you for your time. I remain at your disposal.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT no. IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.prezzobomba.eu/en/",
+   "https://www.prezzobomba.eu/pages/diventa-un-rivenditore",
+   "https://www.prezzobomba.eu/pages/contattaci",
+   "https://atoka.io/public/it/azienda/am-distribution-srl/58675a141c6f"
+  ],
+  "confidence": "low"
+ },
+ {
+  "id": "punto-ingrosso",
+  "name": "Punto Ingrosso (GE.CO. srl, Venezia)",
+  "group": "wholesaler",
+  "supplies": "B2B-only consumer electronics wholesaler (phones, IT, hardware, appliances). Its small 'Console e videogiochi' category (about 20 items) mixes peripherals with a few boxed games, mostly Italian EA Sports FC titles (FC 24, FC 26 for Switch 2, FC 27 for PS4 and Xbox) plus Marvel's Spider-Man 2 for PS5 and Mario & Sonic for Switch.",
+  "supplies_it": "Grossista di elettronica di consumo che vende solo a professionisti (telefonia, informatica, hardware, elettrodomestici). La piccola categoria 'Console e videogiochi' (circa 20 articoli) mescola periferiche e pochi giochi in confezione, soprattutto titoli EA Sports FC in edizione italiana (FC 24, FC 26 per Switch 2, FC 27 per PS4 e Xbox), più Marvel's Spider-Man 2 per PS5 e Mario & Sonic per Switch.",
+  "priority": 3,
+  "channel": "form",
+  "email": "info@puntoingrosso.it",
+  "form_url": "https://www.puntoingrosso.it/mio-account/?registrati=1",
+  "phone": "+39 327 470 3630",
+  "website": "https://www.puntoingrosso.it",
+  "contact_note": "Register on the B2B form with company name, P.IVA, codice fiscale, SDI code or PEC, phone, address and business type. If the P.IVA is valid, prices and stock appear immediately. For questions, phone or WhatsApp +39 327 470 3630 (Monday to Friday 8 to 16) or email info@puntoingrosso.it. GE.CO. S.R.L., registered office Piazza Antonio Galasso 10, 30028 San Michele al Tagliamento (VE); warehouse Via Manzoni 33, 30025 Fossalta di Portogruaro (VE).",
+  "contact_note_it": "Registratevi con il modulo B2B indicando ragione sociale, P.IVA, codice fiscale, codice SDI o PEC, telefono, indirizzo e tipo di attività. Se la P.IVA è valida, prezzi e disponibilità compaiono subito. Per domande telefonate o scrivete su WhatsApp al +39 327 470 3630 (dal lunedì al venerdì 8-16) oppure a info@puntoingrosso.it. GE.CO. S.R.L., sede legale Piazza Antonio Galasso 10, 30028 San Michele al Tagliamento (VE); magazzino Via Manzoni 33, 30025 Fossalta di Portogruaro (VE).",
+  "requirements": [
+   "Sales reserved to companies with a valid P.IVA (retailers, service centres, chains, resellers, agents); no private buyers (published)",
+   "An order cannot be completed without a valid P.IVA (published)",
+   "SDI code or PEC for electronic invoicing, requested at registration (published)",
+   "Minimum order not published"
+  ],
+  "requirements_it": [
+   "Vendita riservata alle aziende con P.IVA valida (negozi, centri assistenza, catene, rivenditori, agenti); esclusi i privati (indicato sul sito)",
+   "Senza una P.IVA valida non si può completare l'ordine (indicato sul sito)",
+   "Codice SDI o PEC per la fatturazione elettronica, richiesti al momento della registrazione (indicato sul sito)",
+   "Ordine minimo non pubblicato"
+  ],
+  "attachments": [
+   "None required at registration; keep the visura camerale ready if they ask"
+  ],
+  "attachments_it": [
+   "Nessun documento richiesto in registrazione; tenete pronta la visura camerale se la chiedono"
+  ],
+  "tips": [
+   "A general electronics wholesaler rather than a games specialist: useful as a top-up source for EA Sports FC titles and a few accessories.",
+   "At least one listing (GTA 6 PS5) is code only, so check that each item is a physical boxed copy before ordering.",
+   "The site says it is changing management and the company name will change soon, so confirm the legal entity on the invoice before paying.",
+   "Registration is instant with a valid P.IVA, so you can check prices before deciding whether to order."
+  ],
+  "tips_it": [
+   "È un grossista generalista di elettronica, non uno specialista di videogiochi: utile come fonte integrativa per i titoli EA Sports FC e qualche accessorio.",
+   "Almeno un articolo (GTA 6 PS5) è solo codice, quindi verificate che ogni prodotto sia una copia fisica in confezione prima di ordinare.",
+   "Il sito segnala un cambio di gestione e un prossimo cambio di ragione sociale, quindi verificate la società che vi fattura prima di pagare.",
+   "Con una P.IVA valida la registrazione è immediata, quindi potete vedere i prezzi prima di decidere se ordinare."
+  ],
+  "language": "it",
+  "subject": "Informazioni per primo ordine rivenditore: Yotta, grossista videogiochi B2B (Napoli, P.IVA IT11210021215)",
+  "body": "Buongiorno,\n\nsono Serena Nocerino di Yotta (yott4.com), grossista B2B di videogiochi con sede a Napoli (Corso Bruno Buozzi 170, 80147), P.IVA IT11210021215, attiva dal 2017, con circa 10 anni di esperienza nel commercio di videogiochi. Abbiamo merce in stock nel nostro magazzino e riforniamo negozi di videogiochi e rivenditori online in Italia e nell'UE tramite il nostro portale riservato ai professionisti.\n\nCi siamo appena registrati sul vostro sito come rivenditore con la nostra P.IVA e vorremmo qualche informazione prima del primo ordine.\n\nCi interessano i giochi in confezione e gli accessori della vostra categoria \"Console e videogiochi\", in particolare i titoli EA Sports FC e gli altri giochi PS5 e Switch.\n\nVi chiederei gentilmente di confermarci:\n- che gli articoli elencati siano copie fisiche in confezione (alcune schede riportano solo il codice);\n- l'eventuale ordine minimo e i costi di spedizione per Napoli;\n- la ragione sociale e la P.IVA che compariranno in fattura, visto che il sito segnala un prossimo cambio di gestione e di denominazione.\n\nGrazie per l'attenzione, resto a disposizione.\n\nCordiali saluti,\nSerena Nocerino\nYotta\nP.IVA IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "body_en": "Hello,\n\nI am Serena Nocerino from Yotta (yott4.com), a B2B video games wholesaler based in Naples, Italy (Corso Bruno Buozzi 170, 80147), VAT no. IT11210021215, trading since 2017, with about 10 years of experience in the video games trade. We hold stock in our own warehouse and supply game shops and online retailers in Italy and the EU through our private trade portal.\n\nWe have just registered on your website as a reseller with our VAT number and would like some information before our first order.\n\nWe are interested in the boxed games and accessories in your \"Console e videogiochi\" category, in particular EA Sports FC titles and the other PS5 and Switch games.\n\nCould you please confirm:\n- that the listed items are physical boxed copies (some listings show a code only);\n- any minimum order and the shipping cost to Naples;\n- the company name and VAT number that will appear on the invoice, since the site mentions an upcoming change of management and company name.\n\nThank you for your time. I remain at your disposal.\n\nKind regards,\nSerena Nocerino\nYotta\nVAT no. IT11210021215\nTel: +39 352 0741038\nEmail: b2b@yott4.com\nyott4.com",
+  "sources": [
+   "https://www.puntoingrosso.it/categoria-prodotto/console-e-videogiochi/console/",
+   "https://www.puntoingrosso.it/contatti/",
+   "https://www.puntoingrosso.it/mio-account/?registrati=1"
+  ],
+  "confidence": "medium"
  }
 ]

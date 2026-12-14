@@ -343,6 +343,11 @@
         "note": "They hold the stock of most big publishers in Italy. Start here.",
         "short": "Distributors"
       },
+      "wholesaler": {
+        "title": "Game wholesalers",
+        "note": "They buy from distributors and resell new, sealed boxed games to shops. Prices sit above the distributors, but accounts open fast and the stock is there now. Useful while the distributor accounts are pending.",
+        "short": "Wholesalers"
+      },
       "publisher": {
         "title": "Publishers with an Italian office",
         "note": "Some sell to retail directly, others send you to their distributor.",
@@ -426,7 +431,7 @@
     "search": "Search company, email, notes",
     "beforeYouWrite": "Before you write",
     "title": "Suppliers to contact",
-    "intro": "Distributors, publishers and accessory and merchandise suppliers that sell first hand in Italy. Open one to see how to reach them and what to write. Tick it once you have sent the message.",
+    "intro": "Distributors and game wholesalers with boxed games in stock, publishers, and accessory and merchandise suppliers for shops in Italy. Open one to see how to reach them and what to write. Tick it once you have sent the message.",
     "progressLabel": "Suppliers contacted",
     "progress": "{{done}} of {{total}}",
     "contactedWord": "contacted",

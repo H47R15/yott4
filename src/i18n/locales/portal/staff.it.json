@@ -343,6 +343,11 @@
         "note": "Distribuiscono in Italia i titoli della maggior parte dei grandi editori. Parti da qui.",
         "short": "Distributori"
       },
+      "wholesaler": {
+        "title": "Grossisti di videogiochi",
+        "note": "Comprano dai distributori e rivendono ai negozi giochi nuovi e sigillati. I prezzi sono più alti, ma l'account si apre in fretta e la merce è disponibile subito. Utili finché gli account con i distributori non sono aperti.",
+        "short": "Grossisti"
+      },
       "publisher": {
         "title": "Editori con una sede in Italia",
         "note": "Alcuni vendono direttamente ai negozi, altri ti indirizzano al loro distributore.",
@@ -426,7 +431,7 @@
     "search": "Cerca azienda, email, note",
     "beforeYouWrite": "Prima di scrivere",
     "title": "Fornitori da contattare",
-    "intro": "Distributori, editori e fornitori di accessori e merchandising che riforniscono direttamente i negozi in Italia. Aprine uno per vedere come contattarlo e cosa scrivere. Spuntalo quando hai inviato il messaggio.",
+    "intro": "Distributori e grossisti con giochi in pronta consegna, editori e fornitori di accessori e merchandising per i negozi in Italia. Aprine uno per vedere come contattarlo e cosa scrivere. Spuntalo quando hai inviato il messaggio.",
     "progressLabel": "Fornitori contattati",
     "progress": "{{done}} su {{total}}",
     "contactedWord": "contattati",

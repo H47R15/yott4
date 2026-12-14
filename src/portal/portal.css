@@ -1383,3 +1383,8 @@ html.pt-modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .pt-todo__progress i, .pt-todo__chev .pt-ico, .pt-todo__check .pt-ico { transition: none; }
 }
+
+/* Filter bars never push the page wider than the screen; they scroll inside instead. */
+.pt-tabs { max-width: 100%; min-width: 0; }
+/* The header of the To do card shrinks to the card, so the filter bar scrolls instead of widening the page. */
+.pt-todo__top > * { min-width: 0; }

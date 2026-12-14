@@ -5,7 +5,7 @@ import { api } from './api.js';
 import { Empty, Icon, ListToolbar, fmtDate, matches } from './ui.jsx';
 
 // Group titles, notes and short filter labels live in portal.staff.outreach.groups.<id>.
-const GROUPS = ['distributor', 'publisher', 'italian-publisher', 'accessories', 'merchandise', 'digital'];
+const GROUPS = ['distributor', 'wholesaler', 'publisher', 'italian-publisher', 'accessories', 'merchandise', 'digital'];
 // The list itself comes from the server (/api/admin/outreach, staff only), so it is never in the public bundle.
 const filtersFor = (companies, t) => ['todo', 'done', 'all'].map((k) => [k, t(`portal.staff.outreach.filters.${k}`)])
   .concat(GROUPS.filter((g) => companies.some((c) => c.group === g)).map((g) => [g, t(`portal.staff.outreach.groups.${g}.short`)]));
