@@ -167,18 +167,22 @@ def nice_date(iso: str) -> str:
     return date.fromisoformat(iso).strftime("%-d %B %Y") if iso else ""
 
 
-# Invoices and credit notes share one numbering: Y4-<year>-<n>, with n starting at 3301 and running on in
-# sequence (never reset, never skipped), so no two fiscal documents ever get the same number.
+# Invoices are Y4-<year>-<n> and credit notes Y4-CN-<year>-<n>. Each has its own count, starting at 3301 and
+# running on in sequence (never reset, never skipped).
 FIRST_SEQ = 3301
 
 
-def next_seq(conn) -> int:
-    return max(conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices").fetchone()[0], FIRST_SEQ)
+def next_seq(conn, kind: str) -> int:
+    seq = max(conn.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM invoices WHERE kind = ?", (kind,)).fetchone()[0], FIRST_SEQ)
+    # Credit notes briefly shared the invoice count (Y4-<year>-<n>); never reuse a number one of them took.
+    while conn.execute("SELECT 1 FROM invoices WHERE number = ?", (number_for(kind, seq),)).fetchone():
+        seq += 1
+    return seq
 
 
 def number_for(kind: str, seq: int) -> str:
     """Italian invoice numbers run in sequence; the year keeps them unique across years."""
-    return f"Y4-{date.today().year}-{seq}"
+    return f"Y4-{date.today().year}-{seq}" if kind == "invoice" else f"Y4-CN-{date.today().year}-{seq}"
 
 
 def is_eu(country: str) -> bool:

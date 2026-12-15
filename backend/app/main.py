@@ -1930,7 +1930,7 @@ def issue_invoice(order_id: int, body: IssueIn, admin: dict = Depends(require_ad
         net = sum(l["unit_pence"] * l["qty"] for l in lines)
         rate = billing.STANDARD_RATE_BP if treatment == "standard" else 0
         vat = billing.vat_for(net, rate)
-        seq = billing.next_seq(conn)
+        seq = billing.next_seq(conn, "invoice")
         number = billing.number_for("invoice", seq)
         cur = conn.execute(
             """INSERT INTO invoices (kind, seq, number, order_id, user_id, issue_date, supply_date, due_date, vat_treatment, vat_rate_bp,
@@ -1959,7 +1959,7 @@ def credit_invoice(invoice_id: int, body: CreditIn, admin: dict = Depends(requir
         if inv["status"] == "credited":
             raise HTTPException(409, "This invoice has already been credited")
         s = billing.load_settings(conn)
-        seq = billing.next_seq(conn)
+        seq = billing.next_seq(conn, "credit")
         number = billing.number_for("credit", seq)
         issue = billing.today()
         conn.execute(
