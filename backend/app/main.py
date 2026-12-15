@@ -36,8 +36,8 @@ async def lifespan(_: FastAPI):
     db.migrate()
     db.cleanup()
     log.info(
-        "yott4-api ready (staff domain %s, google %s, mail %s, turnstile %s%s)",
-        config.STAFF_DOMAIN,
+        "yott4-api ready (staff domain %s, staff notices to %s, google %s, mail %s, turnstile %s%s)",
+        config.STAFF_DOMAIN, ", ".join(config.ADMIN_NOTIFY),
         "on" if config.GOOGLE_CLIENT_ID else "off",
         "resend" if config.RESEND_API_KEY else "log",
         "on" if config.TURNSTILE_SECRET else "off",

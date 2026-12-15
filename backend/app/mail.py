@@ -183,7 +183,7 @@ def _wrap(body: str, reason: str, preheader: str = "", short: bool = False, s: d
 </td></tr></table></body></html>"""
 
 
-def send(to: str, subject: str, text: str, html: str, reason: str, preheader: str = "", reply_to: str = "",
+def send(to: str | list[str], subject: str, text: str, html: str, reason: str, preheader: str = "", reply_to: str = "",
          short: bool = False, attachments: list[tuple[str, bytes]] | None = None, lang: str = "en") -> None:
     """attachments: (filename, bytes) pairs, e.g. the signed contract PDF. lang: the language of the layout and footer
     ('en' or 'it'); the caller writes the subject, text and html in the same language."""
@@ -199,7 +199,7 @@ def send(to: str, subject: str, text: str, html: str, reason: str, preheader: st
         headers={"Authorization": f"Bearer {config.RESEND_API_KEY}"},
         json={
             "from": sender(s),
-            "to": [to],
+            "to": [to] if isinstance(to, str) else list(to),
             "reply_to": reply_to or CONTACT,  # sender is no-reply; replies reach a real inbox
             "subject": subject,
             "text": text,

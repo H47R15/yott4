@@ -42,7 +42,8 @@ ALLOWED_ORIGINS = [
 MAIL_FROM = env.get("MAIL_FROM", "Yotta <no-reply@yott4.com>")
 RESEND_API_KEY = env.get("RESEND_API_KEY", "")
 # Who hears about new trade applications
-ADMIN_NOTIFY = env.get("ADMIN_NOTIFY", "b2b@yott4.com")
+# Staff notices (new application, order, contact message, bank details alert): comma-separated, every address gets them.
+ADMIN_NOTIFY = [e.strip() for e in env.get("ADMIN_NOTIFY", "b2b@yott4.com,info@yott4.com").split(",") if e.strip()]
 SITE_URL = env.get("SITE_URL", "https://yott4.com")
 # EU VIES VAT lookup (free, no key). COMPANY_LOOKUP=0 turns it off and customers type their details in.
 COMPANY_LOOKUP = env.get("COMPANY_LOOKUP", "1") != "0"
